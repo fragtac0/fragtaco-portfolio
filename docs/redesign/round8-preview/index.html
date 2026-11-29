@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0e0d">
+<title>Work page: four layouts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --ground: #0e0e0d;
+  --surface: #171716;
+  --hair: rgba(253, 252, 230, 0.10);
+  --cream: #fdfce6;
+  --ink: rgba(253, 252, 230, 0.92);
+  --ink-2: rgba(253, 252, 230, 0.72);
+  --side: clamp(20px, 5vw, 72px);
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+html { background: var(--ground); }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1rem/1.55 "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+h1, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+main {
+  width: min(900px, 100% - var(--side) * 2);
+  margin-left: var(--side);
+  padding: clamp(64px, 10vw, 128px) 0 96px;
+}
+h1 {
+  font: 600 clamp(2.25rem, 5vw, 3.5rem)/1.05 "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--cream);
+  text-wrap: balance;
+}
+.lead { margin-top: 16px; font-size: 1.125rem; color: var(--ink-2); text-wrap: pretty; }
+.list { margin: 48px -12px 0; }
+.list li + li { border-top: 1px solid var(--hair); }
+.list a {
+  display: block; min-height: 44px; padding: 20px 12px; border-radius: 10px;
+  font: 500 1.375rem/1.25 "Space Grotesk", system-ui, sans-serif;
+  color: var(--ink);
+  background-color: transparent;
+  transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
+}
+.list a:active { transform: scale(0.99); }
+@media (hover: hover) {
+  .list a:hover { background-color: var(--surface); color: var(--cream); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Work page: four layouts</h1>
+  <p class="lead">Same content and type in all four. Pick by layout.</p>
+  <ul class="list">
+    <li><a href="a.html">A, Index: a list led by type, small pictures</a></li>
+    <li><a href="b.html">B, Channels: grouped by channel, picture cards</a></li>
+    <li><a href="c.html">C, Programme: full-width reel, most watched first, side index</a></li>
+    <li><a href="d.html">D, Gallery: the reel in the middle, videos on both sides</a></li>
+  </ul>
+</main>
+</body>
+</html>

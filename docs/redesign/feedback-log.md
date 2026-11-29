@@ -18,6 +18,7 @@ Every round of feedback on the home page redesign, what changed in response, and
    - [Round 7: final status](#round-7-final-status-17-november-2026) (near the end)
    - [The modern web pass: final status](#the-modern-web-pass-final-status-18-november-2026) (near the end)
    - [Release (18 November 2026)](#release-18-november-2026) (at the very end)
+   - [Round 8: the work page, redone as one simple page](#round-8-the-work-page-redone-as-one-simple-page-2026-11-29) (at the very end)
 7. [Decisions so far](#decisions-so-far)
 8. [Open questions](#open-questions)
 9. [Later, not now](#later-not-now)
@@ -1064,3 +1065,68 @@ The pass goes up as one pull request on top of #33. After it, in the order he se
 **Next**
 
 A change to the list of hero paintings, waiting for the owner's signal.
+
+## Round 8: the work page, redone as one simple page (2026-11-29)
+
+Given on 29 November, after the release. The quotes below keep his spelling. This round redoes the work page only; the home page stays as released.
+
+**Asked for**
+
+- "We have to redo the whole work page. We need to make it into a linear one page with all the necessary links in a nice designed fashion so that it's easier for anyone to click and view the video."
+- "I will also add a 1 min Work Show reel so that becomes a major highlight"
+- "For all YT videos, I want to take out views as well for that video."
+- "I want you to come up with 3 page layouts with some good design without any heavy animations."
+- "The current website, lags heavily with glichtes on webkit so need to avoid that but work page needs to become nice and simple with a hevaier focus on good layout, typography and design."
+- "You can keep the my experience tab as it is but remove the LF SF and my experience sub section on the nav bar."
+- On https://alimdesigner.com/#works: "We can show the show reel in the middle and all other videos on the sides so make this as a 4th layout."
+- "We kepe the home page as a great one and the work page a simple no braine"
+
+**Readings and calls made for the previews**
+
+These are the builder's calls, open to his correction.
+
+- "Take out views" is read as: fetch each video's view count and show it next to the video.
+- The dock's second row (long form, short form, my experience) goes, so the experience link moves into the dock's one remaining row: home, work, experience.
+- The showreel does not exist yet, so its slot shows a stand-in picture (a thumbnail of one of the long videos) with a play button until the reel arrives.
+- Every video links straight to YouTube and opens in a new tab.
+- Shorts stay as the 35 placeholders (12 tiles shown, with the line "35 shorts, links to come").
+- The five real channels from the long form list stand in for the placeholder client list.
+- All view counts are shown, including very low ones (the lowest are 77 and 402). Hiding counts under a threshold is an option if he prefers.
+
+**The data**
+
+Views, lengths and subscriber counts were read from YouTube with yt-dlp on 29 November 2026 and are in `round8-preview/data.js`: 21 long videos with 2,172,291 views in total, across 5 channels.
+
+| Channel | Videos | Views |
+| --- | --- | --- |
+| Roshan Kotla | 4 | 994,167 |
+| SCALER | 3 | 646,601 |
+| Bharat in Germany! | 5 | 440,909 |
+| All Risk is Creative | 7 | 89,846 |
+| Samder Khangarot | 2 | 768 |
+
+**Fixed across the four previews**
+
+So that he compares layout only, everything else is the same in all four.
+
+- The look: the site's dark ground and cream text, orange only on the reel's play button, Space Grotesk for headings and text, Space Mono for numbers and labels, one corner radius, no shadows or glass.
+- The WebKit rules: no `backdrop-filter`, `filter`, blend mode, mask, canvas, scroll listener, scroll-driven or entrance animation. Hover, focus and press feedback only. Thumbnails are loaded from YouTube at view time and never stored in the repo.
+
+**The four layouts**
+
+- **A, Index.** A list led by type. A large "Selected work" heading, the intro and three totals on the left, the reel poster on the right. Then every long video as one row (a small picture, title, channel, year, length, views), most watched first, with shorts, channels and tools below.
+- **B, Channels.** Cards grouped by channel, each group under a channel label that stays in view while its cards scroll past (sticky).
+- **C, Programme.** A full-width reel at the top, then the three most watched with big view numbers, the full list, and a side index that lists the sections.
+- **D, Gallery.** A still version of the reference site: the reel in the middle and six videos on each side, folded back like two wings. Below it, the full list.
+
+**Where they are**
+
+`docs/redesign/round8-preview/`: `index.html` (a chooser), `a.html` to `d.html` and `data.js`. View them with `python3 -m http.server 5190 --directory docs/redesign`, then open `/round8-preview/`. The small A B C D switcher at the top right is review tooling, not part of the design.
+
+**Skills installed**
+
+On 29 November, at his request, and read before use: ui-ux-pro-max, emil-design-eng, web-design-guidelines, and Jakub Krehel's better-typography, better-layout, better-ui, better-interface, better-colors, better-accessibility, better-motion, better-writing, interface-review, variant and explain-interface. The taste skill was already installed.
+
+**Next**
+
+He picks a layout, or a mix of them. Then the spec, the plan, the build and the review. The showreel file and the real shorts links are still to come from him. The change to the hero paintings waits behind this round.

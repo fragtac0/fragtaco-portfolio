@@ -54,6 +54,7 @@ Throwaway HTML pages made to choose a direction by looking. Nothing in them ship
 | [round7-preview-9/](round7-preview-9/index.html) | The ninth: the order of importance in the words' sizes and colours. The map was ported from this one. |
 | [round7-preview-10/](round7-preview-10/index.html) | The tenth (14 November): how a home box opens (three choices of what it shows, three lengths) and three widths and strengths for the page change's edge. |
 | [round7-preview-11/](round7-preview-11/index.html) | The eleventh (17 November): looks for the page change's edge (the lens as built, the hero painting's liquid, a calm arrival, a colour fringe only). The hero liquid at 150% was picked and built as R58 (the noise is in the screen-fixed vignette picture and the bend's tiles hold the strength only, Ruling R129); its pictures, cost and tile-swap records are `compare/round7/r58-*` (the sheet `r58-edge-look-sheet.jpg` is made with generated pictures). |
+| [round8-preview/](round8-preview/index.html) | The round 8 previews (29 November): four layouts of the work page (A index, B channels, C programme, D gallery) with the same content, type and look, built from `data.js` (views read from YouTube on 29 November). Served from `docs/redesign` like the round 7 previews, at `/round8-preview/`. |
 
 ### Viewing them
 

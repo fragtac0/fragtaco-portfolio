@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0e0d">
+<title>Work, FragTaco</title>
+<meta name="description" content="Work by Aditya Bhoir, a video editor in Mumbai: long videos, shorts and brand films for creators and companies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --ground: #0e0e0d;
+  --surface: #171716;
+  --raised: #21201f;
+  --line: rgba(253, 252, 230, 0.10);
+  --cream: #fdfce6;
+  --ink: rgba(253, 252, 230, 0.92);
+  --ink2: rgba(253, 252, 230, 0.72);
+  --ink3: rgba(253, 252, 230, 0.62);
+  --accent: #fc4c00;
+  --m: clamp(20px, 4.5vw, 64px);
+  --h1: clamp(3.5rem, 9vw, 8rem);
+  --sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Space Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --gap-sec: 96px;
+}
+html {
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: auto;
+  background: var(--ground);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  font-weight: 400;
+  padding-bottom: 128px;
+}
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2 { text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+button { font: inherit; color: inherit; }
+
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: calc(1400px + 2 * var(--m));
+  margin-inline: auto;
+  padding-inline: var(--m);
+}
+.mono {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* review switcher (tooling, not part of the design) */
+.review {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 30;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1;
+}
+.review a {
+  display: block;
+  padding: 8px 11px;
+  border-radius: 999px;
+  color: var(--ink2);
+  transition: color 150ms, background-color 150ms;
+}
+.review a[aria-current="page"] {
+  background: var(--raised);
+  color: var(--cream);
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .review a:hover { color: var(--cream); }
+}
+
+/* hero: the reel as a cinema screen */
+.hero {
+  position: relative;
+  height: min(78vh, 56.25vw);
+  height: min(78svh, 56.25vw);
+  background: var(--surface);
+  overflow: hidden;
+}
+.hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 45%;
+  background: linear-gradient(to top, #0e0e0d 0%, rgba(14, 14, 13, 0) 100%);
+}
+.hero-in {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding-bottom: 32px;
+}
+.hero-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+}
+.hero h1 {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: var(--h1);
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  color: var(--cream);
+}
+.play {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px 0 0;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  text-align: left;
+  /* lift so the caption baseline meets the h1 baseline */
+  margin-bottom: calc(var(--h1) * 0.129 - 4px);
+  transition: transform 150ms;
+}
+.play:focus-visible { outline-offset: 4px; }
+.play:active { transform: scale(0.99); }
+.disc {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.disc::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -9px 0 0 -6px;
+  border-style: solid;
+  border-width: 9px 0 9px 16px;
+  border-color: transparent transparent transparent #fff;
+}
+.play-txt { display: block; min-width: 0; }
+.play-t1 {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+  transition: color 150ms;
+}
+.play-t2 {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink2);
+}
+@media (hover: hover) {
+  .play:hover .play-t1 { color: var(--cream); }
+}
+
+/* intro row */
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px 48px;
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+.lead {
+  font-size: 1.125rem;
+  line-height: 1.55;
+  max-width: 40ch;
+  color: var(--ink);
+}
+.totals { display: flex; gap: 24px 48px; }
+.total-n {
+  font-family: var(--mono);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.total-l {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--ink3);
+}
+.rule {
+  height: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+
+/* body: index and content */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 48px;
+}
+.index { margin-bottom: 48px; }
+.index ul { display: flex; flex-wrap: wrap; gap: 8px; }
+.index a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--ink2);
+  transition: color 150ms;
+}
+.index .n { font-variant-numeric: tabular-nums; }
+@media (hover: hover) {
+  .index a:hover { color: var(--cream); }
+}
+.index a:focus-visible { color: var(--cream); }
+
+.content { display: grid; gap: var(--gap-sec); min-width: 0; }
+.sec {
+  /* room inside the paint box so outlines are not clipped */
+  padding: 6px;
+  margin: -6px;
+  scroll-margin-top: 38px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+}
+#long-videos { contain-intrinsic-size: auto 1000px; }
+#shorts { contain-intrinsic-size: auto 560px; }
+#channels { contain-intrinsic-size: auto 480px; }
+#tools { contain-intrinsic-size: auto 160px; }
+h2 {
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: var(--ink);
+  margin-bottom: 32px;
+}
+
+@media (min-width: 1024px) {
+  .body {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+  .index {
+    grid-column: 1 / 3;
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    margin-bottom: 0;
+  }
+  .index ul { flex-direction: column; flex-wrap: nowrap; gap: 0; }
+  .index a {
+    border: 0;
+    border-radius: 0;
+    padding: 8px 0;
+  }
+  .index .l { min-width: 0; }
+  .content { grid-column: 3 / 13; padding-left: 24px; }
+}
+
+/* shared video pieces */
+.pic {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--surface);
+  border-radius: 10px;
+  overflow: hidden;
+  outline: 1px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 150ms;
+}
+.pic img { width: 100%; height: 100%; object-fit: cover; }
+.vlink { display: block; transition: transform 150ms; }
+.vlink:active { transform: scale(0.99); }
+.t {
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  transition: color 150ms;
+}
+.meta { color: var(--ink2); }
+@media (hover: hover) {
+  .vlink:hover .t { color: var(--cream); }
+  .vlink:hover .pic { outline-color: var(--cream); }
+}
+.vlink:focus-visible .t { color: var(--cream); }
+
+/* most watched */
+.mw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+.mw-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+.views {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 20px;
+}
+.views-n {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--cream);
+}
+.views-w { color: var(--ink2); }
+.mw .t { margin-top: 12px; }
+.mw .meta { margin-top: 6px; }
+.mw-first .views-n { font-size: clamp(2rem, 3.4vw, 3.25rem); }
+.mw-first .t { font-size: 1.25rem; }
+.mw-side .views-n { font-size: 1.75rem; }
+.mw-side .t { font-size: 1.0625rem; }
+.mw-side .views { margin-top: 14px; }
+@media (min-width: 800px) {
+  .mw {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    gap: 24px;
+    align-items: stretch;
+  }
+  .mw-side { grid-template-rows: 1fr 1fr; gap: 24px; align-content: space-between; }
+}
+
+/* all long videos */
+.rows { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 40px; }
+.rows li { border-bottom: 1px solid var(--line); }
+.rows a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  padding: 14px 0;
+}
+.rows .pic { flex: none; width: 128px; height: 72px; }
+.rows .txt { min-width: 0; flex: 1 1 auto; }
+.rows .t { font-size: 1rem; }
+.rows .meta { margin-top: 4px; }
+@media (min-width: 800px) {
+  .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* shorts */
+.shorts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.tile {
+  aspect-ratio: 9 / 16;
+  background: var(--raised);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+.tile .st {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.tile .sy {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+.shorts-note { margin-top: 24px; color: var(--ink2); }
+@media (min-width: 640px) {
+  .shorts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .shorts { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* channels */
+.chs { border-top: 1px solid var(--line); }
+.chs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 24px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ch-name {
+  flex: 1 1 100%;
+  min-width: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.ch-num { color: var(--ink2); }
+@media (min-width: 640px) {
+  .chs li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8rem 6rem 6.5rem;
+    column-gap: 16px;
+  }
+  .ch-name { grid-column: auto; }
+  .ch-num { text-align: right; }
+}
+
+/* tools */
+.tools {
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--ink2);
+  max-width: 62ch;
+}
+
+/* dock */
+.dock {
+  position: fixed;
+  bottom: 16px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin-inline: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.dock ul { display: flex; gap: 2px; padding: 4px; }
+.dock a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink2);
+  transition: color 150ms, background-color 150ms;
+}
+.dock a[aria-current="page"] { background: var(--raised); color: var(--cream); }
+@media (hover: hover) {
+  .dock a:hover { color: var(--cream); }
+}
+
+/* phones */
+@media (max-width: 639px) {
+  :root { --gap-sec: 64px; }
+  .scrim {
+    height: 100%;
+    background: linear-gradient(to top, #0e0e0d 0%, rgba(14, 14, 13, 0.85) 38%, rgba(14, 14, 13, 0) 100%);
+  }
+  .hero-in { padding-bottom: 16px; }
+  .hero-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .play { margin-bottom: 0; }
+  .intro { flex-direction: column; align-items: flex-start; padding-top: 32px; padding-bottom: 32px; }
+  .totals { gap: 24px 32px; flex-wrap: wrap; }
+  .body { padding-top: 32px; }
+  .index { margin-bottom: 40px; }
+  h2 { margin-bottom: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<nav class="review" aria-label="Layouts under review" title="Review tool for choosing a layout, not part of the design">
+  <a href="a.html">A</a><a href="b.html">B</a><a href="c.html" aria-current="page">C</a><a href="d.html">D</a>
+</nav>
+
+<main id="top">
+  <header class="hero">
+    <img class="hero-img" id="poster" width="1280" height="720" alt="Poster for the showreel" decoding="async" fetchpriority="high">
+    <div class="scrim"></div>
+    <div class="hero-in">
+      <div class="wrap">
+        <div class="hero-row">
+          <h1>Work</h1>
+          <button class="play" type="button">
+            <span class="disc" aria-hidden="true"></span>
+            <span class="play-txt">
+              <span class="play-t1">Play the reel</span>
+              <span class="play-t2 mono" id="reel-cap">Showreel, 1 min</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="intro">
+      <p class="lead">I edit long videos, shorts and brand films for creators and companies.</p>
+      <div class="totals" id="totals"></div>
+    </div>
+    <hr class="rule">
+  </div>
+
+  <div class="wrap body">
+    <nav class="index" aria-label="On this page">
+      <ul>
+        <li><a href="#most-watched"><span class="l">Most watched</span><span class="n" data-count="mw"></span></a></li>
+        <li><a href="#long-videos"><span class="l">All long videos</span><span class="n" data-count="long"></span></a></li>
+        <li><a href="#shorts"><span class="l">Shorts</span><span class="n" data-count="shorts"></span></a></li>
+        <li><a href="#channels"><span class="l">Channels</span><span class="n" data-count="channels"></span></a></li>
+        <li><a href="#tools"><span class="l">Tools</span><span class="n" data-count="tools"></span></a></li>
+      </ul>
+    </nav>
+
+    <div class="content">
+      <section class="sec" id="most-watched" aria-labelledby="h-mw">
+        <h2 id="h-mw">Most watched</h2>
+        <div class="mw" id="mw"></div>
+      </section>
+
+      <section class="sec" id="long-videos" aria-labelledby="h-long">
+        <h2 id="h-long">All long videos</h2>
+        <ul class="rows" id="rows"></ul>
+      </section>
+
+      <section class="sec" id="shorts" aria-labelledby="h-shorts">
+        <h2 id="h-shorts">Shorts</h2>
+        <ul class="shorts" id="shorts-list"></ul>
+        <p class="shorts-note mono" id="shorts-note"></p>
+      </section>
+
+      <section class="sec" id="channels" aria-labelledby="h-ch">
+        <h2 id="h-ch">Channels I edit for</h2>
+        <ul class="chs" id="chs"></ul>
+      </section>
+
+      <section class="sec" id="tools" aria-labelledby="h-tools">
+        <h2 id="h-tools">Tools</h2>
+        <p class="tools" id="tools-line"></p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<nav class="dock" aria-label="Site">
+  <ul>
+    <li><a href="#">home</a></li>
+    <li><a href="c.html" aria-current="page">work</a></li>
+    <li><a href="#">experience</a></li>
+  </ul>
+</nav>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var W = window.WORK;
+  if (!W) return;
+  var nf = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  var dur = function (s) {
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    var ss = (r < 10 ? "0" : "") + r;
+    return h ? h + ":" + (m < 10 ? "0" : "") + m + ":" + ss : m + ":" + ss;
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var thumb = function (id, size) { return "https://i.ytimg.com/vi/" + id + "/" + size + ".jpg"; };
+  var plural = function (n, one, many) { return nf.format(n) + " " + (n === 1 ? one : many); };
+  var FALLBACK = "this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')";
+
+  // poster
+  var poster = $("poster");
+  poster.onerror = function () {
+    poster.onerror = null;
+    poster.src = thumb(W.showreel.standInId, "hqdefault");
+  };
+  poster.src = thumb(W.showreel.standInId, "maxresdefault");
+  $("reel-cap").textContent = W.showreel.label + ", " + W.showreel.length;
+
+  // totals
+  $("totals").innerHTML =
+    [[String(W.totals.videos), "long videos"], [nf.format(W.totals.views), "views"], [String(W.totals.channels), "channels"]]
+      .map(function (t) {
+        return '<div><div class="total-n">' + esc(t[0]) + '</div><div class="total-l">' + esc(t[1]) + "</div></div>";
+      }).join("");
+
+  var sorted = W.longForm.slice().sort(function (a, b) { return b.views - a.views; });
+  var top = sorted.slice(0, 3);
+  var rest = sorted.slice(3);
+
+  // counts in the index
+  var counts = { mw: top.length, long: rest.length, shorts: W.shortsTotal, channels: W.channels.length, tools: W.tools.length };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-count]"), function (el) {
+    el.textContent = counts[el.getAttribute("data-count")];
+  });
+
+  // most watched
+  var card = function (v, big) {
+    var size = big ? "maxresdefault" : "mqdefault";
+    var w = big ? 1280 : 320, h = big ? 720 : 180;
+    return '<a class="vlink" href="' + esc(v.url) + '" target="_blank" rel="noopener">' +
+      '<div class="pic"><img src="' + thumb(v.id, size) + '" width="' + w + '" height="' + h + '" alt="" decoding="async" loading="lazy"' +
+      (big ? ' onerror="' + FALLBACK + '"' : "") + "></div>" +
+      '<div class="views"><span class="views-n">' + esc(nf.format(v.views)) + '</span><span class="views-w mono">views</span></div>' +
+      '<div class="t">' + esc(v.title) + "</div>" +
+      '<div class="meta mono">' + esc(v.channel + ", " + dur(v.seconds) + ", " + v.year) + "</div></a>";
+  };
+  $("mw").innerHTML =
+    '<div class="mw-first">' + card(top[0], true) + "</div>" +
+    '<div class="mw-side">' + top.slice(1).map(function (v) { return "<div>" + card(v, false) + "</div>"; }).join("") + "</div>";
+
+  // all long videos
+  $("rows").innerHTML = rest.map(function (v) {
+    return '<li><a href="' + esc(v.url) + '" target="_blank" rel="noopener" class="vlink">' +
+      '<div class="pic"><img src="' + thumb(v.id, "mqdefault") + '" width="320" height="180" alt="" decoding="async" loading="lazy"></div>' +
+      '<div class="txt"><div class="t">' + esc(v.title) + "</div>" +
+      '<div class="meta mono">' + esc(v.channel + ", " + nf.format(v.views) + " views") + "</div></div></a></li>";
+  }).join("");
+
+  // shorts
+  $("shorts-list").innerHTML = W.shorts.map(function (s) {
+    return '<li><div class="tile"><span class="st">' + esc(s.title) + '</span><span class="sy">' + esc(s.year) + "</span></div></li>";
+  }).join("");
+  $("shorts-note").textContent = W.shortsTotal + " shorts, links to come";
+
+  // channels
+  $("chs").innerHTML = W.channels.map(function (c) {
+    return '<li><span class="ch-name">' + esc(c.name) + "</span>" +
+      '<span class="ch-num mono">' + esc(plural(c.subscribers, "subscriber", "subscribers")) + "</span>" +
+      '<span class="ch-num mono">' + esc(plural(c.videos, "video", "videos")) + "</span>" +
+      '<span class="ch-num mono">' + esc(nf.format(c.views) + " views") + "</span></li>";
+  }).join("");
+
+  // tools
+  $("tools-line").textContent = W.tools.join(", ");
+})();
+</script>
+</body>
+</html>

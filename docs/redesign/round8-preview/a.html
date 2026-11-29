@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0e0d">
+<title>Work, FragTaco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --ground: #0e0e0d;
+  --surface: #171716;
+  --raised: #21201f;
+  --hair: rgba(253, 252, 230, 0.10);
+  --cream: #fdfce6;
+  --ink: rgba(253, 252, 230, 0.92);
+  --ink-2: rgba(253, 252, 230, 0.72);
+  --ink-3: rgba(253, 252, 230, 0.62);
+  --accent: #fc4c00;
+  --side: clamp(20px, 5vw, 72px);
+  --sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Space Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+html { background: var(--ground); }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1rem/1.55 var(--sans);
+  padding-bottom: 128px;
+}
+h1, h2, p, ul, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+
+.page {
+  width: min(1240px, 100% - var(--side) * 2);
+  margin-left: var(--side);
+  padding-top: clamp(80px, 9vw, 128px);
+}
+
+/* header */
+.top { display: grid; grid-template-columns: minmax(0, 1fr); }
+.label {
+  font: 400 0.8125rem/1.4 var(--mono);
+  color: var(--ink-3);
+}
+h1 {
+  margin-top: 16px;
+  font: 600 clamp(3rem, 7.2vw, 6.5rem)/0.98 var(--sans);
+  letter-spacing: -0.03em;
+  color: var(--cream);
+  text-wrap: balance;
+}
+.intro {
+  margin-top: 24px;
+  max-width: 34ch;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.reel { margin-top: 40px; }
+.poster {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--surface);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.poster img { width: 100%; height: 100%; object-fit: cover; }
+.reel-cap {
+  margin-top: 12px;
+  font: 400 0.8125rem/1.4 var(--mono);
+  color: var(--ink-3);
+}
+.play {
+  position: absolute; left: 16px; bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+  min-height: 48px; padding: 0; margin: 0;
+  background: none; border: 0; border-radius: 999px;
+  color: var(--ink); font: 500 0.9375rem/1 var(--sans);
+  cursor: pointer;
+  transition: transform 150ms ease-out;
+}
+.play .disc {
+  position: relative; flex: none;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--accent);
+}
+.play .disc::before {
+  content: ""; position: absolute; top: 50%; left: 50%;
+  margin: -9px 0 0 -6px;
+  border-style: solid; border-width: 9px 0 9px 15px;
+  border-color: transparent transparent transparent #fff;
+}
+.play .pill {
+  display: block; padding: 12px 16px; border-radius: 999px;
+  background: #0e0e0d; border: 1px solid var(--hair);
+  transition: background-color 150ms ease-out;
+}
+.play:active { transform: scale(0.99); }
+.totals { display: flex; gap: 32px; margin-top: 40px; }
+.totals li { min-width: 0; }
+.totals .n {
+  display: block;
+  font: 400 1.5rem/1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--cream);
+}
+.totals .l { display: block; margin-top: 4px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-3); }
+
+/* sections */
+.sec {
+  margin-top: 64px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+.sec-long { contain-intrinsic-size: auto 2800px; }
+.sec-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  margin-bottom: 24px;
+}
+h2 {
+  font: 500 clamp(1.75rem, 3vw, 2.25rem)/1.15 var(--sans);
+  letter-spacing: -0.01em;
+  color: var(--cream);
+  text-wrap: balance;
+}
+.count {
+  font: 400 0.8125rem/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+/* long videos */
+.colhead { display: none; }
+.rows { margin: 0 -12px; }
+.rows li + li { border-top: 1px solid var(--hair); }
+.row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-areas: "thumb title" "thumb meta";
+  column-gap: 16px; row-gap: 4px;
+  align-items: center; align-content: center;
+  padding: 16px 12px;
+  border-radius: 10px;
+  background-color: transparent;
+  transition: background-color 150ms ease-out, transform 150ms ease-out;
+}
+.row:active { transform: scale(0.99); }
+.thumb {
+  grid-area: thumb;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--surface);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.title {
+  grid-area: title; align-self: end;
+  min-width: 0;
+  font: 500 1.125rem/1.25 var(--sans);
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  line-clamp: 3; overflow: hidden;
+  transition: color 150ms ease-out;
+}
+.meta, .channel, .year, .length, .views {
+  min-width: 0;
+  font: 400 0.8125rem/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.meta { grid-area: meta; align-self: start; color: var(--ink-2); }
+.channel, .year, .length, .views { display: none; }
+.channel { color: var(--ink-2); }
+.year, .length { color: var(--ink-2); }
+.views { font-size: 1rem; line-height: 1.3; color: var(--cream); text-align: right; white-space: nowrap; }
+
+/* shorts */
+.shorts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.short {
+  aspect-ratio: 9 / 16;
+  background: var(--raised);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+}
+.short .t { font: 400 0.8125rem/1.35 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.short .y { font: 400 0.8125rem/1.35 var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.shorts-note { margin-top: 24px; font: 400 0.8125rem/1.4 var(--mono); color: var(--ink-2); }
+
+/* channels */
+.chans { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 24px; }
+.chans li { min-width: 0; border-top: 1px solid var(--hair); padding-top: 16px; }
+.chans .name { font: 500 1.25rem/1.25 var(--sans); letter-spacing: -0.005em; color: var(--ink); text-wrap: balance; }
+.chans .line { margin-top: 8px; font: 400 0.8125rem/1.5 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.chans .name + .line { margin-top: 12px; }
+
+/* tools */
+.tools { max-width: 62ch; font-size: 1.125rem; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+
+/* dock and switcher */
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 16px; margin: 0 auto;
+  width: max-content; max-width: calc(100% - 24px);
+  display: flex; gap: 4px; padding: 4px;
+  background: var(--surface); border: 1px solid var(--hair); border-radius: 999px;
+  z-index: 20;
+}
+.dock a {
+  display: block; padding: 11px 18px; border-radius: 999px;
+  font: 500 0.9375rem/1.2 var(--sans); color: var(--ink-2);
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+.dock a[aria-current="page"] { background: var(--raised); color: var(--cream); }
+.switch {
+  position: fixed; top: 12px; right: 12px; z-index: 30;
+  display: flex; gap: 2px; padding: 3px;
+  background: var(--surface); border: 1px solid var(--hair); border-radius: 999px;
+  font: 400 12px/1 var(--mono);
+}
+.switch a { display: block; padding: 8px 10px; border-radius: 999px; color: var(--ink-2); }
+.switch a[aria-current="page"] { background: var(--raised); color: var(--cream); font-weight: 700; }
+
+@media (hover: hover) {
+  .row:hover { background-color: var(--surface); }
+  .row:hover .title { color: var(--cream); }
+  .play:hover .pill { background: var(--raised); }
+  .dock a:hover:not([aria-current="page"]), .switch a:hover:not([aria-current="page"]) { color: var(--cream); }
+}
+
+@media (min-width: 640px) {
+  .shorts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .chans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .row {
+    grid-template-columns: 160px minmax(0, 1fr) 128px;
+    grid-template-areas: "thumb title views" "thumb channel views";
+    column-gap: 20px;
+  }
+  .title { font-size: 1.25rem; -webkit-line-clamp: 2; line-clamp: 2; }
+  .meta { display: none; }
+  .channel { display: block; grid-area: channel; align-self: start; }
+  .views { display: block; grid-area: views; align-self: center; }
+}
+@media (min-width: 480px) and (max-width: 639px) {
+  .chans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 479px) {
+  .chans { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 640px) and (max-width: 959px) {
+  .chans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .sec { margin-top: 96px; }
+  .top {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 24px;
+  }
+  .label, h1, .intro, .totals { grid-column: 1 / 6; }
+  .label { grid-row: 1; }
+  h1 { grid-row: 2; }
+  .intro { grid-row: 3; }
+  .totals { grid-row: 4; align-self: end; margin-top: 40px; }
+  .reel { grid-column: 6 / 13; grid-row: 1 / 5; align-self: end; margin-top: 0; }
+  .shorts { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .chans { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .colhead, .row {
+    grid-template-columns: 160px minmax(0, 1fr) 176px 128px;
+    column-gap: 20px;
+  }
+  .colhead {
+    display: grid; align-items: end;
+    padding: 0 12px 12px;
+    border-bottom: 1px solid var(--hair);
+    font: 400 12px/1.4 var(--mono); color: var(--ink-3);
+  }
+  .colhead span:first-child { grid-column: 1 / 3; }
+  .colhead .h-views { text-align: right; }
+  .colhead .h-year, .colhead .h-length { display: none; }
+  .rows { margin-top: 0; }
+  .row { grid-template-areas: "thumb title channel views"; row-gap: 0; }
+  .title { align-self: center; }
+  .channel { grid-area: channel; align-self: center; white-space: nowrap; }
+  .views { grid-area: views; }
+}
+@media (min-width: 1100px) {
+  .colhead, .row { grid-template-columns: 160px minmax(0, 1fr) 176px 56px 64px 128px; }
+  .colhead .h-year, .colhead .h-length { display: block; }
+  .row { grid-template-areas: "thumb title channel year length views"; }
+  .year { display: block; grid-area: year; align-self: center; }
+  .length { display: block; grid-area: length; align-self: center; }
+}
+@media (max-width: 639px) {
+  .totals { gap: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<nav class="switch" aria-label="Layout review" title="Review tooling for comparing layouts, not part of the design">
+  <a href="a.html" aria-current="page">A</a><a href="b.html">B</a><a href="c.html">C</a><a href="d.html">D</a>
+</nav>
+
+<main class="page">
+  <div class="top">
+    <p class="label">work</p>
+    <h1>Selected work</h1>
+    <p class="intro">I edit long videos, shorts and brand films for creators and companies.</p>
+    <section class="reel" aria-labelledby="h-reel">
+      <h2 id="h-reel" class="sr-only">Showreel</h2>
+      <figure>
+        <div class="poster" id="poster">
+          <button class="play" type="button"><span class="disc" aria-hidden="true"></span><span class="pill">Play the reel</span></button>
+        </div>
+        <figcaption class="reel-cap" id="reel-cap"></figcaption>
+      </figure>
+    </section>
+    <ul class="totals" id="totals"></ul>
+  </div>
+
+  <section class="sec sec-long" aria-labelledby="h-long">
+    <div class="sec-head"><h2 id="h-long">Long videos</h2><span class="count" id="c-long"></span></div>
+    <div class="colhead" aria-hidden="true">
+      <span>video</span><span>channel</span><span class="h-year">year</span><span class="h-length">length</span><span class="h-views">views</span>
+    </div>
+    <ul class="rows" id="rows"></ul>
+  </section>
+
+  <section class="sec" aria-labelledby="h-shorts">
+    <div class="sec-head"><h2 id="h-shorts">Shorts</h2><span class="count" id="c-shorts"></span></div>
+    <ul class="shorts" id="shorts"></ul>
+    <p class="shorts-note" id="shorts-note"></p>
+  </section>
+
+  <section class="sec" aria-labelledby="h-chan">
+    <div class="sec-head"><h2 id="h-chan">Channels I edit for</h2><span class="count" id="c-chan"></span></div>
+    <ul class="chans" id="chans"></ul>
+  </section>
+
+  <section class="sec" aria-labelledby="h-tools">
+    <div class="sec-head"><h2 id="h-tools">Tools</h2></div>
+    <p class="tools" id="tools"></p>
+  </section>
+</main>
+
+<nav class="dock" aria-label="Site">
+  <a href="/">home</a><a href="/work" aria-current="page">work</a><a href="/experience">experience</a>
+</nav>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var W = window.WORK;
+  var nf = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function mss(sec) {
+    var s = sec % 60;
+    return Math.floor(sec / 60) + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function $(id) { return document.getElementById(id); }
+
+  var sr = W.showreel;
+  $("poster").insertAdjacentHTML("afterbegin",
+    '<img src="https://i.ytimg.com/vi/' + sr.standInId + '/maxresdefault.jpg" width="1280" height="720" alt="Showreel poster" decoding="async" fetchpriority="high" onerror="this.onerror=null;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')">');
+  $("reel-cap").textContent = sr.label + ", " + sr.length;
+
+  var t = W.totals;
+  $("totals").innerHTML =
+    '<li><span class="n">' + t.videos + '</span><span class="l">long videos</span></li>' +
+    '<li><span class="n">' + nf.format(t.views) + '</span><span class="l">views</span></li>' +
+    '<li><span class="n">' + t.channels + '</span><span class="l">channels</span></li>';
+
+  var vids = W.longForm.slice().sort(function (a, b) { return b.views - a.views; });
+  $("c-long").textContent = vids.length;
+  $("rows").innerHTML = vids.map(function (v) {
+    var views = nf.format(v.views) + " views";
+    return '<li><a class="row" href="' + esc(v.url) + '" target="_blank" rel="noopener">' +
+      '<span class="thumb"><img src="https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg" width="160" height="90" alt="" decoding="async" loading="lazy"></span>' +
+      '<span class="title">' + esc(v.title) + '</span>' +
+      '<span class="meta">' + esc(v.channel) + ', ' + views + '</span>' +
+      '<span class="channel">' + esc(v.channel) + '</span>' +
+      '<span class="year">' + v.year + '</span>' +
+      '<span class="length">' + mss(v.seconds) + '</span>' +
+      '<span class="views">' + views + '</span>' +
+      '</a></li>';
+  }).join("");
+
+  $("c-shorts").textContent = W.shortsTotal;
+  $("shorts").innerHTML = W.shorts.map(function (s) {
+    return '<li class="short"><span class="t">' + esc(s.title) + '</span><span class="y">' + s.year + '</span></li>';
+  }).join("");
+  $("shorts-note").textContent = W.shortsTotal + " shorts, links to come";
+
+  $("c-chan").textContent = W.channels.length;
+  $("chans").innerHTML = W.channels.map(function (c) {
+    return '<li><p class="name">' + esc(c.name) + '</p>' +
+      '<p class="line">' + nf.format(c.subscribers) + ' subscribers</p>' +
+      '<p class="line">' + c.videos + ' videos, ' + nf.format(c.views) + ' views</p></li>';
+  }).join("");
+
+  $("tools").textContent = W.tools.join(", ");
+})();
+</script>
+</body>
+</html>
