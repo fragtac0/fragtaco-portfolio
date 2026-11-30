@@ -1196,6 +1196,37 @@ What changed in response (the builder's readings, open to his correction):
 
 Checks made on the third set: each of H, I, J and K loaded in a Chromium browser at 1440 by 900, 1280 by 720 and 375 wide with no errors and no sideways scroll, and the pictures all loaded. In H the camera was moved to each of the four stations by script and a stamp was pointed at. In I and K a small tile and a clip were pointed at and the middle frame and the monitor followed. J ran at the screen's full frame rate with its pulses and motes on. Not checked: Safari or any WebKit browser, Firefox, a real phone, tablet width and 1920. H and J are the two that move, so those two need the Safari and iPhone look most.
 
+**The owner's verdict on the third set (30 November, night)**
+
+His words, with his spelling kept:
+
+- "I like I and J"
+- "But Mind Map needs to be more dense / It starts out with titles / Showreel middle / What I do - is not eneded and the five words are very unprofessional - need to use proper words / LF / SF / Clients"
+- "Then when I Click on the last three, then we zoom into long form, short form, clients, and then you display those. In the zoom out version, they should just look like a bunch of particles, blinking or having some kind of a motion around long form. Long form should also get like some sort of a bubble. Then it zooms into that. Then you can see all the long form videos. Then it zooms into short form, and then you can see all the short form videos. All the motion needs to be simple, not too quick, not too long, but like a very simple and easy motion as well."
+- "So fix the mind map which you already made depending on the above feedback. Ask questions again. I am asking you again and again to ask questions to make sure we have a right direction before we proceed ahead. And then make one more with the other effect, like the reference image I have attached."
+- "For the collage one, what I want you to do is we need to start with show reel, long form, clients, brand, and all those things. Show reel can be in the middle, and all these other things can appear as text, and add placeholder images or just use like my editing stack. Then once I click on long form, the page doesn't change. It's just that items rearrange themselves. Like there are text animations, pop-in animations, scale in, fade in, whatever looks good. And then let's say if I click on long form, then the long form videos come up. If I click on short form, then the short form videos come up, and something like that. So we need a one main page, then one main page, and then once I click on it, we need three stages: one for long form, one for short form, and one for clients as well, and one also like a mechanism to come back again. Motion needs to be smoother, easier, without any problems."
+
+He attached one more picture: a poster of small cards scattered over the sheet, with a thin red thread curving from every card to the head of a figure at the lower right, and a very large title across the bottom. A copy is kept only in the git-ignored local folder.
+
+Questions asked before building, and his answers:
+
+- The five words. Asked whether to keep them with craft words, keep them with role words, or remove the branch. His answer: "Role Words but they should look exactly like branches / Branches are only for LF SF and Clients / My expreince is seaprate and reach out is also seaprate again no branches". Asked once more to be sure, he chose: plain text near the showreel with no lines; lines only to long form, short form and clients; "My experience" and "Reach out" as separate buttons with no lines. The words are Creative Director, Writer, Cinematographer, Editor, Publisher.
+- What "brand" means on the collage's first screen. His answer: the same as clients. So there are three stages.
+- Where the threads run to in the thread version (the showreel, a cut-out photo of him, or the big title). His answer: "Do all 3 and make seaprate viewing for this / I want to see all three and again using orange threads as per the wbesite".
+- What a client shows when clients is opened. His answer: the name and a link to the channel.
+- How many videos appear when long form or short form is opened. His answer: everything (all 21 long videos and all 35 shorts). This replaces the earlier reading of 8 picks each.
+
+What changes in response:
+
+- H (stamps) and K (cut) are not taken further. They stay in the folder as the record.
+- **J, Map, reworked.** The first screen is titles only: the showreel in the middle, the role words as a line of plain text, and three bubbles joined to the showreel by a line each. A cloud of small blinking particles drifts round each bubble, one per item, shaped like what it stands for. Clicking a bubble zooms into it and its items appear round it: 21 long videos, 35 shorts or 5 clients. Back, Esc and the browser's Back return to the map.
+- **I, Collage, reworked.** The first screen has the showreel in the middle and the three words LONG FORM, SHORT FORM and CLIENTS as the big type, with his tools and a few small pictures in the cells. Clicking a word does not change the page: the word stays or moves to the top, the showreel shrinks into a small monitor at the side, and that stage's tiles pop into the grid. There is a Back cell, and each stage links to the other two.
+- **L, Threads, new.** The thread poster as a page, with orange threads, in three views: the threads run to the showreel, to a stand-in figure, or to the big title. It opens into the same three stages by zooming.
+- Motion in all three: one ease, about two thirds of a second for a change, transform and opacity only, instant under reduced motion. The stage is kept in the address so the browser's Back works.
+- The client channel addresses were read from YouTube on 30 November.
+
+Checks made on this pass: I, J and L (all three views) loaded in a Chromium browser at 1440 by 900, 1280 by 720 and 375 wide with no errors and no sideways scroll. In each, the first screen was looked at, every stage was opened (by a click, and by loading its address), a video was pointed at, and Esc returned to the first screen with the address cleared. J and L ran at the screen's full frame rate with the browser pane in view. Not checked: Safari or any WebKit browser, Firefox, a real phone, tablet width, 1920, and how the moves feel by hand, since they were triggered by script. One note on measuring: with the browser pane hidden, a page that draws on a canvas is slowed to a couple of frames a second by the browser itself; the numbers above were taken with the pane in view.
+
 **Next**
 
-He picks from H, I, J and K, or a mix, and picks the wording. H and J are the two that move and need a Safari and iPhone check before either is chosen. Then the spec, the plan, the build and the review. Still to come from him: the showreel, his picks for both categories and the real shorts links. The change to the hero paintings waits behind this round.
+He looks at the reworked I and J and at L's three views. Whatever moves needs a Safari and iPhone check before it is chosen. Then the spec, the plan, the build and the review. Still to come from him: the showreel, the real shorts, and a cut-out photo if the figure view is chosen. The change to the hero paintings waits behind this round.

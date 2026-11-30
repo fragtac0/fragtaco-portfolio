@@ -1,6 +1,6 @@
 // Generated for the round 8 previews; see data.note.
 window.WORK = {
-  "note": "Mockup data for the round 8 work page previews. Views, lengths and subscriber counts were read from YouTube on 29 November 2026. Thumbnails are loaded from i.ytimg.com at view time and are never stored in this repo.",
+  "note": "Mockup data for the round 8 work page previews. Views, lengths and subscriber counts were read from YouTube on 29 November 2026. Thumbnails are loaded from i.ytimg.com at view time and are never stored in this repo. Channel addresses were read from YouTube on 30 November 2026.",
   "intro": {
     "title": "My portfolio",
     "text": "Six years of cutting long videos, shorts and brand films for creators and companies."
@@ -318,6 +318,121 @@ window.WORK = {
       "id": "short-12",
       "title": "Text Pop",
       "year": 2022
+    },
+    {
+      "id": "short-13",
+      "title": "Sound Swap",
+      "year": 2020
+    },
+    {
+      "id": "short-14",
+      "title": "Glow Up",
+      "year": 2025
+    },
+    {
+      "id": "short-15",
+      "title": "Frame Skip",
+      "year": 2023
+    },
+    {
+      "id": "short-16",
+      "title": "Hard Cut",
+      "year": 2021
+    },
+    {
+      "id": "short-17",
+      "title": "Slow Reveal",
+      "year": 2026
+    },
+    {
+      "id": "short-18",
+      "title": "Light Leak",
+      "year": 2024
+    },
+    {
+      "id": "short-19",
+      "title": "Jump Scare",
+      "year": 2022
+    },
+    {
+      "id": "short-20",
+      "title": "Color Pass",
+      "year": 2020
+    },
+    {
+      "id": "short-21",
+      "title": "Tiny Tour",
+      "year": 2025
+    },
+    {
+      "id": "short-22",
+      "title": "Rewind",
+      "year": 2023
+    },
+    {
+      "id": "short-23",
+      "title": "Split Screen",
+      "year": 2021
+    },
+    {
+      "id": "short-24",
+      "title": "Mask Wipe",
+      "year": 2026
+    },
+    {
+      "id": "short-25",
+      "title": "Freeze Frame",
+      "year": 2024
+    },
+    {
+      "id": "short-26",
+      "title": "Handheld",
+      "year": 2022
+    },
+    {
+      "id": "short-27",
+      "title": "Time Lapse",
+      "year": 2020
+    },
+    {
+      "id": "short-28",
+      "title": "Shake It",
+      "year": 2025
+    },
+    {
+      "id": "short-29",
+      "title": "Fade Out",
+      "year": 2023
+    },
+    {
+      "id": "short-30",
+      "title": "Clean Cut",
+      "year": 2021
+    },
+    {
+      "id": "short-31",
+      "title": "Cold Open",
+      "year": 2026
+    },
+    {
+      "id": "short-32",
+      "title": "Stop Motion",
+      "year": 2024
+    },
+    {
+      "id": "short-33",
+      "title": "Whip Pan",
+      "year": 2022
+    },
+    {
+      "id": "short-34",
+      "title": "Beat Sync",
+      "year": 2020
+    },
+    {
+      "id": "short-35",
+      "title": "Reverse",
+      "year": 2025
     }
   ],
   "shortsTotal": 35,
@@ -337,11 +452,11 @@ window.WORK = {
     "channels": 5
   },
   "roles": [
-    "Ideate",
-    "Write",
-    "Shoot",
-    "Edit",
-    "Publish"
+    "Creative Director",
+    "Writer",
+    "Cinematographer",
+    "Editor",
+    "Publisher"
   ],
   "clients": [
     "Roshan Kotla",
@@ -369,5 +484,50 @@ window.WORK = {
     "short-06",
     "short-07",
     "short-08"
+  ],
+  "clientLinks": [
+    {
+      "name": "Roshan Kotla",
+      "url": "https://www.youtube.com/@RoshanKotla"
+    },
+    {
+      "name": "SCALER",
+      "url": "https://www.youtube.com/@SCALER"
+    },
+    {
+      "name": "Bharat in Germany!",
+      "url": "https://www.youtube.com/@BharatinGermany"
+    },
+    {
+      "name": "All Risk is Creative",
+      "url": "https://www.youtube.com/@AllRiskIsCreative9"
+    },
+    {
+      "name": "Samder Khangarot",
+      "url": "https://www.youtube.com/@TheSamderShow"
+    }
+  ],
+  "longAll": [
+    "o321t-rfScA",
+    "pjMlXwicWMw",
+    "ZDk9QKOLoLA",
+    "67tM7Vb_-HU",
+    "wit1TTy0UWY",
+    "yTF_aczKJzg",
+    "FKc_IY2oQK4",
+    "x9Y46uLTBII",
+    "qUgTxEgefI0",
+    "5_d7HivYULE",
+    "-_ovL8w1TMM",
+    "JIkttg_SUg8",
+    "9hkHhSmcA9s",
+    "NqanK_RY-JI",
+    "B3N4HFdmlzw",
+    "FOoyGkjnmnk",
+    "dU1E51HJ688",
+    "kljyWIun3hc",
+    "QJTryps5RZA",
+    "E13RNse11ao",
+    "dwLzJdvj63s"
   ]
 };
