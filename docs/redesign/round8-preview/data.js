@@ -9,7 +9,10 @@ window.WORK = {
     "label": "Showreel",
     "length": "1 min",
     "standInId": "o321t-rfScA",
-    "ready": false
+    "ready": false,
+    "placeholder": "https://picsum.photos/seed/reel-07/1280/720",
+    "placeholderSmall": "https://picsum.photos/seed/reel-07/640/360",
+    "placeholderNote": "A random picture stands in for the showreel until it arrives (the owner asked for one on 30 November 2026). It is loaded at view time and never stored."
   },
   "longForm": [
     {
@@ -332,5 +335,39 @@ window.WORK = {
     "videos": 21,
     "views": 2172291,
     "channels": 5
-  }
+  },
+  "roles": [
+    "Ideate",
+    "Write",
+    "Shoot",
+    "Edit",
+    "Publish"
+  ],
+  "clients": [
+    "Roshan Kotla",
+    "SCALER",
+    "Bharat in Germany!",
+    "All Risk is Creative",
+    "Samder Khangarot"
+  ],
+  "picksLong": [
+    "o321t-rfScA",
+    "pjMlXwicWMw",
+    "ZDk9QKOLoLA",
+    "67tM7Vb_-HU",
+    "wit1TTy0UWY",
+    "yTF_aczKJzg",
+    "FKc_IY2oQK4",
+    "x9Y46uLTBII"
+  ],
+  "picksShort": [
+    "short-01",
+    "short-02",
+    "short-03",
+    "short-04",
+    "short-05",
+    "short-06",
+    "short-07",
+    "short-08"
+  ]
 };

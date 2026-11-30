@@ -1154,6 +1154,48 @@ What changed in response (the builder's readings, open to his correction):
 
 Checks made so far: each of E, F and G loaded in a Chromium browser at 1440 by 900 and at 375 wide with no console errors and no sideways scroll. E's walk and step up were exercised by script. Nothing was checked in Safari or Firefox, at tablet width or at 1920.
 
+**The owner's verdict on the second set (30 November, later)**
+
+His words, with his spelling kept:
+
+- "I hate all of them - the thumbnails are too big, it feels too much in your face."
+- "I want you to ideate properly before understadning the job."
+- "Additionally, I want to highlight the fact that I am not just an editor but more of a swiss knife kinda guy who can shoot, edit, write, ideate, from concept to publish (worsding dhould be better)"
+- "Addint gimages as visual references and one website for another format: https://jackiezhang.co.za/ / Don't copy the website , understand the flow and see if we can do it better."
+- "One website idea I want in terms of stamps. / 3 stamps plus typography / One main stamp for the showreel / And then 2 stamps for lf and sf. / Figure out motion between these."
+- "The collage I have added in the firts 2 photos can have the show reel and all the main info up at first / For that layout, ther eis no scroll / At the center would be all the things / Around it will come the clients I work with (around it horinzontally or certically) and on the other side has the button or something to the experience page. / This is not a layout which is good but just and idea, you can reject it and make something which is better for UX."
+- "Also the color palette, typefaces should not deviate from anithing / IF we are usign a set of fonts for the home page, I want the same everywhere."
+- "https://github.com/jpoindexter/typography-skills / Install this skill to understand typography bettr."
+- "I want 3-4 more layouts, I reject everything before this. / Use a random image for the showreel as palceholder."
+- "1 - Stamp Layout which has motion and camera movements slightly without ha,pering permance with tracing lines etc https://www.francobollimontilessini.com/ / 2. Grid layout like images. / 3. Mind map layout but it should look empty with some particle effects as well. / 4. Your own after idaeting yourself"
+
+He attached four pictures: a poster of large type broken into fragments with small pictures between them; a poster on a visible grid of cells with pictures and type snapped to it; a mind map poster of small pictures joined by thin lines to a centre; and a block of three perforated stamps. Copies are kept only in the git-ignored local folder.
+
+What was looked at before designing:
+
+- The two sites. The first is one long desk: who he is and what he believes, then the work as small tilted cards on a mat, then about, then contact. Everything is a small object and nothing fills the screen. The second is a large surface of stamps; a camera travels from one stamp to the next along a dashed trail, each stamp has two giant words around it, and an "all" view lays every stamp out as a sheet.
+- The live home page: Doto in heavy capitals for display, IBM Plex Mono for running text, Space Mono for labels, cream on a warm charcoal ground with a faint dot screen, and orange only as an accent.
+- The typography skills he named were read before use and installed (21 skills, plain text, no scripts run).
+
+What changed in response (the builder's readings, open to his correction):
+
+- All seven earlier previews are rejected. `a.html` to `g.html` stay in the folder as the record.
+- The home page's fonts and colours exactly, dark only. Archivo and the light theme are gone.
+- Small pictures. No video picture is wider than 200px on a 1440px screen, and the showreel is at most about a third of the width. Pictures are grey and a little dim until pointed at, then full colour, so loud thumbnails stop shouting.
+- More than half of the first screen is empty ground in every layout.
+- His point that he is more than an editor is on every page, with a different wording on each so he can choose: "Idea to upload.", "Not just the edit. The whole video.", "Idea, script, camera, cut, upload. One person." and "Concept to publish." The five steps are always Ideate, Write, Shoot, Edit, Publish.
+- The clients are the five channel names as text, and every layout has a link to the experience page.
+- The showreel's picture is a random photograph, loaded when the page is viewed and never stored.
+
+**The third set (30 November)**
+
+- **H, Stamps.** His idea. The page opens on a block of three stamps beside the headline: long form and short form on top and the showreel as the wide main stamp, with a postmark. The face value printed on each video's stamp is its view count. Scrolling moves a camera over a larger surface along a dashed trail, with a small dot riding the trail: the sheet, a sheet of eight long form stamps, a row of eight short form stamps, and a postcard with the clients as the address lines and a stamp that links to the experience page. Picking the long form or short form stamp travels there.
+- **I, Collage.** His two posters. One screen with no scroll: a visible grid of sixteen by sixteen cells, the sentence "Not just the edit. The whole video." broken across it in two fragments, the showreel in the middle, long videos as small landscape tiles and shorts as small portrait tiles, so the shape tells the two apart. The clients run along one row above the centre and the experience link is an inverted cell on the other side. Pointing at a small tile shows it in the middle frame with its title and views.
+- **J, Map.** His mind map. One screen with no scroll: the showreel at the centre, thin lines to the five things he does, to long form and short form with their eight small nodes each, to the clients and to the experience page. Small orange pulses run along the lines and a few motes drift, drawn on one small canvas at thirty frames a second and stopped when the tab is hidden or reduced motion is asked for.
+- **K, Cut.** The builder's own. The page is an edit: a small monitor and a timeline with three tracks (reel, long form, short form). Each long video is a clip whose length follows its views. Moving along the timeline shows the clip under the playhead in the monitor; clicking it opens the video. Above the tracks, the five steps of a video sit in a row with a long bracket under all five, "what I do", and a short one under Edit alone, "what an editor does".
+
+Checks made on the third set: each of H, I, J and K loaded in a Chromium browser at 1440 by 900, 1280 by 720 and 375 wide with no errors and no sideways scroll, and the pictures all loaded. In H the camera was moved to each of the four stations by script and a stamp was pointed at. In I and K a small tile and a clip were pointed at and the middle frame and the monitor followed. J ran at the screen's full frame rate with its pulses and motes on. Not checked: Safari or any WebKit browser, Firefox, a real phone, tablet width and 1920. H and J are the two that move, so those two need the Safari and iPhone look most.
+
 **Next**
 
-He picks from E, F and G, or a mix. The corridor needs a Safari and iPhone check before it is chosen. Then the spec, the plan, the build and the review. Still to come from him: the showreel file, his picks for both categories and the real shorts links. The change to the hero paintings waits behind this round.
+He picks from H, I, J and K, or a mix, and picks the wording. H and J are the two that move and need a Safari and iPhone check before either is chosen. Then the spec, the plan, the build and the review. Still to come from him: the showreel, his picks for both categories and the real shorts links. The change to the hero paintings waits behind this round.

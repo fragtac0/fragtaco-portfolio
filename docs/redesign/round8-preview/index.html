@@ -5,73 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e0e0d">
-<title>Work page: four layouts</title>
+<title>Work page previews, round 8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@100..900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root {
   color-scheme: dark;
   --ground: #0e0e0d;
-  --surface: #171716;
-  --hair: rgba(253, 252, 230, 0.10);
+  --surface-1: #171716;
+  --line: rgba(253, 252, 230, 0.1);
   --cream: #fdfce6;
-  --ink: rgba(253, 252, 230, 0.92);
+  --ink-1: rgba(253, 252, 230, 0.92);
   --ink-2: rgba(253, 252, 230, 0.72);
-  --side: clamp(20px, 5vw, 72px);
+  --ink-3: rgba(253, 252, 230, 0.62);
+  --g: clamp(24px, 6.5vw, 96px);
   -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box; }
-html { background: var(--ground); }
-body {
-  margin: 0;
-  background: var(--ground);
-  color: var(--ink);
-  font: 400 1rem/1.55 "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-h1, p, ul { margin: 0; padding: 0; }
+html, body { margin: 0; background: var(--ground); }
+body { color: var(--ink-1); font: 400 15px/1.6 "IBM Plex Mono", monospace; }
+h1, h2, p, ul { margin: 0; padding: 0; }
 ul { list-style: none; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
-main {
-  width: min(900px, 100% - var(--side) * 2);
-  margin-left: var(--side);
-  padding: clamp(64px, 10vw, 128px) 0 96px;
-}
-h1 {
-  font: 600 clamp(2.25rem, 5vw, 3.5rem)/1.05 "Space Grotesk", system-ui, sans-serif;
-  letter-spacing: -0.03em;
-  color: var(--cream);
-  text-wrap: balance;
-}
-.lead { margin-top: 16px; font-size: 1.125rem; color: var(--ink-2); text-wrap: pretty; }
-.list { margin: 48px -12px 0; }
-.list li + li { border-top: 1px solid var(--hair); }
-.list a {
-  display: block; min-height: 44px; padding: 20px 12px; border-radius: 10px;
-  font: 500 1.375rem/1.25 "Space Grotesk", system-ui, sans-serif;
-  color: var(--ink);
-  background-color: transparent;
-  transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
-}
-.list a:active { transform: scale(0.99); }
-@media (hover: hover) {
-  .list a:hover { background-color: var(--surface); color: var(--cream); }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; }
-}
+main { max-width: 880px; padding: clamp(56px, 9vw, 112px) var(--g) 96px; }
+h1 { font: 900 clamp(46px, 4vw, 80px)/0.84 Doto, monospace; text-transform: uppercase; color: var(--ink-1); }
+.lead { margin-top: 24px; max-width: 52ch; color: var(--ink-2); }
+h2 { margin-top: 56px; font: 400 13px/1.4 "Space Mono", monospace; color: var(--ink-3); }
+.list { margin-top: 12px; border-top: 1px solid var(--line); }
+.list li { border-bottom: 1px solid var(--line); }
+.list a { display: grid; grid-template-columns: 2.5rem minmax(0, 11rem) minmax(0, 1fr); gap: 16px; align-items: baseline; min-height: 56px; padding: 16px 8px; transition: background-color 150ms ease-out; }
+.list b { font: 800 22px/1 Doto, monospace; }
+.list .name { color: var(--ink-1); }
+.list .what { color: var(--ink-2); font-size: 13px; }
+@media (hover: hover) { .list a:hover { background-color: var(--surface-1); } }
+.old a { min-height: 44px; padding: 10px 8px; }
+.old .name, .old b { color: var(--ink-3); }
+@media (max-width: 640px) { .list a { grid-template-columns: 2.5rem minmax(0, 1fr); } .list .what { grid-column: 2; } }
+@media (prefers-reduced-motion: reduce) { .list a { transition: none; } }
 </style>
 </head>
 <body>
 <main>
-  <h1>Work page: four layouts</h1>
-  <p class="lead">Same content and type in all four. Pick by layout.</p>
+  <h1>Work page</h1>
+  <p class="lead">Round 8 previews. The third set is the current one. The first two sets were rejected and stay here as the record.</p>
+
+  <h2>Third set, 30 November: the home page's fonts and colours, small pictures</h2>
   <ul class="list">
-    <li><a href="a.html">A, Index: a list led by type, small pictures</a></li>
-    <li><a href="b.html">B, Channels: grouped by channel, picture cards</a></li>
-    <li><a href="c.html">C, Programme: full-width reel, most watched first, side index</a></li>
-    <li><a href="d.html">D, Gallery: the reel in the middle, videos on both sides</a></li>
+    <li><a href="h.html"><b>H</b><span class="name">Stamps</span><span class="what">Three stamps and a headline. A camera travels a dashed trail to the long form sheet, the short form row and a postcard.</span></a></li>
+    <li><a href="i.html"><b>I</b><span class="name">Collage</span><span class="what">One screen, no scroll. Type and small pictures on a visible grid, the showreel in the middle.</span></a></li>
+    <li><a href="j.html"><b>J</b><span class="name">Map</span><span class="what">One screen, no scroll. A sparse mind map from the showreel, with pulses along the lines.</span></a></li>
+    <li><a href="k.html"><b>K</b><span class="name">Cut</span><span class="what">One screen, no scroll. A small monitor and a timeline; each video is a clip as long as its views.</span></a></li>
+  </ul>
+
+  <h2>Second set, 30 November: rejected</h2>
+  <ul class="list old">
+    <li><a href="e.html"><b>E</b><span class="name">Corridor</span><span class="what">Frames on two walls, the reel on the far wall.</span></a></li>
+    <li><a href="f.html"><b>F</b><span class="name">Titles</span><span class="what">Large condensed titles, one picture on hover.</span></a></li>
+    <li><a href="g.html"><b>G</b><span class="name">Split</span><span class="what">Words still on the left, work scrolling on the right.</span></a></li>
+  </ul>
+
+  <h2>First set, 29 November: rejected</h2>
+  <ul class="list old">
+    <li><a href="a.html"><b>A</b><span class="name">Index</span><span class="what">A list of every video.</span></a></li>
+    <li><a href="b.html"><b>B</b><span class="name">Channels</span><span class="what">Grouped by channel.</span></a></li>
+    <li><a href="c.html"><b>C</b><span class="name">Programme</span><span class="what">A printed programme.</span></a></li>
+    <li><a href="d.html"><b>D</b><span class="name">Gallery</span><span class="what">The reel in the middle, videos at the sides.</span></a></li>
   </ul>
 </main>
 </body>

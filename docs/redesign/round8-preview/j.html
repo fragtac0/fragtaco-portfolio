@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e0e0d">
+<meta name="color-scheme" content="dark">
+<title>Work, FragTaco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@100..900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: dark;
+  --ground:#0e0e0d; --surface-1:#171716; --surface-2:#21201f;
+  --line:rgba(253,252,230,0.1); --cream:#fdfce6;
+  --ink-1:rgba(253,252,230,0.92); --ink-2:rgba(253,252,230,0.72); --ink-3:rgba(253,252,230,0.62);
+  --accent:#fc4c00;
+  --ease:cubic-bezier(0.65,0,0.35,1);
+  --gutter:clamp(24px,6.5vw,96px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--ground);color:var(--cream);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--ground);color:var(--cream);font:400 15px/1.6 "IBM Plex Mono",monospace;min-height:100svh}
+html:not(.flat),html:not(.flat) body{height:100svh;overflow:hidden}
+h1,h2,p,ul{margin:0;padding:0}
+ul{list-style:none}
+a{color:inherit}
+img{display:block}
+a:focus-visible,button:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+
+/* the ground's faint dot screen, one fixed static layer */
+.dots{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(rgba(245,239,230,0.9) 0.6px,transparent 0.6px);background-size:6px 6px;opacity:0.07}
+
+/* chrome */
+.crumb{position:fixed;top:10px;left:var(--gutter);z-index:20;height:44px;display:flex;align-items:center;gap:0.6ch;font:400 13px/1.4 "Space Mono",monospace;color:var(--ink-2)}
+.crumb a{text-decoration:none;color:var(--ink-2)}
+.crumb a:hover{color:var(--cream)}
+.crumb h1{font:inherit;color:var(--cream)}
+.review{position:fixed;top:12px;right:12px;z-index:30;display:flex;align-items:center;gap:4px;padding:4px 8px;background:var(--surface-1);border:1px solid var(--line);border-radius:6px;font:400 12px/1.4 "Space Mono",monospace;color:var(--ink-3)}
+.review span{margin-right:4px}
+.review a{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;text-decoration:none;color:var(--ink-2);border-radius:4px}
+.review a[aria-current="page"]{color:var(--cream);background:var(--surface-2)}
+.dock{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:4px;background:var(--surface-1);border:1px solid var(--line);border-radius:999px;font:400 13px/1.4 "Space Mono",monospace}
+.dock a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;text-decoration:none;color:var(--ink-2)}
+.dock a:hover{color:var(--cream)}
+.dock a[aria-current="page"]{color:var(--cream);background:var(--surface-2)}
+
+main{position:relative;z-index:1}
+
+/* shared pieces */
+.pill{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:999px;background:rgba(253,252,230,0.07);outline:1px solid rgba(253,252,230,0.2);font:400 13px/1.4 "Space Mono",monospace;color:var(--cream);text-decoration:none;white-space:nowrap;transition:background-color 150ms var(--ease)}
+.pill:hover{background:rgba(253,252,230,0.12)}
+.pill:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+.reel{position:relative;width:100%}
+.reel img{width:100%;height:auto;aspect-ratio:16/9;border-radius:4px;filter:grayscale(1);opacity:0.82;transition:opacity 150ms var(--ease)}
+.reel .play{position:absolute;left:50%;top:50%;z-index:1;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;display:block}
+.reel .play svg{display:block}
+.reel .play:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+.reel .play:focus-visible + img{filter:none;opacity:1}
+@media (hover:hover){.reel:hover img{filter:none;opacity:1}}
+.rc{display:flex;justify-content:center;align-items:baseline;gap:10px;margin-top:8px;white-space:nowrap}
+.rc .d{font:900 20px/1 Doto,monospace;text-transform:uppercase;color:var(--cream)}
+.rc .m{font:400 12px/1.4 "Space Mono",monospace;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.views{font-variant-numeric:tabular-nums}
+
+/* ---------- the map ---------- */
+.stage{position:fixed;top:64px;left:0;right:0;bottom:96px;z-index:1}
+.fx,.wires{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.wires{overflow:visible}
+.w{stroke:rgba(253,252,230,0.2);stroke-width:1;fill:none;transition:stroke-dashoffset 900ms var(--ease) var(--d,0ms),stroke 150ms var(--ease),opacity 150ms var(--ease)}
+.w.hot{stroke:rgba(253,252,230,0.7)}
+.w.dim{opacity:0.35}
+.settled .w{transition:stroke 150ms var(--ease),opacity 150ms var(--ease)}
+.dot{fill:rgba(253,252,230,0.5);opacity:0;transition:opacity 400ms var(--ease) var(--d,0ms)}
+.dot.on{opacity:1}
+.dot.dim{opacity:0.35}
+.settled .dot{transition:opacity 150ms var(--ease)}
+
+.node{position:absolute;transform:translate(-50%,-50%);width:max-content;opacity:0;transition:opacity 400ms var(--ease) var(--d,0ms)}
+.node.on{opacity:1}
+.node.dim{opacity:0.35}
+.settled .node{transition:opacity 150ms var(--ease)}
+
+.node.c{width:clamp(180px,16vw,240px)}
+.node.role{padding:4px 8px;background:var(--ground);font:800 18px/1 Doto,monospace;text-transform:uppercase;color:var(--ink-1);white-space:nowrap}
+.node.hub{padding:6px 10px;border:0;background:none;color:var(--cream);text-align:center;cursor:pointer;font:inherit}
+.hub .t{display:block;font:900 22px/1 Doto,monospace;text-transform:uppercase;white-space:nowrap}
+.hub .n{display:block;margin-top:6px;font:400 12px/1.4 "Space Mono",monospace;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.node.k{text-align:left}
+.k .kh{font:800 18px/1 Doto,monospace;text-transform:uppercase;color:var(--cream);white-space:nowrap}
+.k ul{margin-top:6px;font:400 13px/1.7 "IBM Plex Mono",monospace;color:var(--ink-2);white-space:nowrap}
+.node.tag{padding:0 4px;background:var(--ground);font:400 10px/1.4 "Space Mono",monospace;color:var(--ink-3);text-transform:lowercase;white-space:nowrap}
+
+.node.long{z-index:2}
+.long a.ln{display:block;width:104px;background:var(--ground);text-decoration:none;color:inherit;transform-origin:0 50%;transition:transform 180ms var(--ease)}
+.long .pic{width:104px;height:auto;aspect-ratio:16/9;border-radius:4px;filter:grayscale(1);opacity:0.82;transition:opacity 150ms var(--ease)}
+.long .views{display:block;margin-top:4px;font:400 11px/1.4 "Space Mono",monospace;color:var(--ink-2);white-space:nowrap}
+.long .cap{position:absolute;left:calc(100% + 66px);top:0;width:max-content;max-width:calc(26ch + 20px);padding:8px 10px;border-radius:4px;background:var(--ground);font:400 13px/1.4 "IBM Plex Mono",monospace;color:var(--cream);opacity:0;pointer-events:none;transition:opacity 150ms var(--ease)}
+.cap .ct{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.cap .cm{display:block;margin-top:4px;font:400 11px/1.4 "Space Mono",monospace;color:var(--ink-3)}
+.long a.ln:focus-visible{transform:scale(1.5)}
+.long a.ln:focus-visible .pic{filter:none;opacity:1}
+.long a.ln:focus-visible + .cap{opacity:1}
+.long:focus-within{z-index:6}
+@media (hover:hover){
+  .long:hover{z-index:6}
+  .long a.ln:hover{transform:scale(1.5)}
+  .long a.ln:hover .pic{filter:none;opacity:1}
+  .long a.ln:hover + .cap{opacity:1}
+}
+.node.short{text-align:center}
+.short .tile{width:40px;aspect-ratio:9/16;margin:0 auto;background:var(--surface-2);outline:1px solid rgba(253,252,230,0.16);border-radius:3px}
+.short .st{max-width:88px;margin:4px auto 0;font:400 10px/1.4 "Space Mono",monospace;color:var(--ink-3);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
+@media (max-height:799px){
+  .node.c{width:clamp(160px,min(16vw,27vh),240px)}
+  .k ul{line-height:1.5}
+}
+/* smaller stages: the same map, a little smaller parts, so nothing touches */
+@media (max-width:1099px),(max-height:719px){
+  .node.c{width:clamp(160px,min(16vw,24vh),240px)}
+  .node.role{font-size:16px}
+  .hub .t{font-size:20px}
+  .k ul{font-size:12px;line-height:1.5}
+  .long a.ln,.long .pic{width:80px}
+  .long .cap{left:calc(100% + 52px)}
+  .short .tile{width:28px}
+  .short .st{max-width:72px}
+  .node.hub{padding:6px 4px}
+}
+@media (max-width:999px){
+  .long a.ln,.long .pic{width:72px}
+  .long .cap{left:calc(100% + 48px)}
+}
+
+.note{position:absolute;left:calc(7% + 72px);bottom:8px;max-width:34ch;z-index:1;font:400 13px/1.6 "IBM Plex Mono",monospace}
+.note .q{font:400 13px/1.6 "IBM Plex Mono",monospace;color:var(--ink-2)}
+.note .by{margin-top:6px;font:400 12px/1.4 "Space Mono",monospace;color:var(--ink-3)}
+@media (max-width:1099px){.note{max-width:30ch}}
+@media (max-width:999px){.note{max-width:26ch}}
+
+/* ---------- the flat version ---------- */
+html.flat .crumb{position:absolute;left:16px}
+html.flat body{padding:64px 0 128px}
+.tree{margin:0 16px;max-width:640px;border-left:1px solid var(--line)}
+.br{position:relative;padding:0 0 36px 20px}
+.br:last-child{padding-bottom:0}
+.br::before{content:"";position:absolute;left:0;top:14px;width:12px;height:1px;background:var(--line)}
+.bh{padding-top:4px;margin-bottom:14px;font:800 20px/1 Doto,monospace;text-transform:uppercase;color:var(--cream)}
+.br .reel{max-width:480px}
+.br .rc{justify-content:flex-start}
+.roles{display:flex;flex-wrap:wrap;gap:8px 18px;font:800 18px/1 Doto,monospace;text-transform:uppercase;color:var(--ink-1)}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;min-height:56px;color:inherit;text-decoration:none}
+.row img{width:96px;height:auto;aspect-ratio:16/9;border-radius:4px;filter:grayscale(1);opacity:0.82;transition:opacity 150ms var(--ease)}
+.row .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:400 13px/1.4 "IBM Plex Mono",monospace;color:var(--ink-1)}
+.row .views{display:block;margin-top:2px;font:400 11px/1.4 "Space Mono",monospace;color:var(--ink-2)}
+.row:focus-visible img{filter:none;opacity:1}
+@media (hover:hover){.row:hover img{filter:none;opacity:1}}
+.sg{display:grid;grid-template-columns:repeat(4,minmax(0,72px));gap:18px 14px}
+.sg .tile{width:100%;aspect-ratio:9/16;background:var(--surface-1);outline:1px solid var(--line);border-radius:3px}
+.sg .st{margin-top:4px;font:400 10px/1.4 "Space Mono",monospace;color:var(--ink-3);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.names{font:400 13px/1.7 "IBM Plex Mono",monospace;color:var(--ink-2)}
+.pills{display:flex;flex-wrap:wrap;gap:12px}
+.foot{margin:28px 16px 0;max-width:34ch;font:400 13px/1.6 "IBM Plex Mono",monospace}
+.foot .q{font:400 13px/1.6 "IBM Plex Mono",monospace;color:var(--ink-2)}
+.foot .by{margin-top:6px;font:400 12px/1.4 "Space Mono",monospace;color:var(--ink-3)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important}
+}
+</style>
+</head>
+<body>
+<div class="dots" aria-hidden="true"></div>
+<header class="crumb"><a href="/">Aditya Bhoir</a><span aria-hidden="true">/</span><h1>Work</h1></header>
+<main id="app"></main>
+<nav class="dock" aria-label="Primary"><a href="/">home</a><a href="/work" aria-current="page">work</a><a href="/experience">experience</a></nav>
+<div class="review" title="Review tooling, not part of the design"><span>Review</span><a href="h.html">H</a><a href="i.html">I</a><a href="j.html" aria-current="page">J</a><a href="k.html">K</a></div>
+<script src="data.js?v=3"></script>
+<script>
+(function(){
+"use strict";
+var W = window.WORK;
+var app = document.getElementById("app");
+var root = document.documentElement;
+var mq = window.matchMedia("(max-width: 899.98px), (max-height: 599.98px), (prefers-reduced-motion: reduce)");
+var fmt = new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1});
+var cmq = window.matchMedia("(max-width:1099px),(max-height:719px)");
+var mSmall = window.matchMedia("(max-height:799px)"), mNarrow = window.matchMedia("(max-width:999px)");
+function place(n){
+  var cmp = cmq.matches;
+  if(n.id==="K") return cmp ? [45,80] : (mSmall.matches ? [40,77] : null);
+  if(n.id==="Q" && cmp) return [61,93];
+  if(mNarrow.matches){if(n.id==="L3") return [15.5,31]; if(n.id==="L5") return [14,53];}
+  return null;
+}
+var GAP = 10, DRAW = 900, SUB = 250;
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function find(list,id){for(var i=0;i<list.length;i++){if(list[i].id===id)return list[i];}return null;}
+var longs = W.picksLong.map(function(id){return find(W.longForm,id);}).filter(Boolean);
+var shorts = W.picksShort.map(function(id){return find(W.shorts,id);}).filter(Boolean);
+var PLAY = '<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="24" fill="#fc4c00"/><path d="M19 15.5L33 24L19 32.5Z" fill="#fff"/></svg>';
+
+function reelHTML(lazy){
+  return '<div class="reel"><button class="play" type="button" aria-label="Play the reel">'+PLAY+'</button>'+
+    '<img src="'+esc(W.showreel.placeholderSmall)+'" width="640" height="360" alt="" decoding="async"'+(lazy?' loading="lazy"':'')+'></div>';
+}
+function thumb(v){return 'https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';}
+
+var teardown = null;
+
+/* ------------------------------------------------------------------ flat */
+function renderFlat(){
+  var h = '<div class="tree">';
+  h += '<section class="br">'+reelHTML(false)+'<p class="rc"><span class="d">'+esc(W.showreel.label)+'</span><span class="m">'+esc(W.showreel.length)+'</span></p></section>';
+  h += '<section class="br"><h2 class="bh">What I do</h2><ul class="roles">'+W.roles.map(function(r){return '<li>'+esc(r)+'</li>';}).join('')+'</ul></section>';
+  h += '<section class="br"><h2 class="bh">Long form</h2><ul class="rows">'+longs.map(function(v){
+    var views = fmt.format(v.views)+' views';
+    return '<li><a class="row" href="'+esc(v.url)+'" target="_blank" rel="noopener" aria-label="'+esc(v.title+', '+views)+'">'+
+      '<img src="'+thumb(v)+'" width="320" height="180" alt="" decoding="async" loading="lazy">'+
+      '<span><span class="t">'+esc(v.title)+'</span><span class="views">'+views+'</span></span></a></li>';
+  }).join('')+'</ul></section>';
+  h += '<section class="br"><h2 class="bh">Short form</h2><ul class="sg">'+shorts.map(function(s){
+    return '<li><div class="tile"></div><p class="st">'+esc(s.title)+'</p></li>';
+  }).join('')+'</ul></section>';
+  h += '<section class="br"><h2 class="bh">Worked with</h2><ul class="names">'+W.clients.map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ul></section>';
+  h += '<section class="br"><div class="pills"><a class="pill" href="/experience">My experience</a><a class="pill" href="/#reach-out">Reach out</a></div></section>';
+  h += '</div>';
+  h += '<div class="foot"><p class="q">Idea, script, camera, cut, upload. One person.</p><p class="by">Aditya Bhoir, Mumbai</p></div>';
+  app.innerHTML = h;
+  return function(){app.innerHTML="";};
+}
+
+/* ------------------------------------------------------------------- map */
+function renderMap(){
+  var nodes = [], nodeBy = {}, edges = [], emap = {}, tags = [];
+  var POS = {
+    C:[48,47], L:[28,45], S:[72,52], K:[40,76], X:[61,80], Q:[61,92],
+    R:[[33,21],[41,13],[49.5,10],[58,13.5],[66,22]],
+    LN:[[16.5,13],[6,23],[17.5,31],[5.5,43],[15,53],[6.5,64],[17,73],[7,85]],
+    SN:[[84,14],[93.5,25],[83.5,34],[94,46],[85,56],[93.5,67],[83,76],[93,88]]
+  };
+  function add(id,cls,xy,html,tag){nodes.push({id:id,cls:cls,x:xy[0],y:xy[1],html:html,tag:tag||"div"});}
+
+  W.roles.forEach(function(r,i){add("R"+(i+1),"role",POS.R[i],esc(r));});
+  add("K","k",POS.K,'<div class="kh">Worked with</div><ul>'+W.clients.map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ul>');
+  shorts.forEach(function(s,i){add("S"+(i+1),"short",POS.SN[i],'<div class="tile"></div><p class="st">'+esc(s.title)+'</p>');});
+  add("C","c",POS.C,reelHTML(false)+'<p class="rc"><span class="d">'+esc(W.showreel.label)+'</span><span class="m">'+esc(W.showreel.length)+'</span></p>');
+  add("L","hub",POS.L,'<span class="t">Long form</span><span class="n">'+longs.length+' picked</span>',"button");
+  add("S","hub",POS.S,'<span class="t">Short form</span><span class="n">'+shorts.length+' picked</span>',"button");
+  longs.forEach(function(v,i){
+    var views = fmt.format(v.views)+' views';
+    add("L"+(i+1),"long",POS.LN[i],
+      '<a class="ln" href="'+esc(v.url)+'" target="_blank" rel="noopener" aria-label="'+esc(v.title+', '+views)+'">'+
+      '<img class="pic" src="'+thumb(v)+'" width="320" height="180" alt="" decoding="async"><span class="views">'+views+'</span></a>'+
+      '<div class="cap" aria-hidden="true"><span class="ct">'+esc(v.title)+'</span><span class="cm">'+esc(v.channel+', '+v.year)+'</span></div>');
+  });
+  add("X","pill",POS.X,"My experience","a");
+  add("Q","pill",POS.Q,"Reach out","a");
+
+  var h = '<div class="stage" id="stage"><canvas class="fx" aria-hidden="true"></canvas>'+
+    '<svg class="wires" aria-hidden="true" focusable="false"></svg>';
+  nodes.forEach(function(n){
+    var attrs = ' class="node '+n.cls+(n.cls==="pill"?' pill':'')+'" data-id="'+n.id+'" style="left:'+n.x+'%;top:'+n.y+'%"';
+    if(n.id==="X") attrs += ' href="/experience"';
+    if(n.id==="Q") attrs += ' href="/#reach-out"';
+    if(n.tag==="button") attrs += ' type="button" aria-pressed="false"';
+    h += '<'+n.tag+attrs+'>'+n.html+'</'+n.tag+'>';
+  });
+  var TAGS = [["C","R3","what I do"],["C","K","who for"],["C","X","how I got here"]];
+  TAGS.forEach(function(t,i){h += '<span class="node tag" data-tag="'+t[0]+'-'+t[1]+'" aria-hidden="true">'+esc(t[2])+'</span>';});
+  h += '<div class="note"><p class="q">Idea, script, camera, cut, upload. One person.</p><p class="by">Aditya Bhoir, Mumbai</p></div></div>';
+  app.innerHTML = h;
+
+  var stage = document.getElementById("stage");
+  var canvas = stage.querySelector(".fx");
+  var svg = stage.querySelector(".wires");
+  var ctx = canvas.getContext("2d");
+  var SVGNS = "http://www.w3.org/2000/svg";
+  nodes.forEach(function(n){n.el = stage.querySelector('[data-id="'+n.id+'"]'); nodeBy[n.id]=n;});
+  TAGS.forEach(function(t){tags.push({key:t[0]+"-"+t[1],b:t[1],el:stage.querySelector('[data-tag="'+t[0]+"-"+t[1]+'"]')});});
+
+  function edge(a,b,delay,dotA,dotB){
+    var e = {a:a,b:b,key:a+"-"+b,d:delay,ok:false,x1:0,y1:0,x2:0,y2:0,len:0};
+    e.el = document.createElementNS(SVGNS,"line"); e.el.setAttribute("class","w"); svg.appendChild(e.el);
+    if(dotA){e.da = document.createElementNS(SVGNS,"circle"); e.da.setAttribute("class","dot"); e.da.setAttribute("r","1"); svg.appendChild(e.da);}
+    if(dotB){e.db = document.createElementNS(SVGNS,"circle"); e.db.setAttribute("class","dot"); e.db.setAttribute("r","1"); svg.appendChild(e.db);}
+    edges.push(e); emap[e.key]=e;
+  }
+  var i;
+  for(i=1;i<=5;i++) edge("C","R"+i,0,true,false);
+  edge("C","L",0,true,true);
+  for(i=1;i<=longs.length;i++) edge("L","L"+i,SUB,true,false);
+  edge("C","S",0,true,true);
+  for(i=1;i<=shorts.length;i++) edge("S","S"+i,SUB,true,false);
+  edge("C","K",0,true,true);
+  edge("C","X",0,true,false);
+  edge("X","Q",SUB,false,false);
+
+  /* node delays: a node fades in after the line that reaches it has arrived */
+  nodeBy.C.delay = 0;
+  edges.forEach(function(e){nodeBy[e.b].delay = e.d + DRAW;});
+
+  var sw = 0, sh = 0;
+  function exitT(hw,hh,ux,uy){
+    var tx = ux ? hw/Math.abs(ux) : Infinity, ty = uy ? hh/Math.abs(uy) : Infinity;
+    return Math.min(tx,ty);
+  }
+  var first = true;
+  function layout(){
+    sw = stage.clientWidth; sh = stage.clientHeight;
+    var dpr = Math.min(window.devicePixelRatio||1,1.5);
+    canvas.width = Math.round(sw*dpr); canvas.height = Math.round(sh*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    svg.setAttribute("viewBox","0 0 "+sw+" "+sh);
+    nodes.forEach(function(n){
+      var a = place(n), px = a?a[0]:n.x, py = a?a[1]:n.y;
+      n.el.style.left = px+"%"; n.el.style.top = py+"%";
+      n.cx = px/100*sw; n.cy = py/100*sh;
+      n.hw = n.el.offsetWidth/2; n.hh = n.el.offsetHeight/2;
+    });
+    edges.forEach(function(e){
+      var A = nodeBy[e.a], B = nodeBy[e.b];
+      var dx = B.cx-A.cx, dy = B.cy-A.cy, len = Math.hypot(dx,dy);
+      var ux = len?dx/len:0, uy = len?dy/len:0;
+      var g = (e.a==="X") ? 4 : GAP;
+      var tA = exitT(A.hw+g,A.hh+g,ux,uy), tB = exitT(B.hw+g,B.hh+g,ux,uy);
+      var L = len - tA - tB;
+      e.ok = L > 4;
+      e.len = Math.max(L,0);
+      e.x1 = A.cx+ux*tA; e.y1 = A.cy+uy*tA; e.x2 = B.cx-ux*tB; e.y2 = B.cy-uy*tB;
+      e.el.setAttribute("x1",e.x1); e.el.setAttribute("y1",e.y1); e.el.setAttribute("x2",e.x2); e.el.setAttribute("y2",e.y2);
+      e.el.style.display = e.ok ? "" : "none";
+      if(e.da){e.da.setAttribute("cx",e.x1); e.da.setAttribute("cy",e.y1); e.da.style.display = e.ok?"":"none";}
+      if(e.db){e.db.setAttribute("cx",e.x2); e.db.setAttribute("cy",e.y2); e.db.style.display = e.ok?"":"none";}
+      if(first){e.el.style.strokeDasharray = e.len; e.el.style.strokeDashoffset = e.len;}
+    });
+    tags.forEach(function(t){
+      var e = emap[t.key];
+      t.el.style.left = ((e.x1+e.x2)/2)+"px"; t.el.style.top = ((e.y1+e.y2)/2)+"px";
+    });
+    dustScale();
+    pulses.length = 0;
+  }
+
+  /* hover and focus: dim everything outside the branch */
+  var hoverId = null, focusId = null, pinId = null, curId = null;
+  function refresh(){
+    var id = hoverId || focusId || pinId, keepN = null, keepE = null, hot = null;
+    curId = id;
+    if(id){
+      keepN = {C:1}; keepE = {}; hot = {};
+      if(id==="L"||id==="S"){
+        keepN[id]=1; keepE["C-"+id]=1;
+        edges.forEach(function(e){if(e.a===id){keepN[e.b]=1; keepE[e.key]=1;}});
+      } else {
+        var hub = id.charAt(0);
+        keepN[hub]=1; keepN[id]=1;
+        keepE["C-"+hub]=1; keepE[hub+"-"+id]=1; hot["C-"+hub]=1; hot[hub+"-"+id]=1;
+      }
+    }
+    nodes.forEach(function(n){n.el.classList.toggle("dim", !!keepN && !keepN[n.id]);});
+    edges.forEach(function(e){
+      var d = !!keepE && !keepE[e.key];
+      e.el.classList.toggle("dim",d); e.el.classList.toggle("hot",!!hot && !!hot[e.key]);
+      if(e.da) e.da.classList.toggle("dim",d);
+      if(e.db) e.db.classList.toggle("dim",d);
+    });
+    tags.forEach(function(t){t.el.classList.toggle("dim", !!keepE && !keepE[t.key]);});
+  }
+  function visible(el){try{return el.matches(":focus-visible");}catch(e){return true;}}
+  function wire(el,id){
+    el.addEventListener("pointerenter",function(){hoverId=id; refresh();});
+    el.addEventListener("pointerleave",function(){if(hoverId===id){hoverId=null; refresh();}});
+    el.addEventListener("focus",function(){if(visible(el)){focusId=id; refresh();}});
+    el.addEventListener("blur",function(){if(focusId===id){focusId=null; refresh();}});
+  }
+  var hubEls = [];
+  ["L","S"].forEach(function(id){
+    var b = nodeBy[id].el; hubEls.push(b); wire(b,id);
+    b.addEventListener("click",function(){
+      pinId = (pinId===id) ? null : id;
+      hubEls.forEach(function(x){x.setAttribute("aria-pressed", String(pinId===x.getAttribute("data-id")));});
+      refresh();
+    });
+  });
+  for(i=1;i<=longs.length;i++){wire(nodeBy["L"+i].el.querySelector("a.ln"),"L"+i);}
+
+  /* particles: dust and orange pulses, one canvas, one loop, 30 frames a second */
+  var dust = [], pulses = [], raf = 0, last = 0, acc = 0, active = true;
+  for(i=0;i<44;i++){
+    var ang = Math.random()*Math.PI*2, sp = 2+Math.random()*5;
+    dust.push({x:Math.random(),y:Math.random(),r:0.6+Math.random()*0.8,a:0.08+Math.random()*0.22,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp});
+  }
+  function dustScale(){}
+  function pick(a){return a[Math.floor(Math.random()*a.length)];}
+  function okFrom(a){return edges.filter(function(e){return e.a===a && e.ok;});}
+  function makeRoute(){
+    var id = curId, e1 = null, e2 = null, hub;
+    if(id){
+      hub = id.charAt(0);
+      e1 = emap["C-"+hub];
+      if(id===hub){var c = okFrom(hub); e2 = c.length?pick(c):null;} else {e2 = emap[hub+"-"+id];}
+    } else {
+      var c1 = okFrom("C"); if(!c1.length) return null;
+      e1 = pick(c1);
+      if(e1.b==="L"||e1.b==="S"){var c2 = okFrom(e1.b); e2 = c2.length?pick(c2):null;}
+    }
+    if(!e1||!e1.ok) return null;
+    if(e2 && !e2.ok) e2 = null;
+    var segs = [], s = 0;
+    function seg(x1,y1,x2,y2,vis){var l = Math.hypot(x2-x1,y2-y1); segs.push({x1:x1,y1:y1,x2:x2,y2:y2,l:l,vis:vis,s:s}); s += l;}
+    seg(e1.x1,e1.y1,e1.x2,e1.y2,true);
+    if(e2){seg(e1.x2,e1.y2,e2.x1,e2.y1,false); seg(e2.x1,e2.y1,e2.x2,e2.y2,true);}
+    return {segs:segs,total:s,d:0};
+  }
+  var pt = {x:0,y:0,v:true};
+  function at(p,d){
+    d = Math.max(0,Math.min(d,p.total));
+    var k, sg = p.segs;
+    for(k=0;k<sg.length;k++){
+      if(d<=sg[k].s+sg[k].l || k===sg.length-1){
+        var u = sg[k].l ? (d-sg[k].s)/sg[k].l : 0;
+        pt.x = sg[k].x1+(sg[k].x2-sg[k].x1)*u; pt.y = sg[k].y1+(sg[k].y2-sg[k].y1)*u; pt.v = sg[k].vis;
+        return;
+      }
+    }
+  }
+  var TRAIL = [0.5,0.3,0.15];
+  function frame(t){
+    raf = requestAnimationFrame(frame);
+    if(!last){last = t; return;}
+    var el = t-last;
+    if(el < 32) return;
+    last = t;
+    var dt = Math.min(el,100)/1000;
+    acc += dt*1000;
+    if(acc >= 650){
+      acc -= 650;
+      if(pulses.length < 8){var p = makeRoute(); if(p) pulses.push(p);}
+    }
+    ctx.clearRect(0,0,sw,sh);
+    var k, m;
+    ctx.fillStyle = "#fdfce6";
+    for(k=0;k<dust.length;k++){
+      m = dust[k];
+      m.x += m.vx*dt/sw; m.y += m.vy*dt/sh;
+      if(m.x<0) m.x+=1; else if(m.x>1) m.x-=1;
+      if(m.y<0) m.y+=1; else if(m.y>1) m.y-=1;
+      ctx.globalAlpha = m.a;
+      ctx.beginPath(); ctx.arc(m.x*sw,m.y*sh,m.r,0,6.2832); ctx.fill();
+    }
+    ctx.fillStyle = "#fc4c00";
+    for(k=pulses.length-1;k>=0;k--){
+      var p = pulses[k];
+      p.d += 220*dt;
+      if(p.d > p.total+30){pulses.splice(k,1); continue;}
+      var g = p.d < p.total-30 ? 1 : Math.max(0,(p.total+30-p.d)/60);
+      for(var j=0;j<4;j++){
+        at(p,p.d-j*7);
+        if(!pt.v) continue;
+        ctx.globalAlpha = g*(j===0?1:TRAIL[j-1]);
+        ctx.beginPath(); ctx.arc(pt.x,pt.y,1,0,6.2832); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  function start(){if(raf||!active||document.hidden) return; last = 0; raf = requestAnimationFrame(frame);}
+  function stop(){if(raf){cancelAnimationFrame(raf); raf = 0;}}
+  function onVis(){if(document.hidden) stop(); else start();}
+  document.addEventListener("visibilitychange",onVis);
+
+  /* measure once, then on resize and when the fonts arrive */
+  var pending = false;
+  function schedule(){if(pending) return; pending = true; requestAnimationFrame(function(){pending=false; if(active) layout();});}
+  var ro = new ResizeObserver(schedule);
+  ro.observe(stage);
+  layout();
+  if(document.fonts && document.fonts.ready){document.fonts.ready.then(function(){if(active) layout();});}
+
+  /* the one entrance, once */
+  var timers = [];
+  void stage.offsetWidth;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    if(!active) return;
+    edges.forEach(function(e){
+      e.el.style.setProperty("--d", e.d+"ms");
+      e.el.style.strokeDashoffset = "0";
+      if(e.da){e.da.style.setProperty("--d", e.d+"ms"); e.da.classList.add("on");}
+      if(e.db){e.db.style.setProperty("--d", (e.d+DRAW)+"ms"); e.db.classList.add("on");}
+    });
+    nodes.forEach(function(n){n.el.style.setProperty("--d", n.delay+"ms"); n.el.classList.add("on");});
+    tags.forEach(function(t){t.el.style.setProperty("--d", nodeBy[t.b].delay+"ms"); t.el.classList.add("on");});
+    timers.push(setTimeout(function(){
+      stage.classList.add("settled");
+      edges.forEach(function(e){e.el.style.strokeDasharray = "none"; e.el.style.strokeDashoffset = "0";});
+    },DRAW+SUB+400+150));
+    first = false;
+  });});
+  acc = -900;
+  start();
+
+  return function(){
+    active = false; stop(); ro.disconnect();
+    document.removeEventListener("visibilitychange",onVis);
+    timers.forEach(clearTimeout);
+    app.innerHTML = "";
+  };
+}
+
+function render(){
+  if(teardown){teardown(); teardown = null;}
+  var flat = mq.matches;
+  root.classList.toggle("flat",flat);
+  teardown = flat ? renderFlat() : renderMap();
+}
+if(mq.addEventListener){mq.addEventListener("change",render);} else if(mq.addListener){mq.addListener(render);}
+render();
+})();
+</script>
+</body>
+</html>
