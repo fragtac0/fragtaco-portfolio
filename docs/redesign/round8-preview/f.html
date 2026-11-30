@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work, FragTaco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ground: #0e0e0d;
+  --surface: #1a1a19;
+  --t1: rgba(253, 252, 230, 0.92);
+  --t2: rgba(253, 252, 230, 0.70);
+  --t3: rgba(253, 252, 230, 0.58);
+  --line: rgba(253, 252, 230, 0.12);
+  --accent: #fc4c00;
+  --gutter: clamp(20px, 5vw, 80px);
+  --section: 120px;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --ground: #f3f3f1;
+  --surface: #e9e9e6;
+  --t1: rgba(18, 18, 17, 1);
+  --t2: rgba(18, 18, 17, 0.66);
+  --t3: rgba(18, 18, 17, 0.50);
+  --line: rgba(18, 18, 17, 0.12);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--t1);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-stretch: 100%;
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.5;
+  padding-bottom: 160px;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; margin: 0; padding: 0; }
+h1, h2, p { margin: 0; }
+img { display: block; }
+button { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--t1); outline-offset: 2px; }
+
+.col {
+  width: 100%;
+  max-width: calc(1320px + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* ---------- top row ---------- */
+.top {
+  height: 96px;
+  display: flex;
+  align-items: center;
+}
+.crumb {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-stretch: 100%;
+  line-height: 1.5;
+  color: var(--t3);
+}
+.crumb a { color: var(--t1); }
+.crumb h1 {
+  font-size: inherit;
+  font-weight: inherit;
+  font-stretch: inherit;
+  letter-spacing: 0;
+  color: var(--t3);
+}
+
+/* ---------- showreel ---------- */
+.reel {
+  position: relative;
+  width: 100%;
+  height: min(58svh, calc(min(100vw - 2 * var(--gutter), 1320px) * 9 / 21));
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--surface);
+}
+.reel .poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.play {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 150ms ease-out;
+}
+.play svg { width: 20px; height: 20px; margin-left: 3px; fill: #fff; display: block; }
+.play:active { transform: scale(0.96); }
+.reel-cap {
+  margin-top: 14px;
+  font-size: 0.875rem;
+  color: var(--t2);
+}
+
+/* ---------- categories ---------- */
+.cat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-stretch: 100%;
+  color: var(--t2);
+}
+.cat h2 { font-size: inherit; font-weight: inherit; font-stretch: inherit; letter-spacing: 0; }
+.cat .n { font-variant-numeric: tabular-nums; }
+.block { margin-top: var(--section); }
+
+/* ---------- long form list ---------- */
+.row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, min(84%, calc(100% - 9rem)));
+  column-gap: 24px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--t1);
+  transition: color 150ms ease-out;
+}
+.disp {
+  font-stretch: 68%;
+  font-weight: 650;
+  text-transform: uppercase;
+  line-height: 0.96;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.t {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+  font-size: clamp(1.75rem, 3.7vw, 3.5rem);
+}
+.ch {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.875rem;
+  font-stretch: 100%;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--t3);
+}
+.mv { display: none; }
+.v {
+  text-align: left;
+  font-stretch: 100%;
+  line-height: 1.4;
+  padding-top: 0.15em;
+}
+.vn {
+  display: block;
+  font-size: 1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.vw {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--t3);
+}
+.rt {
+  display: none;
+  width: 128px;
+  height: 72px;
+  border-radius: 6px;
+  background: var(--surface);
+  object-fit: cover;
+  margin-bottom: 14px;
+}
+
+/* the one floating preview (wide screens with a pointer only) */
+.preview {
+  display: none;
+  position: fixed;
+  right: 24px;
+  bottom: 96px;
+  width: 400px;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease-out;
+  z-index: 5;
+}
+.preview.on { opacity: 1; }
+.preview img { width: 100%; height: 100%; object-fit: cover; }
+
+@media (min-width: 1100px) and (hover: hover) {
+  .preview { display: block; }
+}
+@media (max-width: 1099px), (hover: none) {
+  .rt { display: block; }
+  .v { margin-top: 86px; padding-top: 0; }
+}
+
+@media (hover: hover) {
+  .list:hover a:not(:hover) { color: var(--t3); }
+  .play:hover { transform: scale(1.05); }
+}
+.list:has(a:focus-visible) a:not(:focus-visible) { color: var(--t3); }
+
+/* ---------- short form ---------- */
+.sf, .closing {
+  content-visibility: auto;
+}
+.sf { contain-intrinsic-size: auto 520px; }
+.shorts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 28px;
+}
+.tile {
+  aspect-ratio: 9 / 16;
+  border-radius: 6px;
+  background: var(--surface);
+  padding: 12px;
+  display: flex;
+  align-items: flex-end;
+}
+.tile span {
+  font-size: 1.125rem;
+  line-height: 1;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.note { margin-top: 16px; font-size: 0.875rem; color: var(--t3); }
+@media (min-width: 640px) {
+  .shorts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+}
+@media (min-width: 1100px) {
+  .shorts { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+
+/* ---------- closing ---------- */
+.closing {
+  contain-intrinsic-size: auto 220px;
+  padding: 6px;
+  margin: var(--section) -6px 0;
+}
+.closing .big {
+  font-size: clamp(1.75rem, 3.7vw, 3.5rem);
+}
+.closing a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  font-size: 1rem;
+  font-stretch: 100%;
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 639px) {
+  :root { --section: 72px; }
+  .row { grid-template-columns: minmax(0, 1fr); padding: 24px 0; }
+  .t {
+    font-size: clamp(1.75rem, 8.4vw, 2.25rem);
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+  .v { display: none; }
+  .mv { display: block; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .closing .big { font-size: clamp(1.75rem, 8.4vw, 2.25rem); }
+}
+
+/* ---------- chrome ---------- */
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  z-index: 10;
+}
+.dock a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-stretch: 100%;
+  color: var(--t2);
+  transition: color 150ms ease-out;
+}
+.dock a[aria-current="page"] { color: var(--t1); }
+@media (hover: hover) { .dock a:hover { color: var(--t1); } }
+
+.review {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-stretch: 100%;
+  z-index: 20;
+}
+.review a, .review button {
+  min-height: 32px;
+  min-width: 28px;
+  padding: 0 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--t3);
+  cursor: pointer;
+  font-size: inherit;
+  font-weight: inherit;
+  font-stretch: inherit;
+  transition: color 150ms ease-out;
+}
+.review [aria-current="page"], .review [aria-pressed="true"] { color: var(--t1); font-weight: 700; }
+.review .sep { width: 1px; height: 16px; background: var(--line); margin: 0 3px; }
+@media (hover: hover) { .review a:hover, .review button:hover { color: var(--t1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<nav class="review" aria-label="Review tools" title="Review tooling, not part of the design">
+  <a href="e.html">E</a>
+  <a href="f.html" aria-current="page">F</a>
+  <a href="g.html">G</a>
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" data-set-theme="light" aria-pressed="false">light</button>
+  <button type="button" data-set-theme="dark" aria-pressed="true">dark</button>
+</nav>
+
+<main>
+  <div class="col">
+    <div class="top">
+      <div class="crumb"><a href="/">Aditya Bhoir</a><span aria-hidden="true">/</span><h1>Work</h1></div>
+    </div>
+
+    <section class="reel" aria-label="Showreel">
+      <img class="poster" id="poster" width="1280" height="720" alt="Showreel poster" decoding="async" fetchpriority="high">
+      <button class="play" type="button" aria-label="Play the reel">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 1.2v17.6L18 10z"/></svg>
+      </button>
+    </section>
+    <p class="reel-cap">Showreel, 1 min</p>
+
+    <section class="block" aria-labelledby="h-long">
+      <div class="cat"><h2 id="h-long">Long form</h2><span class="n" id="n-long"></span></div>
+      <ul class="list" id="long"></ul>
+    </section>
+
+    <section class="block sf" aria-labelledby="h-short">
+      <div class="cat"><h2 id="h-short">Short form</h2><span class="n" id="n-short"></span></div>
+      <ul class="shorts" id="shorts"></ul>
+      <p class="note">Links to come</p>
+    </section>
+
+    <section class="closing">
+      <p class="big disp">Have something to cut?</p>
+      <a href="/#reach-out">Reach out</a>
+    </section>
+  </div>
+</main>
+
+<div class="preview" id="preview" aria-hidden="true"><img id="pimg" width="320" height="180" alt="" decoding="async"></div>
+
+<nav class="dock" aria-label="Main">
+  <a href="/">home</a>
+  <a href="/work" aria-current="page">work</a>
+  <a href="/experience">experience</a>
+</nav>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var W = window.WORK;
+  var root = document.documentElement;
+
+  /* theme */
+  function setTheme(t, save) {
+    root.setAttribute("data-theme", t);
+    var b = document.querySelectorAll("[data-set-theme]");
+    for (var i = 0; i < b.length; i++) b[i].setAttribute("aria-pressed", String(b[i].getAttribute("data-set-theme") === t));
+    if (save) { try { localStorage.setItem("round8-theme", t); } catch (e) {} }
+  }
+  var saved = null;
+  try { saved = localStorage.getItem("round8-theme"); } catch (e) {}
+  setTheme(saved === "light" ? "light" : "dark", false);
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-set-theme]");
+    if (b) setTheme(b.getAttribute("data-set-theme"), true);
+  });
+
+  if (!W) return;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  var nf = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+  var img = function (id, q) { return "https://i.ytimg.com/vi/" + id + "/" + q + ".jpg"; };
+
+  /* showreel poster */
+  var poster = document.getElementById("poster");
+  poster.onerror = function () { poster.onerror = null; poster.src = img(W.showreel.standInId, "hqdefault"); };
+  poster.src = img(W.showreel.standInId, "maxresdefault");
+
+  /* long form: 8 most viewed */
+  var long = W.longForm.slice().sort(function (a, b) { return b.views - a.views; }).slice(0, 8);
+  document.getElementById("n-long").textContent = long.length;
+  document.getElementById("long").innerHTML = long.map(function (v) {
+    var n = nf.format(v.views);
+    return '<li><a class="row" href="' + esc(v.url) + '" target="_blank" rel="noopener" title="Watch on YouTube" data-id="' + esc(v.id) + '">' +
+      '<span class="v"><span class="vn">' + n + '</span><span class="vw">views</span></span>' +
+      '<span><img class="rt" src="' + img(v.id, "mqdefault") + '" width="128" height="72" alt="" loading="lazy" decoding="async">' +
+      '<span class="t disp">' + esc(v.title) + '</span>' +
+      '<span class="ch">' + esc(v.channel) + '<span class="mv">' + n + ' views</span></span></span>' +
+      '</a></li>';
+  }).join("");
+
+  /* short form: first 8, placeholders */
+  var shorts = W.shorts.slice(0, 8);
+  document.getElementById("n-short").textContent = shorts.length;
+  document.getElementById("shorts").innerHTML = shorts.map(function (s) {
+    return '<li class="tile"><span class="disp">' + esc(s.title) + '</span></li>';
+  }).join("");
+
+  /* the one floating preview */
+  var list = document.getElementById("long");
+  var box = document.getElementById("preview");
+  var pimg = document.getElementById("pimg");
+  var current = "";
+  function show(id) {
+    if (!id || id === current) { if (id) box.classList.add("on"); return; }
+    current = id;
+    box.classList.remove("on");
+    pimg.onload = function () { if (current === id) box.classList.add("on"); };
+    pimg.src = img(id, "mqdefault");
+    if (pimg.complete && pimg.naturalWidth) box.classList.add("on");
+  }
+  function hide() { current = ""; box.classList.remove("on"); }
+  function rowOf(t) { return t.closest ? t.closest("a[data-id]") : null; }
+  list.addEventListener("mouseover", function (e) {
+    var a = rowOf(e.target);
+    if (a) show(a.getAttribute("data-id"));
+  });
+  list.addEventListener("mouseleave", hide);
+  list.addEventListener("focusin", function (e) {
+    var a = rowOf(e.target);
+    if (a) show(a.getAttribute("data-id"));
+  });
+  list.addEventListener("focusout", function (e) {
+    if (!list.contains(e.relatedTarget)) hide();
+  });
+})();
+</script>
+</body>
+</html>

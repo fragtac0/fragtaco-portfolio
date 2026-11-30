@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work, FragTaco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+/* ---------- tokens ---------- */
+:root {
+  --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --accent: #fc4c00;
+  --k: 1;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --ground: #f3f3f1;
+  --surface: #e9e9e6;
+  --t1: rgba(18, 18, 17, 1);
+  --t2: rgba(18, 18, 17, 0.66);
+  --t3: rgba(18, 18, 17, 0.5);
+  --hair: rgba(18, 18, 17, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0e0e0d;
+  --surface: #1a1a19;
+  --t1: rgba(253, 252, 230, 0.92);
+  --t2: rgba(253, 252, 230, 0.7);
+  --t3: rgba(253, 252, 230, 0.58);
+  --hair: rgba(253, 252, 230, 0.12);
+}
+
+/* ---------- base ---------- */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--t1);
+  font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: 1rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+img { display: block; }
+h1, h2, p { margin: 0; }
+:focus-visible { outline: 2px solid var(--t1); outline-offset: 2px; }
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- top left: breadcrumb, hint, list switch ---------- */
+.top {
+  position: fixed;
+  top: 16px;
+  left: clamp(16px, 2vw, 28px);
+  z-index: 20;
+  pointer-events: none;
+}
+.top > * { pointer-events: auto; }
+.crumb {
+  display: flex;
+  gap: 0.35em;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.crumb h1 {
+  display: inline;
+  font-size: inherit;
+  font-weight: inherit;
+  color: var(--t3);
+}
+.hint {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--t3);
+  pointer-events: none;
+}
+.switch-view {
+  display: block;
+  margin: 2px 0 0 0;
+  min-height: 44px;
+  padding: 12px 12px 12px 0;
+  background: none;
+  border: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--t2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.switch-view[hidden] { display: none; }
+
+/* ---------- walk and stage ---------- */
+.walk { height: calc(100vh + 3550px); height: calc(100svh + 3550px); }
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  overflow: clip;
+}
+.scaler {
+  position: absolute;
+  inset: 0;
+  transform: scale(var(--k));
+  transform-origin: 50% 50%;
+  perspective: 1100px;
+  perspective-origin: 50% 46%;
+}
+html:not(.flat) .world {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(var(--cam, 0px));
+  will-change: transform;
+}
+.group, .grid { display: contents; }
+
+/* ---------- frames ---------- */
+.frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translate(-50%, -50%) translate3d(var(--x), var(--y, 0px), var(--z)) rotateY(var(--ry)) scale(var(--s, 1));
+  transition: transform 550ms var(--ease), opacity 200ms linear;
+}
+.frame.long {
+  width: 480px;
+  aspect-ratio: 16 / 9;
+  --x: -1060px;
+  --z: calc(-600px - var(--i) * 440px);
+  --ry: 50deg;
+}
+.frame.short {
+  width: 250px;
+  aspect-ratio: 9 / 16;
+  --x: 1060px;
+  --z: calc(-820px - var(--i) * 440px);
+  --ry: -50deg;
+  background: var(--surface);
+  border-radius: 6px;
+}
+.frame.reel {
+  width: 1900px;
+  aspect-ratio: 1900 / 1069;
+  --x: 0px;
+  --z: -4250px;
+  --ry: 0deg;
+}
+.frame.gone { visibility: hidden; }
+.frame.is-open .wl { opacity: 0; }
+.frame.long.is-open {
+  --x: 0px;
+  --ry: 0deg;
+  --z: calc(-1 * var(--camtarget) - 300px);
+  --s: 2.05;
+  --y: -46px;
+}
+.frame.short.is-open {
+  --x: 0px;
+  --ry: 0deg;
+  --z: calc(-1 * var(--camtarget) - 300px);
+  --s: 1.45;
+  --y: -30px;
+}
+.world.has-open .frame:not(.is-open) { opacity: 0.18; }
+
+.pic {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--surface);
+}
+.pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* label in the frame's own plane, anchored at the far edge so it stays in view */
+.wl {
+  position: absolute;
+  bottom: 100%;
+  padding-bottom: 10px;
+  font-size: 1.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--t2);
+}
+.frame.long .wl { right: 0; text-align: right; }
+.frame.short .wl { left: 0; }
+
+/* titles exist for screen readers, hidden visually on the walls */
+html:not(.flat) .frame .cap,
+html:not(.flat) .frame .st,
+html:not(.flat) .frame .rcap,
+html:not(.flat) .group h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 120px;
+  height: 120px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.play svg { width: 36%; height: 36%; display: block; }
+
+/* ---------- stage chrome ---------- */
+.wallname {
+  position: absolute;
+  bottom: 84px;
+  z-index: 2;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--t2);
+  pointer-events: none;
+}
+.wallname.l { left: clamp(20px, 3vw, 48px); }
+.wallname.r { right: clamp(20px, 3vw, 48px); }
+
+.capbar {
+  position: absolute;
+  left: 50%;
+  bottom: 88px;
+  z-index: 3;
+  width: min(560px, calc(100% - 32px));
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+}
+.capin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 16px 14px;
+  border-radius: 12px;
+  background: var(--ground);
+  pointer-events: auto;
+}
+.ct {
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-stretch: 100%;
+  line-height: 1.2;
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cm { font-size: 0.9375rem; color: var(--t2); }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--t1);
+  color: var(--ground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* ---------- review bar and dock ---------- */
+.review {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.review a, .review button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--t2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.review a[aria-current="page"] { background: var(--ground); color: var(--t1); font-weight: 700; }
+.review button[aria-pressed="true"] { background: var(--ground); color: var(--t1); font-weight: 700; }
+.review .rule { width: 1px; height: 20px; margin: 0 6px; background: var(--hair); }
+
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 30;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--hair);
+}
+.dock a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--t2);
+}
+.dock a[aria-current="page"] { background: var(--ground); color: var(--t1); font-weight: 600; }
+
+@media (hover: hover) {
+  .frame:hover .wl { color: var(--t1); }
+  .play { transition: transform 150ms var(--ease); }
+  .play:hover { transform: scale(1.06); }
+  .review a:hover, .review button:hover, .dock a:hover, .switch-view:hover { color: var(--t1); }
+  .pill:hover { opacity: 0.85; }
+  .frame { cursor: pointer; }
+}
+
+/* ---------- flat mode (list) ---------- */
+html.flat .top {
+  position: static;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px clamp(20px, 5vw, 72px) 0;
+  pointer-events: auto;
+}
+html.flat .hint,
+html.flat .wallname,
+html.flat .capbar { display: none; }
+html.flat .switch-view { margin-top: 4px; }
+html.flat .walk {
+  height: auto;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px clamp(20px, 5vw, 72px) 120px;
+}
+html.flat .stage { position: static; height: auto; overflow: visible; }
+html.flat .scaler { position: static; transform: none; perspective: none; }
+html.flat .world { position: static; display: block; transform: none; transform-style: flat; }
+html.flat .group { display: block; margin-top: 64px; }
+html.flat .group h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+  margin-bottom: 24px;
+}
+html.flat .grid { display: grid; grid-template-columns: 1fr; gap: 36px 24px; }
+html.flat .frame {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: auto;
+  aspect-ratio: auto;
+  transform: none;
+  transition: none;
+  opacity: 1;
+  min-width: 0;
+}
+html.flat .frame.reel { width: 100%; }
+html.flat .pic { position: relative; aspect-ratio: 16 / 9; }
+html.flat .frame.long .wl,
+html.flat .frame.short .wl { display: none; }
+html.flat .frame .cap { display: block; margin-top: 12px; }
+html.flat .cap .t {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+html.flat .cap .m { display: block; margin-top: 4px; font-size: 0.875rem; color: var(--t2); }
+html.flat .frame.short {
+  aspect-ratio: 9 / 16;
+  padding: 14px;
+  min-height: 44px;
+}
+html.flat .frame .st {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+html.flat .frame .rcap {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.875rem;
+  color: var(--t2);
+}
+html.flat .play { width: 72px; height: 72px; }
+html.flat .group.short .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (hover: hover) {
+  html.flat .frame.long:hover .t { text-decoration: underline; text-underline-offset: 3px; }
+}
+@media (min-width: 700px) {
+  html.flat .group.long .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.flat .group.short .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  html.flat .top { padding-top: 68px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame, .play, .world, .capin { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="review" aria-label="Review layouts" title="Review tooling, not part of the design">
+  <a href="e.html" aria-current="page">E</a>
+  <a href="f.html">F</a>
+  <a href="g.html">G</a>
+  <span class="rule" aria-hidden="true"></span>
+  <button type="button" data-theme-set="light" aria-pressed="true">light</button>
+  <button type="button" data-theme-set="dark" aria-pressed="false">dark</button>
+</nav>
+
+<main id="main">
+  <header class="top">
+    <div class="crumb"><a href="/">Aditya Bhoir</a><span aria-hidden="true">/</span><h1>Work</h1></div>
+    <p class="hint">Scroll to walk. Click a frame to step up to it.</p>
+    <button type="button" class="switch-view" id="switchView">View as list</button>
+  </header>
+
+  <div class="walk" id="walk">
+    <div class="stage" id="stage">
+      <div class="scaler" id="scaler">
+        <div class="world" id="world">
+          <section class="group long" aria-labelledby="h-long">
+            <h2 id="h-long">Long form</h2>
+            <div class="grid" id="gridLong"></div>
+          </section>
+          <section class="group short" aria-labelledby="h-short">
+            <h2 id="h-short">Short form</h2>
+            <div class="grid" id="gridShort"></div>
+          </section>
+          <div class="frame reel" id="reel"></div>
+        </div>
+      </div>
+      <div class="wallname l" aria-hidden="true">Long form</div>
+      <div class="wallname r" aria-hidden="true">Short form</div>
+      <div class="capbar" id="capbar" aria-live="polite" aria-atomic="true"></div>
+    </div>
+  </div>
+</main>
+
+<nav class="dock" aria-label="Main">
+  <a href="/">home</a>
+  <a href="/work" aria-current="page">work</a>
+  <a href="/experience">experience</a>
+</nav>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var W = window.WORK || { longForm: [], shorts: [], showreel: {} };
+  var html = document.documentElement;
+  var MAXCAM = 3550;
+
+  function $(s) { return document.querySelector(s); }
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  var nf = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+  function views(n) { return nf.format(n) + " views"; }
+  function thumb(id) { return "https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg"; }
+  var FALL = "this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')";
+
+  var mqNarrow = window.matchMedia("(max-width: 819.98px)");
+  var mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* ---------- theme ---------- */
+  var KEY = "round8-theme";
+  var themeBtns = document.querySelectorAll("[data-theme-set]");
+  function setTheme(t, save) {
+    html.setAttribute("data-theme", t);
+    for (var i = 0; i < themeBtns.length; i++) {
+      themeBtns[i].setAttribute("aria-pressed", themeBtns[i].getAttribute("data-theme-set") === t ? "true" : "false");
+    }
+    if (save) { try { localStorage.setItem(KEY, t); } catch (e) {} }
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  setTheme(saved === "dark" ? "dark" : "light", false);
+  for (var b = 0; b < themeBtns.length; b++) {
+    themeBtns[b].addEventListener("click", function (e) {
+      setTheme(e.currentTarget.getAttribute("data-theme-set"), true);
+    });
+  }
+
+  /* ---------- render ---------- */
+  var world = $("#world"), stage = $("#stage"), capbar = $("#capbar");
+  var gridLong = $("#gridLong"), gridShort = $("#gridShort"), reelEl = $("#reel");
+  var items = [];
+  var byEl = new Map();
+
+  var longs = W.longForm.slice().sort(function (a, b) { return b.views - a.views; }).slice(0, 8);
+  var shorts = W.shorts.slice(0, 8);
+
+  var hLong = "";
+  longs.forEach(function (v, i) {
+    var name = v.title + ", " + v.channel + ", " + views(v.views);
+    hLong +=
+      '<a class="frame long" href="' + esc(v.url) + '" target="_blank" rel="noopener" style="--i:' + i + '" aria-label="' + esc(name) + '">' +
+      '<span class="wl" aria-hidden="true">' + esc(views(v.views)) + '</span>' +
+      '<span class="pic"><img src="' + thumb(v.id) + '" width="1280" height="720" alt="" decoding="async"' +
+      ' loading="eager" onerror="' + FALL + '"></span>' +
+      '<span class="cap"><span class="t">' + esc(v.title) + '</span><span class="m">' + esc(v.channel + ", " + views(v.views)) + '</span></span>' +
+      '</a>';
+  });
+  gridLong.innerHTML = hLong;
+
+  var hShort = "";
+  shorts.forEach(function (s, i) {
+    hShort +=
+      '<a class="frame short" href="#" style="--i:' + i + '" aria-label="' + esc(s.title + ", short form, " + s.year + ", link to come") + '">' +
+      '<span class="wl" aria-hidden="true">' + esc(s.year) + '</span>' +
+      '<span class="st">' + esc(s.title) + '</span>' +
+      '</a>';
+  });
+  gridShort.innerHTML = hShort;
+
+  reelEl.innerHTML =
+    '<span class="pic"><img src="' + thumb(W.showreel.standInId) + '" width="1280" height="720" alt="Poster for the showreel" decoding="async" loading="eager" fetchpriority="high" onerror="' + FALL + '">' +
+    '<button type="button" class="play" aria-label="Play the reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></button></span>' +
+    '<span class="rcap">Showreel, 1 min</span>';
+
+  var longEls = gridLong.querySelectorAll(".frame");
+  var shortEls = gridShort.querySelectorAll(".frame");
+  longs.forEach(function (v, i) {
+    items.push({ kind: "long", el: longEls[i], focusEl: longEls[i], z: -600 - i * 440, data: v, gone: false, open: false });
+  });
+  shorts.forEach(function (s, i) {
+    items.push({ kind: "short", el: shortEls[i], focusEl: shortEls[i], z: -820 - i * 440, data: s, gone: false, open: false });
+  });
+  items.push({ kind: "reel", el: reelEl, focusEl: reelEl.querySelector(".play"), z: -4250, data: null, gone: false, open: false });
+  items.forEach(function (it) { byEl.set(it.el, it); });
+
+  /* ---------- mode ---------- */
+  var flat = false, inited = false;
+  var openItem = null, camTarget = 0, arrived = false, arrivalTimer = 0;
+  var cam = 0, ticking = false;
+  var switchBtn = $("#switchView");
+
+  function setK() {
+    html.style.setProperty("--k", String(clamp(window.innerWidth / 1440, 0.6, 1.4)));
+  }
+
+  function applyCam(c) {
+    cam = c;
+    world.style.setProperty("--cam", c + "px");
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var g = !it.open && it.z + c > 600;
+      if (g !== it.gone) {
+        it.gone = g;
+        it.el.classList.toggle("gone", g);
+      }
+    }
+  }
+
+  function readCam() { return clamp(window.scrollY, 0, MAXCAM); }
+
+  function onFrame() {
+    ticking = false;
+    if (flat) return;
+    applyCam(readCam());
+    if (openItem && arrived && Math.abs(window.scrollY - camTarget) > 120) closeOpen();
+  }
+  window.addEventListener("scroll", function () {
+    if (flat || ticking) return;
+    ticking = true;
+    requestAnimationFrame(onFrame);
+  }, { passive: true });
+
+  function behavior() { return mqReduce.matches ? "auto" : "smooth"; }
+
+  function setMode(wantFlat) {
+    if (inited && wantFlat === flat) return;
+    var changed = inited;
+    if (openItem) closeOpen();
+    flat = wantFlat;
+    html.classList.toggle("flat", flat);
+    var forced = mqNarrow.matches || mqReduce.matches;
+    switchBtn.hidden = forced;
+    switchBtn.textContent = flat ? "View as corridor" : "View as list";
+    if (flat) {
+      world.insertBefore(reelEl, world.firstChild);
+      world.style.removeProperty("--cam");
+      items.forEach(function (it) { it.gone = false; it.el.classList.remove("gone"); });
+    } else {
+      world.appendChild(reelEl);
+      applyCam(readCam());
+    }
+    if (changed) window.scrollTo(0, 0);
+    inited = true;
+  }
+
+  function chooseMode() {
+    var forced = mqNarrow.matches || mqReduce.matches;
+    setMode(forced || location.hash === "#list");
+  }
+
+  switchBtn.addEventListener("click", function () {
+    if (flat) {
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    } else {
+      location.hash = "list";
+    }
+    chooseMode();
+  });
+  window.addEventListener("hashchange", chooseMode);
+  window.addEventListener("resize", setK);
+  if (mqNarrow.addEventListener) {
+    mqNarrow.addEventListener("change", chooseMode);
+    mqReduce.addEventListener("change", chooseMode);
+  }
+
+  /* ---------- stepping up ---------- */
+  function showCaption(it) {
+    var d = it.data;
+    if (it.kind === "long") {
+      capbar.innerHTML =
+        '<div class="capin"><p class="ct">' + esc(d.title) + '</p>' +
+        '<p class="cm">' + esc(d.channel + ", " + views(d.views)) + '</p>' +
+        '<a class="pill" href="' + esc(d.url) + '" target="_blank" rel="noopener">Watch on YouTube</a></div>';
+    } else {
+      capbar.innerHTML =
+        '<div class="capin"><p class="ct">' + esc(d.title) + '</p>' +
+        '<p class="cm">Short form, link to come</p></div>';
+    }
+  }
+
+  function stepUp(it) {
+    if (openItem) { openItem.el.classList.remove("is-open"); openItem.open = false; }
+    camTarget = clamp(-it.z - 300, 0, MAXCAM);
+    it.el.style.setProperty("--camtarget", camTarget + "px");
+    it.open = true;
+    it.gone = false;
+    it.el.classList.remove("gone");
+    it.el.classList.add("is-open");
+    openItem = it;
+    world.classList.add("has-open");
+    showCaption(it);
+    arrived = Math.abs(window.scrollY - camTarget) <= 120;
+    clearTimeout(arrivalTimer);
+    arrivalTimer = setTimeout(function () {
+      arrived = true;
+      if (openItem && Math.abs(window.scrollY - camTarget) > 120) closeOpen();
+    }, 1400);
+    window.scrollTo({ top: camTarget, behavior: behavior() });
+  }
+
+  function closeOpen() {
+    if (!openItem) return;
+    clearTimeout(arrivalTimer);
+    openItem.el.classList.remove("is-open");
+    openItem.open = false;
+    openItem = null;
+    world.classList.remove("has-open");
+    capbar.innerHTML = "";
+    if (!flat) applyCam(readCam());
+  }
+
+  world.addEventListener("click", function (e) {
+    if (flat) {
+      var f0 = e.target.closest(".frame.short");
+      if (f0) e.preventDefault();
+      return;
+    }
+    var el = e.target.closest(".frame");
+    if (!el) return;
+    var it = byEl.get(el);
+    if (!it) return;
+    if (it.kind === "reel") {
+      window.scrollTo({ top: MAXCAM, behavior: behavior() });
+      return;
+    }
+    if (it.open) {
+      if (it.kind === "short") e.preventDefault();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    stepUp(it);
+  });
+
+  stage.addEventListener("click", function (e) {
+    if (flat || !openItem) return;
+    if (e.target.closest(".frame, .capbar, .wallname")) return;
+    closeOpen();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && openItem) closeOpen();
+  });
+
+  /* ---------- keyboard ---------- */
+  var order = items;
+  function viewCam(it) { return clamp(-it.z - 1300, 0, MAXCAM); }
+
+  world.addEventListener("keydown", function (e) {
+    if (flat || e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey) return;
+    var el = e.target.closest(".frame");
+    var it = el && byEl.get(el);
+    if (!it) return;
+    var n = order.indexOf(it) + (e.shiftKey ? -1 : 1);
+    if (n < 0 || n >= order.length) return;
+    e.preventDefault();
+    var nx = order[n];
+    closeOpen();
+    var t = viewCam(nx);
+    window.scrollTo({ top: t, behavior: "auto" });
+    applyCam(t);
+    nx.focusEl.focus({ preventScroll: true });
+  });
+
+  world.addEventListener("focusin", function (e) {
+    if (flat) return;
+    stage.scrollLeft = 0;
+    stage.scrollTop = 0;
+    var el = e.target.closest(".frame");
+    var it = el && byEl.get(el);
+    if (!it) return;
+    var vis = true;
+    try { vis = e.target.matches(":focus-visible"); } catch (err) {}
+    if (!vis) return;
+    var t = viewCam(it);
+    if (Math.abs(window.scrollY - t) > 4) window.scrollTo({ top: t, behavior: behavior() });
+  });
+
+  /* ---------- start ---------- */
+  setK();
+  chooseMode();
+  if (!flat) applyCam(readCam());
+})();
+</script>
+</body>
+</html>

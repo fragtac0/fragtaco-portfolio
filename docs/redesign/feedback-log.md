@@ -1127,6 +1127,33 @@ So that he compares layout only, everything else is the same in all four.
 
 On 29 November, at his request, and read before use: ui-ux-pro-max, emil-design-eng, web-design-guidelines, and Jakub Krehel's better-typography, better-layout, better-ui, better-interface, better-colors, better-accessibility, better-motion, better-writing, interface-review, variant and explain-interface. The taste skill was already installed.
 
+**The owner's verdict on the first four (30 November)**
+
+His words, again with his spelling kept:
+
+- "the 4th layout should be soethinglike this / the first 3 are not good."
+- "I don't want to show them by channels / They are more liek those works which are my best and well run not everything I ahve / SO long form short form can be the two categories / but I liekt he layout in the video more"
+- "COme up with somethjing else as well I hate all 4 you made. / It should be simple but with good typography"
+
+He sent a screen recording of the reference site. It is a light, nearly empty page. Frames hang on the left and right walls of a corridor and recede to one frame on the far wall. Scrolling walks forward, and clicking a frame steps up to it. A small breadcrumb sits at the top left and a pill nav at the bottom. A copy of the recording is kept only in the git-ignored local folder.
+
+What changed in response (the builder's readings, open to his correction):
+
+- A selection instead of everything: the 8 most viewed long videos and 8 shorts, as stand-ins until he names his picks.
+- Two categories only, "Long form" and "Short form".
+- No channel grouping, no channel stats, no totals row and no tools list. Far less text.
+- One type family, Archivo with its width axis, in place of Space Grotesk with Space Mono.
+- A light and dark switch in the review bar of each preview.
+- `a.html` to `d.html` stay in the folder as the rejected first set.
+
+**The second set (30 November)**
+
+- **E, Corridor.** The layout in his recording. Long form hangs on the left wall, short form on the right wall and the showreel on the far wall. Scrolling walks forward by moving one layer. Clicking a frame turns it to face the reader with its title, views and a "Watch on YouTube" link; Esc or scrolling steps back. A "View as list" switch changes to a flat list, and the flat list is used automatically under 820px and under reduced motion. This is the one preview that moves. It is transform-only on a handful of layers, with no blur, canvas or filter, and it has not been tested in Safari or any WebKit browser yet.
+- **F, Titles.** The page is almost only type: the titles in large condensed capitals, with the views at the left of each row. One picture appears at the bottom right for the row under the pointer; on touch screens and under 1100px each row has its own small picture. The reel is a wide strip on top, and short form is a row of tiles.
+- **G, Split.** "Work" and the two category links stand still on the left (plain CSS sticky), with the reel control at the bottom of that column. The reel and the videos scroll past large on the right: the first two at full column width and the rest two across.
+
+Checks made so far: each of E, F and G loaded in a Chromium browser at 1440 by 900 and at 375 wide with no console errors and no sideways scroll. E's walk and step up were exercised by script. Nothing was checked in Safari or Firefox, at tablet width or at 1920.
+
 **Next**
 
-He picks a layout, or a mix of them. Then the spec, the plan, the build and the review. The showreel file and the real shorts links are still to come from him. The change to the hero paintings waits behind this round.
+He picks from E, F and G, or a mix. The corridor needs a Safari and iPhone check before it is chosen. Then the spec, the plan, the build and the review. Still to come from him: the showreel file, his picks for both categories and the real shorts links. The change to the hero paintings waits behind this round.
