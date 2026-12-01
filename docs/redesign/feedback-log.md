@@ -1300,6 +1300,34 @@ So on N: C2 to C9 are removed; C1 runs on cells a quarter of the size (6px where
 
 Checks made on this pass: C1 and C10 loaded in a Chromium browser at 1440 by 900 with no errors and no sideways scroll. C1 was watched after six seconds of pointer movement made by script: a fine lace of small marks along the pointer's path, orange where newly born. C10 was watched three seconds and thirteen seconds after the pointer stopped in one place: the pile was larger the second time. The builder measured a drawn frame of C1 at about a third of a millisecond with 36,000 cells. Not checked: Safari or any WebKit browser, a real phone, and a real hand on the pointer.
 
+**His decision on the work page, and a change to the home page (2 December, night)**
+
+His words, with his spelling kept. He attached a picture of a brain drawn in particles with small square markers and lines running out of it, the Valorant Ascendant rank badge, and a short video of fine white particles that bunch into bright knots and filaments (copies kept only in the git-ignored local folder).
+
+- "Do C10 but make them follow the scroll"
+- "Also we have a liquid refraction animation between those pages so we can skip the logoalignment thing and only do the proper refraction animation which you have to check if it works properly on all browsers."
+- "Let's build this page and start with the final preview link."
+- "Before that. / I want to change the shelves on the main page, they look out of place and random on the home page. / I want a brain (metaphor for my brain) out of which multiple branchesare comin out. / Two main oones are the shelfs, you might have to change the container box and sizes for those. / Others are / Ascendant 1 Rank holder in valorant / Cat dad with a cutout of my cat's face / Typography here should be an icon and text on the side / For now this much"
+- "Added a refrence for the brain, it should have some aprticle effects like the video I am attaching. / Build a proper preview of the home page so that I can view this"
+- "Figure out a way to remove or keep the animation for the shefl wher eyou preload the page. / We can maybe remove that and go head with a simpler ascii animation reveal or particle reveal for those for theme"
+
+Questions asked before building, and his answers:
+
+- How the brain and its branches are laid out. His answer: the brain in the centre, the branches around it.
+- What the two shelves become and how they open. His answer: small live boxes, opened by a particle reveal (in place of the present opening that needs the scene preloaded).
+- Which icon the Valorant item uses, his own drawn mark or Riot's badge. His answer: Riot's official badge. This is his call; the badge is Riot's artwork, and their notice goes in the credits when it is built into the site. Until then the picture stays in the local-only folder and is not committed.
+- What kind of preview. His answer: a mockup page first.
+- What the sand does as the page scrolls. His answer: the piles ride with the page (the pointer still drops the sand; the piles are attached to the page and scroll with the content).
+- How Safari is checked for the liquid glass change. His answer: he checks Safari himself, from a short list.
+- What the final preview link is. His answer: a private Vercel preview.
+- The order. His answer: the brain mockup first, then the work page build.
+
+So: the logo's two-way move on N is dropped in favour of the site's existing liquid glass page change. The home page brain mockup (`home.html`) is built first. After he has seen it, the work page is built for real on a branch (N with the character logo, the sandpile background riding with the page, featured work in ruled cells) and deployed as a private preview.
+
+**The brain mockup (2 December, night):** `round8-preview/home.html`. A stand-in for the hero, then the new section: a side view of a brain drawn in about seven thousand particles that drift and bunch, with pulses of light running along its folds; four small square markers on it with a line each to the reading box at the left, the watching box at the right, "Ascendant 1" with the rank badge at the top and "Cat dad" with a stand-in cat at the bottom. Picking a shelf box bursts it into particles that spread across the screen while a stand-in for the full shelf fades in; Esc or Close gathers them back.
+
+Checks made: loaded in a Chromium browser at 1440 by 900 and 375 wide with no errors and no sideways scroll; the section was looked at whole, the reveal was caught part way and at its end, and Esc returned focus to the box. The builder also checked 1280 by 720 and 1920 by 1080 by script for overlaps. Not checked: Safari or any WebKit browser, a real phone, a real hand on the pointer, and the frame rate (the browser pane throttles a page that draws on a canvas when it is not in view, so no number from here is trustworthy).
+
 **Next**
 
-He compares the four backgrounds and the logo's move, then the actual work starts: the spec, the plan, the build and the review. The board and the map wait for his changes. Still to come from him: the showreel, the real shorts, and cut-out photos for the board's stamps. The change to the hero paintings waits behind this round.
+He looks at the brain mockup. Then the work page is built for real and deployed as a private preview, with a list for his Safari check of the page change. The board and the map wait for his changes. Still to come from him: the showreel, the real shorts, a cut-out of his cat, and cut-out photos for the board's stamps. The change to the hero paintings waits behind this round.
