@@ -1284,6 +1284,14 @@ What changes in response, on N only:
 
 Checks made on these previews: N loaded in a Chromium browser at 1440 by 900, 1280 by 720 and 375 wide with no errors and no sideways scroll. Each of the four backgrounds was watched for five seconds with the pointer moved by script; C1, C2 and C3 read clearly and differ, and C4 was too faint in its first build and was redone on a finer lattice of dots so the rings can be seen. The logo's move was played in both directions and caught half way going to work: the left half already in characters, the right half still solid, one clean front. Not checked: Safari or any WebKit browser, Firefox, a real phone, and how any of it feels with a real hand on the pointer.
 
+**More backgrounds asked for (2 December, night)**
+
+After looking at C1 to C4 he asked: "are there any other mathematical patterns which we can use?" Ten were described in words (the 10 PRINT maze, Chladni figures, a flow field, Truchet tiles, Rule 90 triangles, the Hilbert curve, phyllotaxis, Voronoi cells, Langton's ant, the abelian sandpile). His answer: "Do 1,2,6,8,9,10".
+
+So six more are added to N for comparison: C5 the maze of diagonal strokes that rewires under the pointer, C6 the plate lines that morph with the pointer's position, C7 the single folded curve that draws itself outward from the pointer, C8 cells whose borders redraw as points are dropped, C9 the ant that walks until it builds a repeating highway, and C10 sand that piles under the pointer and topples into diamond patterns.
+
+Checks made on C5 to C10: each was loaded in a Chromium browser at 1440 by 900 and watched after five to twelve seconds of pointer movement made by script, with no errors and no sideways scroll. All six show their pattern. C9, the ant, is the busiest: with three ants it reads as a field of small squares, and the repeating highway was not seen. C6, the plate, is the faintest. Not checked: Safari or any WebKit browser, a real phone, and a real hand on the pointer.
+
 **Next**
 
 He compares the four backgrounds and the logo's move, then the actual work starts: the spec, the plan, the build and the review. The board and the map wait for his changes. Still to come from him: the showreel, the real shorts, and cut-out photos for the board's stamps. The change to the hero paintings waits behind this round.
