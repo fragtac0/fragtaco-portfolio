@@ -1292,6 +1292,14 @@ So six more are added to N for comparison: C5 the maze of diagonal strokes that 
 
 Checks made on C5 to C10: each was loaded in a Chromium browser at 1440 by 900 and watched after five to twelve seconds of pointer movement made by script, with no errors and no sideways scroll. All six show their pattern. C9, the ant, is the busiest: with three ants it reads as a field of small squares, and the repeating highway was not seen. C6, the plate, is the faintest. Not checked: Safari or any WebKit browser, a real phone, and a real hand on the pointer.
 
+**His pick of backgrounds (2 December, late)**
+
+His words: "Keep c1 and c10 / Make c1 pattern smaller in scale at least 75% more smalerer / Add some motion to c10 after it / is there a name for c10". He was told C10 is the abelian sandpile (the Bak, Tang and Wiesenfeld sandpile). Asked what motion C10 should have once a pile has settled, he chose: it keeps dripping, so grains keep falling on their own where the pointer last rested and the pile keeps toppling and growing.
+
+So on N: C2 to C9 are removed; C1 runs on cells a quarter of the size (6px where it was 26px), with a richer seed at the pointer and a longer life per cell so the finer pattern can travel; C10 keeps dripping after the pointer stops, and fades more slowly so a pile can grow.
+
+Checks made on this pass: C1 and C10 loaded in a Chromium browser at 1440 by 900 with no errors and no sideways scroll. C1 was watched after six seconds of pointer movement made by script: a fine lace of small marks along the pointer's path, orange where newly born. C10 was watched three seconds and thirteen seconds after the pointer stopped in one place: the pile was larger the second time. The builder measured a drawn frame of C1 at about a third of a millisecond with 36,000 cells. Not checked: Safari or any WebKit browser, a real phone, and a real hand on the pointer.
+
 **Next**
 
 He compares the four backgrounds and the logo's move, then the actual work starts: the spec, the plan, the build and the review. The board and the map wait for his changes. Still to come from him: the showreel, the real shorts, and cut-out photos for the board's stamps. The change to the hero paintings waits behind this round.
