@@ -1336,6 +1336,16 @@ What changes on `home.html`: about twice the particles, brighter, with a faint f
 
 Checks made on this pass: `home.html` loaded in a Chromium browser at 1440 by 900 with no errors and no sideways scroll; the denser brain was looked at twice a few seconds apart, the slide was caught part way up and at its end, and Esc slid it back and returned focus to the box. With the pane in view the page ran at the screen's 60 frames a second; the builder measured a drawn frame of the brain at about 3ms on average and 8ms at worst in a headless browser. Not checked: Safari or any WebKit browser, a real phone, and whether the bubble edges read as soft as in his video (the builder's own note is that they look crisper).
 
+**His second verdict on the brain mockup, and the go-ahead (3 December)**
+
+His words: "make the wave edges softer like the video / the waves should only happen when curosr is passed through it / make the brain lines 20% thicker / start the build after thi". And on how the build runs: "execute with sonnet 5.5 not fable / build it and review only once with OPUS".
+
+What changed on `home.html`: about 19,000 particles on the lines with a wider core, so the lines read about a fifth thicker; no waves at rest, the brain only breathes; moving the pointer across it leaves slow bubbles behind whose edges gather the particles into a soft haze (a wide, weak pull and a gradual rise in brightness, where before it was a tight ring); the faint fill inside the outline was doubled so those soft edges can be seen; the drawing moved to a single pixel buffer per frame to stay cheap.
+
+Checks made: loaded in a Chromium browser at 1440 by 900 with no errors; looked at at rest (no waves) and about a second after a pointer sweep made by script (a brighter soft band along the sweep). The builder measured a drawn frame at about 3.5ms on average and about 10ms at worst in a headless browser. Not checked: Safari, a real phone, a real hand on the pointer. The builder's own note: the edges read as loose beaded curves and are less continuous than in his video.
+
+The real work page build started on 3 December from the spec and plan in `docs/superpowers/` (dated 2 December), built by Sonnet in three tasks, with one review by Opus at the end.
+
 **Next**
 
-He looks at the brain mockup. Then the work page is built for real and deployed as a private preview, with a list for his Safari check of the page change. The board and the map wait for his changes. Still to come from him: the showreel, the real shorts, a cut-out of his cat, and cut-out photos for the board's stamps. The change to the hero paintings waits behind this round.
+The work page is being built for real and will be deployed as a private preview, with a list for his Safari check of the page change. The brain mockup waits for his word before the home page itself is touched. The board and the map wait for his changes. Still to come from him: the showreel, the real shorts, a cut-out of his cat, and cut-out photos for the board's stamps. The change to the hero paintings waits behind this round.

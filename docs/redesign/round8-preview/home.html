@@ -38,7 +38,7 @@ h1,h2,p{margin:0}
 /* brain section */
 .head{position:relative;min-height:100svh;border-top:1px solid var(--line);overflow-x:clip}
 .stage{position:absolute;inset:0 0 96px 0}
-.brain{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(380px,38vw,560px);aspect-ratio:1000/780}
+.brain{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(380px,38vw,560px);aspect-ratio:1000/780;touch-action:pan-y}
 .brain canvas{position:absolute;left:calc(-1 * var(--pad,24px));top:calc(-1 * var(--pad,24px));width:calc(100% + 2 * var(--pad,24px));height:calc(100% + 2 * var(--pad,24px));display:block}
 .brain h2{position:absolute;top:calc(100% + 20px);left:50%;transform:translateX(-50%);white-space:nowrap;font:800 18px/1 Doto,monospace;text-transform:uppercase;color:var(--ink-2)}
 .links{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
@@ -236,9 +236,13 @@ h1,h2,p{margin:0}
   var ctx = cv.getContext("2d");
   var N = 0, NL = 0, P = null, FILL = [];
   var dpr = 1, PAD = 24, S = 1, K = 1, cvW = 0, cvH = 0;
-  var mx = -9999, my = -9999, settle = 0;
-  var STYLES = [];
-  for (var o = 0; o < 2; o++) for (var l = 1; l <= 10; l++) STYLES.push("rgba(" + (o ? "252,76,0" : "253,252,230") + "," + (l / 10).toFixed(1) + ")");
+  var lastSpawn = 0;
+  var COLS = new Uint32Array(20), ALPHA = new Uint8Array(20), img = null, u32 = null;
+  for (var o = 0; o < 2; o++) for (var l = 1; l <= 10; l++) {
+    var al = Math.round(l * 25.5);
+    COLS[o * 10 + l - 1] = ((al << 24) | ((o ? 0 : 230) << 16) | ((o ? 76 : 252) << 8) | (o ? 252 : 253)) >>> 0;
+    ALPHA[o * 10 + l - 1] = al;
+  }
 
   function build(lineCount) {
     var r = rng(11), tmp = document.createElementNS(NS, "svg");
@@ -250,7 +254,7 @@ h1,h2,p{margin:0}
     BRAIN.stem.forEach(function (d) { defs.push({ d: d, w: 2.2, wig: 0 }); });
     BRAIN.sulcus.forEach(function (d, i) { defs.push({ d: d, w: i ? 1.6 : 3.2, wig: 3 }); });
     BRAIN.folds.forEach(function (d) { defs.push({ d: d, w: 1.3, wig: 6 }); });
-    var total = 0, fillCount = Math.round(lineCount / 8), count = lineCount + fillCount;
+    var total = 0, fillCount = lineCount > 12000 ? 4000 : 2000, count = lineCount + fillCount;
     defs.forEach(function (df) {
       var p = document.createElementNS(NS, "path"); p.setAttribute("d", df.d); tmp.appendChild(p);
       df.el = p; df.len = p.getTotalLength(); total += df.len * df.w;
@@ -259,7 +263,7 @@ h1,h2,p{margin:0}
       ux: new Float32Array(count), uy: new Float32Array(count), nx: new Float32Array(count), ny: new Float32Array(count), d: new Float32Array(count),
       sz: new Float32Array(count), ba: new Float32Array(count), o: new Uint8Array(count), ph: new Float32Array(count), ru: new Float32Array(count),
       bx: new Float32Array(count), by: new Float32Array(count), ds: new Uint8Array(count),
-      px: new Float32Array(count), py: new Float32Array(count),
+      resp: new Float32Array(count),
       X: new Int32Array(count), Y: new Int32Array(count), key: new Uint8Array(count), ord: new Int32Array(count)
     };
     var k = 0;
@@ -271,11 +275,11 @@ h1,h2,p{margin:0}
         var tx = b.x - a.x, ty = b.y - a.y, tl = Math.sqrt(tx * tx + ty * ty) || 1, nx = -ty / tl, ny = tx / tl;
         var wg = df.wig ? df.wig * Math.sin(s * 0.05 + seed) + df.wig * 0.5 * Math.sin(s * 0.13 + seed * 2.3) : 0;
         P.ux[k] = a.x + nx * wg; P.uy[k] = a.y + ny * wg; P.nx[k] = nx; P.ny[k] = ny;
-        P.d[k] = r() < 0.08 ? (r() * 2 - 1) * 9 : (r() + r() + r() + r() - 2) * 1.8;
+        P.d[k] = r() < 0.08 ? (r() * 2 - 1) * 9 : (r() + r() + r() + r() - 2) * 2.16;
         P.sz[k] = r() < 0.12 ? 1.5 : 1;
         P.ba[k] = 0.45 + r() * 0.55;
         P.o[k] = r() < 0.2 ? 1 : 0;
-        P.ph[k] = r() * 6.28; P.ru[k] = r();
+        P.ph[k] = r() * 6.28; P.ru[k] = r(); P.resp[k] = 0.6 + r() * 0.4;
       }
     });
     document.body.removeChild(tmp);
@@ -286,7 +290,7 @@ h1,h2,p{margin:0}
       var fx = 60 + r() * 900, fy = 40 + r() * 540;
       if (!pc.isPointInPath(outline, fx, fy)) continue;
       P.ux[k] = fx; P.uy[k] = fy; P.sz[k] = r() < 0.12 ? 1.5 : 1;
-      P.ba[k] = 0.12 + r() * 0.13; P.o[k] = r() < 0.12 ? 1 : 0; P.ph[k] = r() * 6.28; P.ru[k] = r();
+      P.ba[k] = 0.12 + r() * 0.13; P.o[k] = r() < 0.12 ? 1 : 0; P.ph[k] = r() * 6.28; P.ru[k] = r(); P.resp[k] = 3.5 + r() * 1.5;
       FILL.push(k); k++;
     }
     NL = lineCount; N = count;
@@ -300,6 +304,7 @@ h1,h2,p{margin:0}
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     cvW = Math.round((W + 2 * PAD) * dpr); cvH = Math.round((W * 0.78 + 2 * PAD) * dpr);
     cv.width = cvW; cv.height = cvH;
+    img = ctx.createImageData(cvW, cvH); u32 = new Uint32Array(img.data.buffer);
     for (var i = 0; i < N; i++) {
       P.bx[i] = P.ux[i] * S + P.nx[i] * P.d[i] + PAD;
       P.by[i] = P.uy[i] * S + P.ny[i] * P.d[i] + PAD;
@@ -307,37 +312,43 @@ h1,h2,p{margin:0}
     }
   }
 
-  /* the bubbles: slow soft cells that push the dust onto their edges, as in the video */
-  var NB = 6, bub = [], br = rng(99);
-  var bcx = new Float32Array(NB), bcy = new Float32Array(NB), brad = new Float32Array(NB), bstr = new Float32Array(NB);
-  function spawn(b, t, age) {
-    var f = FILL[Math.floor(br() * FILL.length)], G = 5 + br() * 3;
-    b.cx = P.bx[f]; b.cy = P.by[f]; b.R = 60 + br() * 90; b.G = G; b.life = G + 1.5; b.tb = t - age * b.life;
+  /* the bubbles: the pointer leaves slow, soft cells behind it that lean the dust toward their edges */
+  var NB = 7, bub = [], nb = 0;
+  var bcx = new Float32Array(NB), bcy = new Float32Array(NB), brad = new Float32Array(NB), bstr = new Float32Array(NB), out2 = new Float32Array(NB);
+  var probe = document.createElement("canvas").getContext("2d"), outlinePath = null;
+  function spawnAt(x, y, t) {
+    if (t - lastSpawn < 0.26) return;
+    var alive = 0, i;
+    for (i = 0; i < bub.length; i++) if (t < bub[i].tb + bub[i].life) alive++;
+    if (alive >= NB) return;
+    /* only inside the cerebrum, or within 20px of its outline */
+    if (!outlinePath) outlinePath = new Path2D(BRAIN.outline[0]);
+    var ux = (x - PAD) / S, uy = (y - PAD) / S;
+    probe.lineWidth = 40 / S;
+    if (!probe.isPointInPath(outlinePath, ux, uy) && !probe.isPointInStroke(outlinePath, ux, uy)) return;
+    lastSpawn = t;
+    var G = 3.5 + Math.random() * 1.5, b = { cx: x, cy: y, R: 50 + Math.random() * 60, G: G, life: G + 1.5, tb: t };
+    for (i = 0; i < bub.length; i++) if (t >= bub[i].tb + bub[i].life) { bub[i] = b; return; }
+    bub.push(b);
   }
-  function initBubbles(t) { bub = []; for (var i = 0; i < NB; i++) { var b = {}; spawn(b, t, 0.08 + 0.84 * (i + br() * 0.6) / NB); bub.push(b); } }
   function stepBubbles(t) {
-    for (var i = 0; i < NB; i++) {
+    nb = 0;
+    for (var i = 0; i < bub.length; i++) {
       var b = bub[i], age = t - b.tb;
-      if (age >= b.life || age < 0) { spawn(b, t, 0); age = 0; }
+      if (age < 0 || age >= b.life) continue;
       var u = Math.min(1, age / b.G), e = 1 - Math.pow(1 - u, 3);
-      var fin = Math.min(1, age / 0.8), fout = Math.min(1, (b.life - age) / 1.5);
+      var fin = Math.min(1, age / 0.6), fout = Math.min(1, (b.life - age) / 1.5);
       fin = fin * fin * (3 - 2 * fin); fout = fout * fout * (3 - 2 * fout);
-      bcx[i] = b.cx; bcy[i] = b.cy; brad[i] = b.R * K * e; bstr[i] = fin * fout;
+      bcx[nb] = b.cx; bcy[nb] = b.cy; brad[nb] = b.R * K * e; bstr[nb] = fin * fout; nb++;
     }
   }
 
-  var out2 = new Float32Array(NB), in2 = new Float32Array(NB), thin = new Float32Array(NB);
-  var cnt = new Int32Array(20), st = new Int32Array(21), pos = new Int32Array(20);
-  var HALF = 0.5, BAND = 26, PULL = 9, BRIGHT = 6;
+    var HALF = 0.5, BAND = 46, PULL = 6, GLOW = 18;
   function draw(t) {
-    ctx.clearRect(0, 0, cvW, cvH);
     stepBubbles(t);
-    var i, b, k, push = mx > -9000 || settle > 0, M = 90 * 90, band = BAND * K, pull = PULL * K, bright = BRIGHT * K;
-    for (b = 0; b < NB; b++) {
-      var rr = brad[b], ro = rr + band, ri = rr - band;
-      out2[b] = ro * ro; in2[b] = ri > 0 ? ri * ri : -1; thin[b] = 1 - 0.3 * bstr[b];
-    }
-    cnt.fill(0);
+    u32.fill(0);
+    var i, b, band = BAND * K, pull = PULL * K, glow = GLOW * K, PI = Math.PI;
+    for (b = 0; b < nb; b++) { var ro = brad[b] + band; out2[b] = ro * ro; }
     for (i = 0; i < N; i++) {
       var x = P.bx[i], y = P.by[i], ph = P.ph[i];
       var th1 = x * 0.07 + y * 0.045 + t * 0.78, th3 = y * 0.065 - x * 0.05 + t * 0.7 + 2.1;
@@ -345,40 +356,30 @@ h1,h2,p{margin:0}
       var dy = HALF * (3.4 * Math.sin(th3) + 1.8 * Math.sin(x * 0.1 + t * 0.75) + 0.8 * Math.sin(t * 0.72 + ph * 1.7));
       var f = 1 - 1.3 * HALF * (0.238 * Math.cos(th1) + 0.221 * Math.cos(th3));
       var a = P.ba[i] * f, wk = 0, orange = P.o[i];
-      for (b = 0; b < NB; b++) {
+      for (b = 0; b < nb; b++) {
         var ex = x - bcx[b], ey = y - bcy[b], d2 = ex * ex + ey * ey;
         if (d2 > out2[b]) continue;
-        if (d2 < in2[b]) { a *= thin[b]; continue; }
         var d = Math.sqrt(d2) || 0.001, e = d - brad[b], ae = e < 0 ? -e : e;
-        if (e < 0) a *= thin[b];
         if (ae < band) {
-          var w = Math.sin(Math.PI * ae / band) * pull * bstr[b]; if (w > ae) w = ae;
+          var rs = P.resp[i] * bstr[b];
+          var w = Math.sin(PI * ae / band) * pull * rs; if (w > ae * 0.9) w = ae * 0.9;
           var g = (e > 0 ? -w : w) / d; dx += ex * g; dy += ey * g;
-          var ed = ae - w;
-          if (ed < bright) { var q = (1 - ed / bright) * bstr[b]; if (q > wk) wk = q; }
+          var ed = (ae - w) / glow, q = Math.exp(-ed * ed) * bstr[b];
+          if (q > wk) wk = q;
         }
       }
-      if (wk > 0) { a += (1 - a) * wk; if (P.ru[i] < 0.45 * wk * wk) orange = 1; }
-      if (push) {
-        var qx = x - mx, qy = y - my, e2 = qx * qx + qy * qy, tx = 0, ty = 0;
-        if (e2 < M && e2 > 0.01) { var dd = Math.sqrt(e2), fo = 1 - dd / 90; fo = fo * fo * 14; tx = qx / dd * fo; ty = qy / dd * fo; }
-        P.px[i] += (tx - P.px[i]) * 0.18; P.py[i] += (ty - P.py[i]) * 0.18;
-        dx += P.px[i]; dy += P.py[i];
-      }
+      if (wk > 0) { a += (1 - a) * wk; if (P.ru[i] < 0.15 * wk) orange = 1; }
       var lv = Math.round((a > 1 ? 1 : a) * 10); lv = lv < 1 ? 1 : lv;
       var key = orange * 10 + lv - 1;
-      P.key[i] = key; cnt[key]++;
-      P.X[i] = Math.round((x + dx) * dpr); P.Y[i] = Math.round((y + dy) * dpr);
+      var X = Math.round((x + dx) * dpr), Y = Math.round((y + dy) * dpr), sz = P.ds[i];
+      if (X < 0 || Y < 0 || X + sz > cvW || Y + sz > cvH) continue;
+      var col = COLS[key], al = ALPHA[key];
+      for (var yy = 0; yy < sz; yy++) {
+        var ix = (Y + yy) * cvW + X;
+        for (var xx = 0; xx < sz; xx++, ix++) if ((u32[ix] >>> 24) < al) u32[ix] = col;
+      }
     }
-    st[0] = 0;
-    for (b = 0; b < 20; b++) { st[b + 1] = st[b] + cnt[b]; pos[b] = st[b]; }
-    for (i = 0; i < N; i++) P.ord[pos[P.key[i]]++] = i;
-    for (b = 0; b < 20; b++) {
-      if (!cnt[b]) continue;
-      ctx.fillStyle = STYLES[b];
-      for (var j = st[b]; j < st[b + 1]; j++) { var n = P.ord[j], s = P.ds[n]; ctx.fillRect(P.X[n], P.Y[n], s, s); }
-    }
-    if (settle > 0 && mx < -9000) settle--;
+    ctx.putImageData(img, 0, 0);
   }
   function now() { return performance.now() / 1000; }
 
@@ -404,12 +405,14 @@ h1,h2,p{margin:0}
   document.addEventListener("visibilitychange", sync);
   if (reduceMq.addEventListener) reduceMq.addEventListener("change", function () { sync(); still(); });
 
-  head.addEventListener("pointermove", function (e) {
-    if (e.pointerType === "touch" || reduced()) return;
-    var r = cv.getBoundingClientRect();
-    mx = e.clientX - r.left; my = e.clientY - r.top; settle = 45;
-  }, { passive: true });
-  head.addEventListener("pointerleave", function () { mx = my = -9999; }, { passive: true });
+  function sweep(e) {
+    if (reduced() || !running) return;
+    var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (x < PAD || y < PAD || x > r.width - PAD || y > r.height - PAD) return;
+    spawnAt(x, y, now());
+  }
+  brainEl.addEventListener("pointermove", sweep, { passive: true });
+  brainEl.addEventListener("pointerdown", sweep, { passive: true });
 
   /* ---------- markers and lines ---------- */
   var links = document.getElementById("links"), stage = document.getElementById("stage");
@@ -435,15 +438,15 @@ h1,h2,p{margin:0}
   }
 
   function resize() {
-    var want = window.innerWidth < 900 ? 8000 : 16000;
+    var want = window.innerWidth < 900 ? 9500 : 19000;
     if (want !== NL) build(want);
-    place(); layout(); initBubbles(now());
+    place(); layout(); bub = []; nb = 0;
     if (!running) draw(now());
   }
   var rt = 0;
   window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(resize, 100); });
-  build(window.innerWidth < 900 ? 8000 : 16000);
-  place(); layout(); initBubbles(now());
+  build(window.innerWidth < 900 ? 9500 : 19000);
+  place(); layout();
   draw(now());
   sync();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(); });
