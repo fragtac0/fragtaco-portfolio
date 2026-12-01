@@ -1328,6 +1328,14 @@ So: the logo's two-way move on N is dropped in favour of the site's existing liq
 
 Checks made: loaded in a Chromium browser at 1440 by 900 and 375 wide with no errors and no sideways scroll; the section was looked at whole, the reveal was caught part way and at its end, and Esc returned focus to the box. The builder also checked 1280 by 720 and 1920 by 1080 by script for overlaps. Not checked: Safari or any WebKit browser, a real phone, a real hand on the pointer, and the frame rate (the browser pane throttles a page that draws on a canvas when it is not in view, so no number from here is trustworthy).
 
+**His verdict on the brain mockup (2 December, late night)**
+
+His words: "make the brain denser and brighter with our orange but not too much / the waves should be like the video / also the shelf opening animations are bad / we can do something simpler". Asked which simpler opening (the box growing to full screen, a plain fade, or a slide up), he chose the slide up.
+
+What changes on `home.html`: about twice the particles, brighter, with a faint fill inside the outline; about one in five orange where it was one in eight; the pulses along the folds are replaced by slow bubbles whose edges gather the brain's own particles into bright curved filaments, as in his video; the particle burst is removed and the full shelf or wall slides up from the bottom like a sheet.
+
+Checks made on this pass: `home.html` loaded in a Chromium browser at 1440 by 900 with no errors and no sideways scroll; the denser brain was looked at twice a few seconds apart, the slide was caught part way up and at its end, and Esc slid it back and returned focus to the box. With the pane in view the page ran at the screen's 60 frames a second; the builder measured a drawn frame of the brain at about 3ms on average and 8ms at worst in a headless browser. Not checked: Safari or any WebKit browser, a real phone, and whether the bubble edges read as soft as in his video (the builder's own note is that they look crisper).
+
 **Next**
 
 He looks at the brain mockup. Then the work page is built for real and deployed as a private preview, with a list for his Safari check of the page change. The board and the map wait for his changes. Still to come from him: the showreel, the real shorts, a cut-out of his cat, and cut-out photos for the board's stamps. The change to the hero paintings waits behind this round.

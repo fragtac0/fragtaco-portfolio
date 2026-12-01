@@ -71,13 +71,14 @@ h1,h2,p{margin:0}
 .fact b{display:block;font:800 18px/1 Doto,monospace;text-transform:uppercase;color:var(--cream);white-space:nowrap}
 .fact small{display:block;margin-top:6px;font:400 12px/1.4 "Space Mono",monospace;color:var(--ink-3)}
 
-/* reveal layer */
-.layer{position:fixed;inset:0;z-index:40;background:var(--ground);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;opacity:0;overscroll-behavior:contain}
+/* sheet that slides up */
+.scrim{position:fixed;inset:0;z-index:39;background:rgba(14,14,13,0.6);opacity:0;pointer-events:none}
+.layer{position:fixed;inset:0;z-index:40;background:var(--ground);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;transform:translateY(100%);overscroll-behavior:contain}
+.layer.moving{border-radius:14px 14px 0 0;outline:1px solid var(--line);will-change:transform}
 .layer[hidden]{display:none}
 .layer h2{font:900 clamp(46px,4vw,80px)/0.84 Doto,monospace;text-transform:uppercase;color:var(--cream)}
 .layer p{margin-top:20px;font:400 15px/1.6 "IBM Plex Mono",monospace;color:var(--ink-2)}
 .layer .close{position:absolute;top:24px;right:24px}
-.fx{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:50;pointer-events:none}
 
 /* dock */
 .dock{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;display:flex;gap:2px;padding:4px;background:var(--surface-1);border:1px solid var(--line);border-radius:999px;font:400 13px/1.4 "Space Mono",monospace}
@@ -166,9 +167,10 @@ h1,h2,p{margin:0}
   </section>
 </main>
 
+<div class="scrim" id="scrim" aria-hidden="true"></div>
 <div class="layer" id="layer" role="dialog" aria-modal="true" aria-labelledby="layer-title" hidden>
   <button class="pill close" type="button" id="close">Close</button>
-  <div><h2 id="layer-title">The shelf</h2><p id="layer-note">Stand-in. The full shelf opens here exactly as it does today.</p></div>
+  <div><h2 id="layer-title">The shelf</h2><p id="layer-note">Stand-in. The full shelf slides up here, as it is today.</p></div>
 </div>
 
 <nav class="dock" aria-label="Main">
@@ -232,68 +234,67 @@ h1,h2,p{margin:0}
 };
   var head = document.getElementById("head"), brainEl = document.getElementById("brain"), cv = document.getElementById("bc");
   var ctx = cv.getContext("2d");
-  var CX = 500, CY = 390;
-  var N = 0, P = null, pulses = null, heads = null;
-  var dpr = 1, PAD = 24, S = 1, cvW = 0, cvH = 0;
+  var N = 0, NL = 0, P = null, FILL = [];
+  var dpr = 1, PAD = 24, S = 1, K = 1, cvW = 0, cvH = 0;
   var mx = -9999, my = -9999, settle = 0;
   var STYLES = [];
   for (var o = 0; o < 2; o++) for (var l = 1; l <= 10; l++) STYLES.push("rgba(" + (o ? "252,76,0" : "253,252,230") + "," + (l / 10).toFixed(1) + ")");
 
-  function build(count) {
+  function build(lineCount) {
     var r = rng(11), tmp = document.createElementNS(NS, "svg");
     tmp.setAttribute("width", "0"); tmp.setAttribute("height", "0"); tmp.style.cssText = "position:absolute;visibility:hidden";
     document.body.appendChild(tmp);
     var defs = [];
-    BRAIN.outline.forEach(function (d) { defs.push({ d: d, w: 3.6, pulse: 0, wig: 0 }); });
-    BRAIN.cerebellum.forEach(function (d, i) { defs.push({ d: d, w: i ? 0.9 : 1.8, pulse: 0, wig: 0 }); });
-    BRAIN.stem.forEach(function (d) { defs.push({ d: d, w: 2.2, pulse: 0, wig: 0 }); });
-    BRAIN.sulcus.forEach(function (d, i) { defs.push({ d: d, w: i ? 1.6 : 3.2, pulse: 1, wig: 3 }); });
-    BRAIN.folds.forEach(function (d) { defs.push({ d: d, w: 1.3, pulse: 1, wig: 6 }); });
-    var total = 0, pc = 0;
+    BRAIN.outline.forEach(function (d) { defs.push({ d: d, w: 3.6, wig: 0 }); });
+    BRAIN.cerebellum.forEach(function (d, i) { defs.push({ d: d, w: i ? 0.9 : 1.8, wig: 0 }); });
+    BRAIN.stem.forEach(function (d) { defs.push({ d: d, w: 2.2, wig: 0 }); });
+    BRAIN.sulcus.forEach(function (d, i) { defs.push({ d: d, w: i ? 1.6 : 3.2, wig: 3 }); });
+    BRAIN.folds.forEach(function (d) { defs.push({ d: d, w: 1.3, wig: 6 }); });
+    var total = 0, fillCount = Math.round(lineCount / 8), count = lineCount + fillCount;
     defs.forEach(function (df) {
       var p = document.createElementNS(NS, "path"); p.setAttribute("d", df.d); tmp.appendChild(p);
       df.el = p; df.len = p.getTotalLength(); total += df.len * df.w;
-      df.pid = -1;
-      if (df.pulse) { df.pid = pc++; }
     });
-    pulses = { period: new Float32Array(pc), phase: new Float32Array(pc), width: new Float32Array(pc) };
-    defs.forEach(function (df) { if (df.pid >= 0) { pulses.period[df.pid] = 4 + r() * 5; pulses.phase[df.pid] = r(); pulses.width[df.pid] = 0.07 + r() * 0.05; } });
-    heads = new Float32Array(pc);
     P = {
       ux: new Float32Array(count), uy: new Float32Array(count), nx: new Float32Array(count), ny: new Float32Array(count), d: new Float32Array(count),
-      rx: new Float32Array(count), ry: new Float32Array(count), u: new Float32Array(count), pid: new Int16Array(count),
-      sz: new Float32Array(count), ba: new Float32Array(count), o: new Uint8Array(count), ph: new Float32Array(count),
+      sz: new Float32Array(count), ba: new Float32Array(count), o: new Uint8Array(count), ph: new Float32Array(count), ru: new Float32Array(count),
       bx: new Float32Array(count), by: new Float32Array(count), ds: new Uint8Array(count),
       px: new Float32Array(count), py: new Float32Array(count),
       X: new Int32Array(count), Y: new Int32Array(count), key: new Uint8Array(count), ord: new Int32Array(count)
     };
     var k = 0;
     defs.forEach(function (df, di) {
-      var n = di === defs.length - 1 ? count - k : Math.round(count * df.len * df.w / total);
+      var n = di === defs.length - 1 ? lineCount - k : Math.round(lineCount * df.len * df.w / total);
       var seed = r() * 6.28;
-      for (var j = 0; j < n && k < count; j++, k++) {
+      for (var j = 0; j < n && k < lineCount; j++, k++) {
         var s = r() * df.len, a = df.el.getPointAtLength(s), b = df.el.getPointAtLength(Math.min(df.len, s + 1.5));
         var tx = b.x - a.x, ty = b.y - a.y, tl = Math.sqrt(tx * tx + ty * ty) || 1, nx = -ty / tl, ny = tx / tl;
         var wg = df.wig ? df.wig * Math.sin(s * 0.05 + seed) + df.wig * 0.5 * Math.sin(s * 0.13 + seed * 2.3) : 0;
         P.ux[k] = a.x + nx * wg; P.uy[k] = a.y + ny * wg; P.nx[k] = nx; P.ny[k] = ny;
-        var g = (r() + r() + r() + r() - 2) * 2.3;
-        P.d[k] = r() < 0.07 ? (r() * 2 - 1) * 10 : g;
-        var rx = P.ux[k] - CX, ry = P.uy[k] - CY, rl = Math.sqrt(rx * rx + ry * ry) || 1;
-        P.rx[k] = rx / rl; P.ry[k] = ry / rl;
-        P.u[k] = s / df.len; P.pid[k] = df.pid;
+        P.d[k] = r() < 0.08 ? (r() * 2 - 1) * 9 : (r() + r() + r() + r() - 2) * 1.8;
         P.sz[k] = r() < 0.12 ? 1.5 : 1;
-        P.ba[k] = 0.3 + r() * 0.6;
-        P.o[k] = r() < 0.125 ? 1 : 0;
-        P.ph[k] = r() * 6.28;
+        P.ba[k] = 0.45 + r() * 0.55;
+        P.o[k] = r() < 0.2 ? 1 : 0;
+        P.ph[k] = r() * 6.28; P.ru[k] = r();
       }
     });
     document.body.removeChild(tmp);
-    N = count;
+    /* a light fill inside the cerebrum, so it reads as a soft mass */
+    var pc = document.createElement("canvas").getContext("2d"), outline = new Path2D(BRAIN.outline[0]);
+    FILL = [];
+    while (k < count) {
+      var fx = 60 + r() * 900, fy = 40 + r() * 540;
+      if (!pc.isPointInPath(outline, fx, fy)) continue;
+      P.ux[k] = fx; P.uy[k] = fy; P.sz[k] = r() < 0.12 ? 1.5 : 1;
+      P.ba[k] = 0.12 + r() * 0.13; P.o[k] = r() < 0.12 ? 1 : 0; P.ph[k] = r() * 6.28; P.ru[k] = r();
+      FILL.push(k); k++;
+    }
+    NL = lineCount; N = count;
   }
 
   function place() {
     var W = brainEl.getBoundingClientRect().width;
-    S = W / 1000;
+    S = W / 1000; K = W / 560;
     PAD = window.innerWidth < 900 ? 12 : 24;
     brainEl.style.setProperty("--pad", PAD + "px");
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -306,33 +307,66 @@ h1,h2,p{margin:0}
     }
   }
 
+  /* the bubbles: slow soft cells that push the dust onto their edges, as in the video */
+  var NB = 6, bub = [], br = rng(99);
+  var bcx = new Float32Array(NB), bcy = new Float32Array(NB), brad = new Float32Array(NB), bstr = new Float32Array(NB);
+  function spawn(b, t, age) {
+    var f = FILL[Math.floor(br() * FILL.length)], G = 5 + br() * 3;
+    b.cx = P.bx[f]; b.cy = P.by[f]; b.R = 60 + br() * 90; b.G = G; b.life = G + 1.5; b.tb = t - age * b.life;
+  }
+  function initBubbles(t) { bub = []; for (var i = 0; i < NB; i++) { var b = {}; spawn(b, t, 0.08 + 0.84 * (i + br() * 0.6) / NB); bub.push(b); } }
+  function stepBubbles(t) {
+    for (var i = 0; i < NB; i++) {
+      var b = bub[i], age = t - b.tb;
+      if (age >= b.life || age < 0) { spawn(b, t, 0); age = 0; }
+      var u = Math.min(1, age / b.G), e = 1 - Math.pow(1 - u, 3);
+      var fin = Math.min(1, age / 0.8), fout = Math.min(1, (b.life - age) / 1.5);
+      fin = fin * fin * (3 - 2 * fin); fout = fout * fout * (3 - 2 * fout);
+      bcx[i] = b.cx; bcy[i] = b.cy; brad[i] = b.R * K * e; bstr[i] = fin * fout;
+    }
+  }
+
+  var out2 = new Float32Array(NB), in2 = new Float32Array(NB), thin = new Float32Array(NB);
   var cnt = new Int32Array(20), st = new Int32Array(21), pos = new Int32Array(20);
+  var HALF = 0.5, BAND = 26, PULL = 9, BRIGHT = 6;
   function draw(t) {
     ctx.clearRect(0, 0, cvW, cvH);
-    var i, b, k, H = heads, pu = pulses, push = mx > -9000 || settle > 0, M = 90 * 90;
-    for (k = 0; k < H.length; k++) H[k] = ((t / pu.period[k] + pu.phase[k]) % 1.4) - 0.2;
+    stepBubbles(t);
+    var i, b, k, push = mx > -9000 || settle > 0, M = 90 * 90, band = BAND * K, pull = PULL * K, bright = BRIGHT * K;
+    for (b = 0; b < NB; b++) {
+      var rr = brad[b], ro = rr + band, ri = rr - band;
+      out2[b] = ro * ro; in2[b] = ri > 0 ? ri * ri : -1; thin[b] = 1 - 0.3 * bstr[b];
+    }
     cnt.fill(0);
     for (i = 0; i < N; i++) {
       var x = P.bx[i], y = P.by[i], ph = P.ph[i];
       var th1 = x * 0.07 + y * 0.045 + t * 0.78, th3 = y * 0.065 - x * 0.05 + t * 0.7 + 2.1;
-      var dx = 3.4 * Math.sin(th1) + 1.8 * Math.sin(y * 0.11 - t * 0.9 + 1.7) + 0.8 * Math.sin(t * 0.85 + ph);
-      var dy = 3.4 * Math.sin(th3) + 1.8 * Math.sin(x * 0.1 + t * 0.75) + 0.8 * Math.sin(t * 0.72 + ph * 1.7);
-      var f = 1 - 1.3 * (0.238 * Math.cos(th1) + 0.221 * Math.cos(th3));
-      f = f < 0.5 ? 0.5 : f > 1.5 ? 1.5 : f;
-      var a = P.ba[i] * f;
-      var pid = P.pid[i];
-      if (pid >= 0) {
-        var q = 1 - Math.abs(P.u[i] - H[pid]) / pu.width[pid];
-        if (q > 0) { q = q * q * (3 - 2 * q); a += (1 - a) * q; dx += P.rx[i] * q * 2.8; dy += P.ry[i] * q * 2.8; }
+      var dx = HALF * (3.4 * Math.sin(th1) + 1.8 * Math.sin(y * 0.11 - t * 0.9 + 1.7) + 0.8 * Math.sin(t * 0.85 + ph));
+      var dy = HALF * (3.4 * Math.sin(th3) + 1.8 * Math.sin(x * 0.1 + t * 0.75) + 0.8 * Math.sin(t * 0.72 + ph * 1.7));
+      var f = 1 - 1.3 * HALF * (0.238 * Math.cos(th1) + 0.221 * Math.cos(th3));
+      var a = P.ba[i] * f, wk = 0, orange = P.o[i];
+      for (b = 0; b < NB; b++) {
+        var ex = x - bcx[b], ey = y - bcy[b], d2 = ex * ex + ey * ey;
+        if (d2 > out2[b]) continue;
+        if (d2 < in2[b]) { a *= thin[b]; continue; }
+        var d = Math.sqrt(d2) || 0.001, e = d - brad[b], ae = e < 0 ? -e : e;
+        if (e < 0) a *= thin[b];
+        if (ae < band) {
+          var w = Math.sin(Math.PI * ae / band) * pull * bstr[b]; if (w > ae) w = ae;
+          var g = (e > 0 ? -w : w) / d; dx += ex * g; dy += ey * g;
+          var ed = ae - w;
+          if (ed < bright) { var q = (1 - ed / bright) * bstr[b]; if (q > wk) wk = q; }
+        }
       }
+      if (wk > 0) { a += (1 - a) * wk; if (P.ru[i] < 0.45 * wk * wk) orange = 1; }
       if (push) {
-        var ex = x - mx, ey = y - my, d2 = ex * ex + ey * ey, tx = 0, ty = 0;
-        if (d2 < M && d2 > 0.01) { var dd = Math.sqrt(d2), fo = 1 - dd / 90; fo = fo * fo * 14; tx = ex / dd * fo; ty = ey / dd * fo; }
+        var qx = x - mx, qy = y - my, e2 = qx * qx + qy * qy, tx = 0, ty = 0;
+        if (e2 < M && e2 > 0.01) { var dd = Math.sqrt(e2), fo = 1 - dd / 90; fo = fo * fo * 14; tx = qx / dd * fo; ty = qy / dd * fo; }
         P.px[i] += (tx - P.px[i]) * 0.18; P.py[i] += (ty - P.py[i]) * 0.18;
         dx += P.px[i]; dy += P.py[i];
       }
       var lv = Math.round((a > 1 ? 1 : a) * 10); lv = lv < 1 ? 1 : lv;
-      var key = P.o[i] * 10 + lv - 1;
+      var key = orange * 10 + lv - 1;
       P.key[i] = key; cnt[key]++;
       P.X[i] = Math.round((x + dx) * dpr); P.Y[i] = Math.round((y + dy) * dpr);
     }
@@ -346,6 +380,7 @@ h1,h2,p{margin:0}
     }
     if (settle > 0 && mx < -9000) settle--;
   }
+  function now() { return performance.now() / 1000; }
 
   var running = false, vis = true, last = 0, raf = 0;
   function loop(ts) {
@@ -361,7 +396,7 @@ h1,h2,p{margin:0}
     if (want && !running) { running = true; raf = requestAnimationFrame(loop); }
     else if (!want && running) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
   }
-  function still() { if (!running) draw(2.2); }
+  function still() { if (!running) draw(now()); }
 
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (es) { vis = es[0].isIntersecting; sync(); }, { rootMargin: "80px" }).observe(head);
@@ -400,119 +435,89 @@ h1,h2,p{margin:0}
   }
 
   function resize() {
-    var want = window.innerWidth < 900 ? 4000 : 7000;
-    if (want !== N) build(want);
-    place(); layout();
-    if (!running) draw(2.2);
+    var want = window.innerWidth < 900 ? 8000 : 16000;
+    if (want !== NL) build(want);
+    place(); layout(); initBubbles(now());
+    if (!running) draw(now());
   }
   var rt = 0;
   window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(resize, 100); });
-  build(window.innerWidth < 900 ? 4000 : 7000);
-  place(); layout();
-  draw(2.2);
+  build(window.innerWidth < 900 ? 8000 : 16000);
+  place(); layout(); initBubbles(now());
+  draw(now());
   sync();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(); });
   window.addEventListener("load", layout);
 
-  /* ---------- opening a shelf: the particle reveal ---------- */
-  var layer = document.getElementById("layer"), closeBtn = document.getElementById("close");
+  /* ---------- opening a shelf: the sheet slides up ---------- */
+  var layer = document.getElementById("layer"), scrim = document.getElementById("scrim"), closeBtn = document.getElementById("close");
   var title = document.getElementById("layer-title"), note = document.getElementById("layer-note");
-  var anim = null, isOpen = false, opener = null;
-  var OPEN_MS = 900, CLOSE_MS = 600;
+  var EASE = "cubic-bezier(0.65, 0, 0.35, 1)", OPEN_MS = 520, CLOSE_MS = 420;
+  var isOpen = false, opener = null, aL = null, aS = null;
 
-  function makeFx(rect) {
-    var vw = window.innerWidth, vh = window.innerHeight, dp = Math.min(window.devicePixelRatio || 1, 2);
-    var c = document.createElement("canvas");
-    c.className = "fx"; c.setAttribute("aria-hidden", "true");
-    c.width = Math.round(vw * dp); c.height = Math.round(vh * dp);
-    document.body.appendChild(c);
-    var n = 2600, r = rng(23), pts = [], bcx = rect.left + rect.width / 2, bcy = rect.top + rect.height / 2, maxd = Math.sqrt(rect.width * rect.width + rect.height * rect.height) / 2;
-    for (var i = 0; i < n; i++) {
-      var sx = rect.left + r() * rect.width, sy = rect.top + r() * rect.height;
-      var tx = r() * vw, ty = r() * vh;
-      var mxp = (sx + tx) / 2, myp = (sy + ty) / 2, ex = tx - sx, ey = ty - sy, el = Math.sqrt(ex * ex + ey * ey) || 1, cu = (r() - 0.5) * 0.7 * el;
-      var dd = Math.sqrt((sx - bcx) * (sx - bcx) + (sy - bcy) * (sy - bcy)) / maxd;
-      pts.push({ sx: sx, sy: sy, tx: tx, ty: ty, cx: mxp - ey / el * cu, cy: myp + ex / el * cu, de: dd * 150, s: r() < 0.25 ? 1.5 : 1, o: r() < 0.125 });
-    }
-    return { c: c, g: c.getContext("2d"), pts: pts, dp: dp, vw: vw, vh: vh };
+  function hidden01() { /* 0 = fully shown, 1 = fully down */
+    if (layer.hidden) return 1;
+    var m = getComputedStyle(layer).transform;
+    if (!m || m === "none") return 0;
+    var v = new DOMMatrix(m).m42 / window.innerHeight;
+    return v < 0 ? 0 : v > 1 ? 1 : v;
   }
-  function ease(u) { u = u < 0 ? 0 : u > 1 ? 1 : u; return 1 - Math.pow(1 - u, 3); }
-  /* one frame of the reveal; ot is the time in the 900ms opening, closing plays it backwards */
-  function paint(ot) {
-    var g = anim.fx.g, dp = anim.fx.dp, pts = anim.fx.pts, i, p, u, e, x, y, v;
-    g.clearRect(0, 0, anim.fx.c.width, anim.fx.c.height);
-    var al = ot < 80 ? ot / 80 : ot > 620 ? 1 - (ot - 620) / 280 : 1; al = al < 0 ? 0 : al;
-    layer.style.opacity = ot <= 200 ? 0 : ot >= 620 ? 1 : (ot - 200) / 420;
-    for (var pass = 0; pass < 2; pass++) {
-      g.fillStyle = pass ? "#fc4c00" : "#fdfce6"; g.globalAlpha = al;
-      for (i = 0; i < pts.length; i++) {
-        p = pts[i]; if (p.o !== (pass === 1)) continue;
-        u = (ot - p.de) / (520 - p.de); e = ease(u); v = 1 - e;
-        x = v * v * p.sx + 2 * v * e * p.cx + e * e * p.tx; y = v * v * p.sy + 2 * v * e * p.cy + e * e * p.ty;
-        var s = Math.max(1, Math.floor(p.s * dp + 0.25));
-        g.fillRect(Math.round(x * dp), Math.round(y * dp), s, s);
-      }
-    }
+  function settleTo(to) {
+    layer.style.transform = to ? "translateY(100%)" : "none";
+    scrim.style.opacity = to ? "0" : "1";
+    if (aL) { aL.cancel(); aL = null; }
+    if (aS) { aS.cancel(); aS = null; }
+    layer.classList.remove("moving");
+    if (to) layer.hidden = true;
+    document.removeEventListener("click", reverse, true);
   }
-  function endAnim() {
-    if (!anim) return;
-    var a = anim; anim = null;
-    if (a.raf) cancelAnimationFrame(a.raf);
-    if (a.fx) { a.fx.c.parentNode && a.fx.c.parentNode.removeChild(a.fx.c); }
-    document.removeEventListener("pointerdown", skip, true);
-    document.removeEventListener("click", skip, true);
-    if (a.dir === "open") { layer.style.opacity = "1"; }
-    else { layer.hidden = true; layer.style.opacity = "0"; }
+  function slide(to) {
+    var from = hidden01();
+    if (aL) { aL.cancel(); aL = null; }
+    if (aS) { aS.cancel(); aS = null; }
+    layer.hidden = false;
+    if (reduced()) { settleTo(to); return; }
+    var dur = Math.max(80, (to ? CLOSE_MS : OPEN_MS) * Math.abs(to - from));
+    var o = { duration: dur, easing: EASE, fill: "forwards" };
+    layer.classList.add("moving");
+    layer.style.transform = "translateY(" + (from * 100) + "%)";
+    scrim.style.opacity = String(1 - from);
+    aL = layer.animate([{ transform: "translateY(" + (from * 100) + "%)" }, { transform: "translateY(" + (to * 100) + "%)" }], o);
+    aS = scrim.animate([{ opacity: 1 - from }, { opacity: 1 - to }], o);
+    var mine = aL;
+    aL.onfinish = function () { if (aL === mine) settleTo(to); };
+    document.addEventListener("click", reverse, true);
   }
-  function skip(e) { if (anim) { e.preventDefault(); e.stopPropagation(); endAnim(); } }
-  function run(dir, rect) {
-    anim = { dir: dir, fx: makeFx(rect), t0: 0, raf: 0 };
-    var a = anim, dur = dir === "open" ? OPEN_MS : CLOSE_MS;
-    document.addEventListener("pointerdown", skip, true);
-    document.addEventListener("click", skip, true);
-    paint(dir === "open" ? 0 : OPEN_MS);
-    function step(ts) {
-      if (anim !== a) return;
-      if (!a.t0) a.t0 = ts;
-      var el = ts - a.t0;
-      if (el >= dur) { endAnim(); return; }
-      paint(dir === "open" ? el / dur * OPEN_MS : (1 - el / dur) * OPEN_MS);
-      a.raf = requestAnimationFrame(step);
-    }
-    a.raf = requestAnimationFrame(step);
+  /* a click during a slide turns it round from where it is */
+  function reverse(e) {
+    if (!aL) return;
+    e.preventDefault(); e.stopPropagation();
+    if (isOpen) closeLayer(true); else openLayer(opener, true);
   }
-
-  function openLayer(btn) {
-    if (anim || isOpen) return;
+  function openLayer(btn, force) {
+    if ((isOpen && !force) || !btn) return;
     opener = btn;
     var wall = btn.getAttribute("data-open") === "wall";
     title.textContent = wall ? "The wall" : "The shelf";
-    note.textContent = "Stand-in. The full " + (wall ? "wall" : "shelf") + " opens here exactly as it does today.";
-    var rect = btn.getBoundingClientRect();
+    note.textContent = "Stand-in. The full " + (wall ? "wall" : "shelf") + " slides up here, as it is today.";
     isOpen = true;
-    layer.hidden = false;
-    layer.style.opacity = "0";
+    slide(0);
     closeBtn.focus({ preventScroll: true });
-    if (reduced()) { layer.style.opacity = "1"; return; }
-    run("open", rect);
   }
-  function closeLayer() {
-    if (anim || !isOpen) return;
+  function closeLayer(force) {
+    if (!isOpen && !force) return;
     isOpen = false;
-    var b = opener;
-    if (b) b.focus({ preventScroll: true });
-    if (reduced() || !b) { layer.hidden = true; layer.style.opacity = "0"; return; }
-    run("close", b.getBoundingClientRect());
+    if (opener) opener.focus({ preventScroll: true });
+    slide(1);
   }
   [].forEach.call(document.querySelectorAll("[data-open]"), function (b) { b.addEventListener("click", function () { openLayer(b); }); });
-  closeBtn.addEventListener("click", closeLayer);
+  closeBtn.addEventListener("click", function () { closeLayer(); });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && isOpen) { e.preventDefault(); if (anim) endAnim(); closeLayer(); }
+    if (e.key === "Escape" && isOpen) { e.preventDefault(); closeLayer(); }
     else if (e.key === "Tab" && isOpen) { e.preventDefault(); closeBtn.focus(); }
   });
   layer.addEventListener("wheel", function (e) { e.preventDefault(); }, { passive: false });
   layer.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
-  window.addEventListener("resize", function () { if (anim) endAnim(); });
 })();
 </script>
 </body>
