@@ -2,11 +2,11 @@ import { json, type HeadersFunction, type LinksFunction, type MetaFunction } fro
 import { useLoaderData } from "@remix-run/react";
 import ExperiencePage from "../components/experience/experience-page";
 import { PHONE_MEDIA, RELIEF_PHONE_SRC, RELIEF_SRC, ROOMY_MEDIA } from "../components/experience/experience-map";
-import WorkShell from "../components/work/work-shell";
+import SiteNav from "../components/site-nav";
 import { getExperiencePageContent } from "../content/loaders.server";
 
-// The toned picture is the map's first paint, so it is asked for from the HTML (and, through Remix's prefetch, when the dock row's
-// link is hovered): the smaller one on a phone, the other elsewhere (the same media query as the picture's own `<source>`). The height
+// The toned picture is the map's first paint, so it is asked for from the HTML (and, through Remix's prefetch, when the work page's
+// "My experience" link is hovered): the smaller one on a phone, the other elsewhere (the same media query as the picture's own `<source>`). The height
 // picture is not preloaded: it is read into the night map at idle once the page change is over, since only My climb needs it.
 export const links: LinksFunction = () => [
   { rel: "preload", as: "image", href: RELIEF_PHONE_SRC, type: "image/webp", media: PHONE_MEDIA },
@@ -30,13 +30,14 @@ export async function loader() {
   return json(content, { headers: { "Cache-Control": "private, max-age=300" } });
 }
 
-// The Mars map, in two states (spec 9). The dock and its row come from WorkShell, so My experience is the current link of the row.
+// The Mars map, in two states (spec 9). The dock is the work tab's: My experience belongs to Work, and is reached from its page.
 export default function Experience() {
   const { navigationItems, socialLinks, experience } = useLoaderData<typeof loader>();
 
   return (
-    <WorkShell navigationItems={navigationItems} socialLinks={socialLinks} ground={false}>
+    <>
       <ExperiencePage experience={experience} />
-    </WorkShell>
+      <SiteNav items={navigationItems} socialLinks={socialLinks} />
+    </>
   );
 }

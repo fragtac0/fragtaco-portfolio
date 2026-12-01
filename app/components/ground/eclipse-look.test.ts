@@ -6,12 +6,10 @@ import {
   FRAME_MS,
   MAX_STEP_S,
   START_CLOCK,
-  WORK_PLACEMENTS,
   advanceClock,
   canvasSize,
   engineAllowed,
   frameDue,
-  placementFor,
   runWanted,
   stillUrl,
   type Placement,
@@ -26,28 +24,6 @@ describe("ECLIPSE", () => {
     expect(FRAME_MS).toBe(30);
     expect(MAX_STEP_S).toBe(0.1);
     expect(START_CLOCK).toBe(0);
-  });
-});
-
-describe("placementFor", () => {
-  it("gives each page its placement (spec 5.1)", () => {
-    expect(placementFor("/work")).toBe(0);
-    expect(placementFor("/work/long-form")).toBe(1);
-    expect(placementFor("/work/short-form")).toBe(3);
-    expect(placementFor("/")).toBe(2);
-  });
-  it("ignores a trailing slash", () => {
-    expect(placementFor("/work/")).toBe(0);
-    expect(placementFor("/work/long-form/")).toBe(1);
-  });
-  it("gives no ground to the map or an unknown address", () => {
-    expect(placementFor("/experience")).toBeNull();
-    expect(placementFor("/work/other")).toBeNull();
-    expect(placementFor("/timeline")).toBeNull();
-  });
-  it("keeps the home section's placement out of the work layer's set", () => {
-    expect([...WORK_PLACEMENTS]).toEqual([0, 1, 3]);
-    expect(WORK_PLACEMENTS).not.toContain(2);
   });
 });
 

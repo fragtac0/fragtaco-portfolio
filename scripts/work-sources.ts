@@ -9,6 +9,8 @@ export interface ResolvedVideo {
   seconds: number | null;
   /** Four-digit year of the upload, or null. */
   year: number | null;
+  /** YouTube's view count; left out when YouTube did not say. */
+  views?: number;
 }
 
 /** A listed source: one video by id, or every long form upload of a channel by handle. */
@@ -64,11 +66,11 @@ export function idsFromListing(output: string): string[] {
   return ids;
 }
 
-/** One printed video record (`id`, `title`, `channel`, `duration`, `upload_date`), or null when it lacks an id or a title. */
+/** One printed video record (`id`, `title`, `channel`, `duration`, `upload_date`, `view_count`), or null when it lacks an id or a title. */
 export function parseVideoRecord(line: string): ResolvedVideo | null {
   const record = parseLine(line);
   if (record === null) return null;
-  const { id, title, channel, duration, upload_date: uploaded } = record;
+  const { id, title, channel, duration, upload_date: uploaded, view_count: viewCount } = record;
   if (typeof id !== "string" || !VIDEO_ID.test(id) || typeof title !== "string" || title.trim() === "") return null;
 
   const year = typeof uploaded === "string" && /^\d{8}$/.test(uploaded) ? Number(uploaded.slice(0, 4)) : null;
@@ -78,6 +80,7 @@ export function parseVideoRecord(line: string): ResolvedVideo | null {
     channel: typeof channel === "string" && channel.trim() !== "" ? channel.trim() : "YouTube",
     seconds: typeof duration === "number" && Number.isFinite(duration) ? duration : null,
     year,
+    ...(typeof viewCount === "number" && Number.isInteger(viewCount) && viewCount >= 0 ? { views: viewCount } : {}),
   };
 }
 
@@ -107,5 +110,6 @@ export function toWorkVideo(video: ResolvedVideo, fallbackYear: number): WorkVid
     year: video.year ?? fallbackYear,
     url: watchUrl(video.id),
     source: "youtube",
+    ...(video.views !== undefined ? { views: video.views } : {}),
   };
 }

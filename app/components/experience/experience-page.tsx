@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { isChangeRunning } from "../../lib/page-change";
 import { usePageArrived } from "../../lib/use-page-settled";
 import type { SiteExperience } from "../../types";
-import { useReducedMotion } from "../work/gallery/use-reduced-motion";
+import { useReducedMotion } from "../../utils/use-reduced-motion";
 import type { Mode } from "./climb-change";
 import ExperienceMap from "./experience-map";
 import { MomentList } from "./experience-plain";

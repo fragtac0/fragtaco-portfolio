@@ -14,12 +14,11 @@ html[data-change-kind="fade"]::view-transition-group(*) { animation-duration: va
 [data-dock-glass] { view-transition-name: site-dock; }
 /* the dock's view-transition group is a rectangle, and the glass's backdrop blur is drawn over all of it: over a bright page (the
  * Mars map) a square-cornered box showed round the pill for the whole change. Clip the group (and with it both pictures) to the dock's
- * own corners: 1.75rem, which is the radius of the two-row dock and, on a one-row dock about 58 px high (Home), a pill (a radius larger
- * than half the box is scaled down). The group morphs from the old dock's box to the new one's, once, during the reveal. */
+ * own corners: 1.75rem, which on the dock's one row, about 58 px high, is a pill (a radius larger than half the box is scaled down).
+ * The group morphs from the old dock's box to the new one's, during the reveal. */
 ::view-transition-group(site-dock) { clip-path: inset(0 round 1.75rem); }
-/* Home's dock is one row and the other pages' is two: the UA's default morph stretches both pictures to the group's box, so for a quarter of a
- * second the labels of the two docks lay over each other. Keep both pictures unscaled and bottom-aligned (the tab row stays where it is; only the
- * second row fades in or out) while the group's box still morphs. */
+/* The UA's default morph stretches both pictures to the group's box, so for a moment the labels of the two docks (their tabs differ from page
+ * to page) could lay over each other when the boxes differ. Keep both pictures unscaled and bottom-aligned while the group's box still morphs. */
 ::view-transition-old(site-dock),
 ::view-transition-new(site-dock) {
   height: 100%;

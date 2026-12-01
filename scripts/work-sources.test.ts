@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FIELDS } from "./ytdlp";
 import {
   channelVideosUrl,
   idsFromListing,
@@ -64,6 +65,14 @@ describe("parseVideoRecord", () => {
     });
   });
 
+  it("reads the view count when there is one, and leaves it out when there is not", () => {
+    expect(parseVideoRecord(line({ view_count: 798609 }))).toMatchObject({ views: 798609 });
+    expect(parseVideoRecord(line({}))).not.toHaveProperty("views");
+    expect(parseVideoRecord(line({ view_count: null }))).not.toHaveProperty("views");
+    expect(parseVideoRecord(line({ view_count: -3 }))).not.toHaveProperty("views");
+    expect(parseVideoRecord(line({ view_count: 12.5 }))).not.toHaveProperty("views");
+  });
+
   it("copes with a missing channel, length and date", () => {
     expect(parseVideoRecord(line({ channel: null, duration: null, upload_date: null }))).toMatchObject({
       channel: "YouTube",
@@ -97,6 +106,18 @@ describe("plainDashes", () => {
 });
 
 describe("toWorkVideo", () => {
+  it("carries the views to the entry when there are some", () => {
+    const video = { id: "9hkHhSmcA9s", title: "A", channel: "C", seconds: 60, year: 2026, views: 949 };
+
+    expect(toWorkVideo(video, 2026)).toMatchObject({ views: 949 });
+  });
+
+  it("writes no views when YouTube gave none", () => {
+    const video = { id: "9hkHhSmcA9s", title: "A", channel: "C", seconds: 60, year: 2026 };
+
+    expect(toWorkVideo(video, 2026)).not.toHaveProperty("views");
+  });
+
   it("builds a YouTube entry", () => {
     const video = { id: "9hkHhSmcA9s", title: "A — B", channel: "C", seconds: 60, year: null };
 
@@ -108,5 +129,11 @@ describe("toWorkVideo", () => {
       url: "https://www.youtube.com/watch?v=9hkHhSmcA9s",
       source: "youtube",
     });
+  });
+});
+
+describe("FIELDS", () => {
+  it("asks yt-dlp for the view count", () => {
+    expect(FIELDS).toContain("view_count");
   });
 });

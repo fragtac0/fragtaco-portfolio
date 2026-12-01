@@ -143,6 +143,10 @@ export interface WorkVideo {
   url: string;
   cover?: string;
   source: WorkSource;
+  /** YouTube's view count, written by `yarn sync:work`. A video without it shows no views line. */
+  views?: number;
+  /** Marks a long video for the featured grid. With none marked, the most viewed are featured. */
+  featured?: boolean;
 }
 
 export interface WorkClient {
@@ -168,6 +172,10 @@ export interface SiteWork {
   longForm: WorkVideo[];
   shortForm: WorkVideo[];
   clients: WorkClient[];
+  /** The words after "a" in the top line, in the order they appear. */
+  designations: string[];
+  /** The showreel cell. Until a `url` and a `poster` arrive the cell is a placeholder. */
+  showreel: { length: string; url?: string; poster?: string };
 }
 
 /** The icon of a milestone's bead on the map (Phosphor, fill weight; the nine names are `MOMENT_ICONS`, spec 9.3). */

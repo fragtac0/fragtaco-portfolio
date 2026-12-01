@@ -182,6 +182,9 @@ export const WorkVideoSchema = z
     url: HttpsUrlSchema,
     cover: ImageRefSchema.optional(),
     source: WorkSourceSchema,
+    // Written by `yarn sync:work` from YouTube's view count.
+    views: z.number().int().min(0).optional(),
+    featured: z.boolean().optional(),
   })
   .refine((video) => video.source !== "youtube" || video.cover !== undefined || youtubeId(video.url) !== null, {
     message: "A YouTube item without a cover needs a URL that holds an 11-character video id",
@@ -217,6 +220,12 @@ export const WorkSchema = z.object({
   longForm: z.array(WorkVideoSchema).refine(hasUniqueIds, uniqueIds),
   shortForm: z.array(WorkVideoSchema).refine(hasUniqueIds, uniqueIds),
   clients: z.array(WorkClientSchema).refine(hasUniqueIds, uniqueIds),
+  designations: z.array(z.string().min(1)).min(1),
+  showreel: z.object({
+    length: z.string().min(1),
+    url: HttpsUrlSchema.optional(),
+    poster: ImageRefSchema.optional(),
+  }),
 });
 
 export { ExperienceSchema } from "./experience-schema";

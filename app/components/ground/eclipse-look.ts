@@ -8,33 +8,11 @@
 export const ECLIPSE = { move: 2.2, noise: 1, grain: 0.1 } as const;
 
 /**
- * 0 light on the right, shoulder from the lower left (portfolio). 1 the same, mirrored (long form). 2 light from
- * below behind a dark disc (the home section behind the two shelf blocks). 3 light from the upper right (short form).
+ * 0 light on the right, shoulder from the lower left. 1 the same, mirrored. 2 light from below behind a dark disc (the home
+ * section behind the two shelf blocks, the only one drawn now). 3 light from the upper right. The work page used 0, 1 and 3
+ * until round 8 gave it the sandpile; the shader and the stills keep all four.
  */
 export type Placement = 0 | 1 | 2 | 3;
-
-/** Placements of the work pages, which share one layer in the layout and so share one set of stills. */
-export const WORK_PLACEMENTS: readonly Placement[] = [0, 1, 3];
-
-/**
- * The placement for an address, or null where there is no Eclipse: `/experience` (the map is its ground) and
- * anything else. `/` is the home page, whose ground sits behind the two shelf blocks only.
- */
-export function placementFor(pathname: string): Placement | null {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  switch (path) {
-    case "/work":
-      return 0;
-    case "/work/long-form":
-      return 1;
-    case "/work/short-form":
-      return 3;
-    case "/":
-      return 2;
-    default:
-      return null;
-  }
-}
 
 /** About 30 frames a second is enough (the preview drew when more than 30 ms had gone by). */
 export const FRAME_MS = 30;

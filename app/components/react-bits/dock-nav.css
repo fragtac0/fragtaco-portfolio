@@ -14,12 +14,13 @@
 }
 .dock-pill {
   --dock-pill-ms: 360ms;
+  --dock-pill-ease: cubic-bezier(0.4, 0, 0.2, 1); /* a gentle ease in and out */
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
   width: calc((100% - (var(--dock-count) - 1) * var(--dock-gap)) / var(--dock-count));
   transform: translateX(calc(var(--dock-lit) * (100% + var(--dock-gap))));
-  transition: transform var(--dock-pill-ms) var(--dock-row-ease);
+  transition: transform var(--dock-pill-ms) var(--dock-pill-ease);
   border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
   border-radius: 9999px;
   background: var(--accent-soft);

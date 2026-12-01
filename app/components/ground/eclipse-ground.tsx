@@ -1,10 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { holdImages } from "../../lib/arrival-dom";
 import { isPageSettled, subscribeSettled } from "../../lib/page-change";
 import { usePageArrived } from "../../lib/use-page-settled";
 import { hasWebGL } from "../../lib/webgl-support";
 import type { EclipseEngine } from "./eclipse-engine";
-import { WORK_PLACEMENTS, engineAllowed, runWanted, stillUrl, type Placement, type RunGate } from "./eclipse-look";
+import { engineAllowed, runWanted, stillUrl, type Placement, type RunGate } from "./eclipse-look";
 import "./eclipse.css";
 
 // how long the canvas takes to fade (eclipse.css): it is removed once it has faded out
@@ -16,11 +15,11 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 interface EclipseGroundProps {
   placement: Placement;
   /**
-   * "page" (the default): a fixed layer under the whole page, as on the work addresses. "section": fills its parent
-   * (which must be `position: relative`) with a picture the size of the screen that stays in view as the parent
-   * scrolls past, as behind the two shelf blocks on the home page.
+   * "section": fills its parent (which must be `position: relative`) with a picture the size of the screen that stays in
+   * view as the parent scrolls past, as behind the two shelf blocks on the home page. (A fixed "page" layer served the work
+   * addresses until round 8; nothing uses it now.)
    */
-  scope?: "page" | "section";
+  scope?: "section";
   /** An open layer covers the ground: the loop stops. */
   covered?: boolean;
 }
@@ -33,7 +32,7 @@ interface EclipseGroundProps {
  * save-data, no WebGL and a lost context keep the still. The loop runs only while the tab shows, the ground is on the
  * screen, no layer covers it and no page change is running; nothing here updates React state per frame. Decorative.
  */
-export default function EclipseGround({ placement, scope = "page", covered = false }: EclipseGroundProps) {
+export default function EclipseGround({ placement, scope = "section", covered = false }: EclipseGroundProps) {
   const host = useRef<HTMLDivElement>(null);
   const engine = useRef<EclipseEngine | null>(null);
   const placementNow = useRef(placement);
@@ -41,7 +40,7 @@ export default function EclipseGround({ placement, scope = "page", covered = fal
   const arrived = usePageArrived();
   const [reduced, setReduced] = useState(true);
   // a section's ground is built only once the section has come onto the screen: the first screens of the home page keep their time
-  const [near, setNear] = useState(() => scope === "page" || typeof IntersectionObserver === "undefined");
+  const [near, setNear] = useState(() => typeof IntersectionObserver === "undefined");
 
   const apply = () => engine.current?.setRunning(runWanted(gate.current));
 
@@ -70,7 +69,7 @@ export default function EclipseGround({ placement, scope = "page", covered = fal
     });
     // a section's ground is built, and draws, only while it is on the screen
     let observer: IntersectionObserver | undefined;
-    if (scope === "section" && el && typeof IntersectionObserver !== "undefined") {
+    if (el && typeof IntersectionObserver !== "undefined") {
       gate.current.inView = false;
       observer = new IntersectionObserver(
         (entries) => {
@@ -90,7 +89,7 @@ export default function EclipseGround({ placement, scope = "page", covered = fal
       offSettled();
       observer?.disconnect();
     };
-  }, [scope]);
+  }, []);
 
   useEffect(() => {
     gate.current.covered = covered;
@@ -170,23 +169,14 @@ export default function EclipseGround({ placement, scope = "page", covered = fal
     engine.current?.setPlacement(placement);
   }, [placement]);
 
-  // A page change's reveal waits for the still of this placement to be in and decoded (round 7 change-arrival spec 5.1; nothing happens
-  // outside a change), so the ground the reveal uncovers is the finished one, and one that comes late fades in.
-  useIsoLayoutEffect(() => {
-    const img = scope === "page" ? host.current?.querySelector<HTMLImageElement>('.eclipse-still[data-on="true"] img') : null; // a section's ground is below the fold of the page it is on
-    if (img) holdImages("ground", [img]);
-  }, [placement, scope]);
-
-  const placements = scope === "page" ? WORK_PLACEMENTS : [placement];
-  const ground = (
-    <div ref={host} className="eclipse" data-scope={scope} aria-hidden="true">
-      {placements.map((p) => (
-        <picture key={p} className="eclipse-still" data-on={p === placement ? "true" : "false"}>
-          <source media="(orientation: portrait)" srcSet={stillUrl(p, true)} type="image/webp" />
-          <img src={stillUrl(p, false)} alt="" width={1280} height={800} decoding="async" draggable={false} />
+  return (
+    <div className="eclipse-wrap">
+      <div ref={host} className="eclipse" data-scope={scope} aria-hidden="true">
+        <picture className="eclipse-still">
+          <source media="(orientation: portrait)" srcSet={stillUrl(placement, true)} type="image/webp" />
+          <img src={stillUrl(placement, false)} alt="" width={1280} height={800} decoding="async" draggable={false} />
         </picture>
-      ))}
+      </div>
     </div>
   );
-  return scope === "section" ? <div className="eclipse-wrap">{ground}</div> : ground;
 }

@@ -1,10 +1,8 @@
 import { PrefetchPageLinks, useLocation, useNavigate } from "@remix-run/react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType } from "react";
 import type { SiteNavigationItem, SiteSocialLink } from "../types";
 import DockNav from "./react-bits/dock-nav";
-import { useDockRow } from "./use-dock-row";
-import "./dock-row.css";
 import { inertProps } from "../utils/inert";
 import { externalLinkProps } from "../utils/link";
 import { activeNavKey, isHomeSectionId } from "../utils/nav";
@@ -28,9 +26,6 @@ interface SiteNavProps {
   items: SiteNavigationItem[];
   socialLinks: SiteSocialLink[];
   home?: SiteNavHome;
-  /** A second row of controls inside the same glass, above the tabs (the work page's switcher). The
-   * dock looks as it always did without one. */
-  upperRow?: ReactNode;
 }
 
 const SOCIAL_ICON_MAP: Record<
@@ -54,7 +49,6 @@ export default function SiteNav({
   items,
   socialLinks,
   home,
-  upperRow,
 }: SiteNavProps) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -65,11 +59,7 @@ export default function SiteNav({
   // preload at once (a <Link prefetch="intent"> alone waits 100 ms, and a tap does not last that long).
   const [dockReached, setDockReached] = useState(false);
   const reachDock = () => setDockReached(true);
-  // The second row is there whenever the page has one: a page change leaves it alone (use-dock-row.ts).
-  const { rowRef } = useDockRow(Boolean(upperRow));
   const isHomePage = location.pathname === "/";
-  // One row is a pill; two rows are a rounded panel, or the pill's ends would cut into the upper row.
-  const shape = upperRow ? "rounded-[1.75rem]" : "rounded-full";
   const visibleItems = items.filter(
     (item): item is SiteNavigationItem => item.key === "home" || item.key === "work",
   );
@@ -97,11 +87,7 @@ export default function SiteNav({
     }
 
     const updateNavHeight = () => {
-      // The dock's full height: the second row counts as open even while it is closed or opening, so
-      // what is sized from this (the work page's fades) does not change when the row arrives.
-      const clip = nav.querySelector<HTMLElement>(".dock-row-clip");
-      const height = nav.getBoundingClientRect().height + (clip ? clip.scrollHeight - clip.offsetHeight : 0);
-      document.documentElement.style.setProperty("--site-nav-height", `${height}px`);
+      document.documentElement.style.setProperty("--site-nav-height", `${nav.getBoundingClientRect().height}px`);
     };
 
     updateNavHeight();
@@ -184,29 +170,18 @@ export default function SiteNav({
     >
       <div
         data-dock-glass
-        data-has-row={upperRow ? "" : undefined}
         onPointerEnter={reachDock}
         onPointerDown={reachDock}
         onFocus={reachDock}
-        className={`pointer-events-auto relative max-w-[calc(100vw-1rem)] overflow-hidden ${shape} border border-fog/14 bg-[rgb(var(--glass-rgb)/var(--dock-tint))] p-1 shadow-nav-glass backdrop-blur-2xl sm:max-w-full sm:p-1.5`}>
+        className="pointer-events-auto relative max-w-[calc(100vw-1rem)] overflow-hidden rounded-full border border-fog/14 bg-[rgb(var(--glass-rgb)/var(--dock-tint))] p-1 shadow-nav-glass backdrop-blur-2xl sm:max-w-full sm:p-1.5">
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 ${shape} bg-[linear-gradient(180deg,rgba(255,236,214,0.16),rgba(255,236,214,0.04)_42%,rgba(0,0,0,0.14))]`}
+          className="pointer-events-none absolute inset-0 rounded-full bg-[linear-gradient(180deg,rgba(255,236,214,0.16),rgba(255,236,214,0.04)_42%,rgba(0,0,0,0.14))]"
         />
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-px ${shape} border border-black/20`}
+          className="pointer-events-none absolute inset-px rounded-full border border-black/20"
         />
-
-        {upperRow ? (
-          <div className="dock-row" ref={rowRef}>
-            <div className="dock-row-clip">
-              <div className="relative mb-1 flex max-w-full items-center justify-start overflow-x-auto border-b border-white/10 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:mb-1.5 sm:justify-center sm:overflow-visible sm:pb-1.5 [&::-webkit-scrollbar]:hidden">
-                {upperRow}
-              </div>
-            </div>
-          </div>
-        ) : null}
 
         <nav
           aria-label="Primary"

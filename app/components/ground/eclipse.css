@@ -39,10 +39,6 @@
   object-fit: cover;
   user-select: none;
 }
-/* the work addresses keep one picture each in the layer so a change of address never waits for one to load */
-.eclipse-still[data-on="false"] {
-  opacity: 0;
-}
 .eclipse-canvas {
   opacity: 0;
   transition: opacity 500ms ease-out;

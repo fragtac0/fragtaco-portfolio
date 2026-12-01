@@ -21,7 +21,7 @@ describe("work.json", () => {
     expect(work.stack).toHaveLength(8);
     expect(work.longForm).toHaveLength(21);
     expect(work.shortForm).toHaveLength(35);
-    expect(work.clients).toHaveLength(10);
+    expect(work.clients).toHaveLength(5);
   });
 
   it("numbers the short form placeholders short-01..short-35", () => {
@@ -46,6 +46,35 @@ describe("work.json", () => {
     ];
 
     expect(work.longForm.slice(0, 12).map((v) => youtubeId(v.url))).toEqual(first);
+  });
+
+  it("lists the six designations in order and a showreel that is not delivered yet", () => {
+    expect(work.designations).toEqual([
+      "Video Editor",
+      "Social Media Manager",
+      "Graphics Designer",
+      "Videographer",
+      "Motion Graphic Designer",
+      "Creator",
+    ]);
+    expect(work.showreel).toEqual({ length: "1 min" });
+  });
+
+  it("names the five real channels, each with its channel address", () => {
+    expect(work.clients.map((c) => [c.name, c.url])).toEqual([
+      ["Roshan Kotla", "https://www.youtube.com/@RoshanKotla"],
+      ["SCALER", "https://www.youtube.com/@SCALER"],
+      ["Bharat in Germany!", "https://www.youtube.com/@BharatinGermany"],
+      ["All Risk is Creative", "https://www.youtube.com/@AllRiskIsCreative9"],
+      ["Samder Khangarot", "https://www.youtube.com/@TheSamderShow"],
+    ]);
+  });
+
+  it("gives every long form video a view count as a whole number", () => {
+    for (const v of work.longForm) {
+      expect(Number.isInteger(v.views)).toBe(true);
+      expect(v.views).toBeGreaterThanOrEqual(0);
+    }
   });
 
   it("points every stack icon at a file that exists under public/stack", () => {

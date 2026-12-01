@@ -272,6 +272,8 @@ describe("WorkStackItemSchema", () => {
   });
 });
 
+const workExtras = { designations: ["Video Editor", "Creator"], showreel: { length: "1 min" } };
+
 describe("WorkSchema", () => {
   const stack = [{ id: "a", mark: "Pr", label: "Premiere Pro" }];
   const intro = { title: "Work", text: "Short intro." };
@@ -279,13 +281,13 @@ describe("WorkSchema", () => {
     Array.from({ length: n }, (_, i) => ({ ...validWorkVideo, id: `${kind}-${i + 1}` }));
 
   it("parses 35 long form and 35 short form entries", () => {
-    const parsed = WorkSchema.safeParse({ intro, stack, longForm: videos("long", 35), shortForm: videos("short", 35), clients: [] });
+    const parsed = WorkSchema.safeParse({ intro, stack, longForm: videos("long", 35), shortForm: videos("short", 35), clients: [], ...workExtras });
 
     expect(parsed.success).toBe(true);
   });
 
   it("takes clients as empty or present", () => {
-    const base = { intro, stack, longForm: videos("long", 1), shortForm: videos("short", 1) };
+    const base = { intro, stack, longForm: videos("long", 1), shortForm: videos("short", 1), ...workExtras };
 
     expect(WorkSchema.safeParse({ ...base, clients: [] }).success).toBe(true);
     expect(WorkSchema.safeParse({ ...base, clients: [validWorkClient] }).success).toBe(true);
@@ -299,6 +301,14 @@ describe("WorkVideoSchema", () => {
 
   it("requires an https url", () => {
     expect(WorkVideoSchema.safeParse({ ...validWorkVideo, url: "http://example.com/a" }).success).toBe(false);
+  });
+
+  it("takes views as a whole number of zero or more, and featured as a boolean, both optional", () => {
+    expect(WorkVideoSchema.safeParse({ ...validWorkVideo, views: 798609, featured: true }).success).toBe(true);
+    expect(WorkVideoSchema.safeParse({ ...validWorkVideo, views: 0 }).success).toBe(true);
+    expect(WorkVideoSchema.safeParse({ ...validWorkVideo, views: -1 }).success).toBe(false);
+    expect(WorkVideoSchema.safeParse({ ...validWorkVideo, views: 12.5 }).success).toBe(false);
+    expect(WorkVideoSchema.safeParse({ ...validWorkVideo, featured: "yes" }).success).toBe(false);
   });
 
   it("accepts a root-relative cover and rejects a protocol-relative or http one", () => {
@@ -347,6 +357,7 @@ describe("WorkSchema", () => {
     longForm: [validWorkVideo],
     shortForm: [],
     clients: [validWorkClient],
+    ...workExtras,
   };
 
   it("accepts a minimal valid file", () => {
@@ -357,6 +368,28 @@ describe("WorkSchema", () => {
     const text = Array.from({ length: 21 }, (_, i) => `w${i}`).join(" ");
 
     expect(WorkSchema.safeParse({ ...base, intro: { title: "Work", text } }).success).toBe(false);
+  });
+
+  it("requires the designations, and at least one", () => {
+    const { designations: _omitted, ...without } = base;
+
+    expect(WorkSchema.safeParse(without).success).toBe(false);
+    expect(WorkSchema.safeParse({ ...base, designations: [] }).success).toBe(false);
+    expect(WorkSchema.safeParse({ ...base, designations: ["Video Editor", ""] }).success).toBe(false);
+  });
+
+  it("requires the showreel, whose url and poster are optional", () => {
+    const { showreel: _omitted, ...without } = base;
+
+    expect(WorkSchema.safeParse(without).success).toBe(false);
+    expect(WorkSchema.safeParse({ ...base, showreel: { length: "" } }).success).toBe(false);
+    expect(
+      WorkSchema.safeParse({
+        ...base,
+        showreel: { length: "1 min", url: "https://www.youtube.com/watch?v=9hkHhSmcA9s", poster: "/work/reel.jpg" },
+      }).success,
+    ).toBe(true);
+    expect(WorkSchema.safeParse({ ...base, showreel: { length: "1 min", url: "http://example.com/a" } }).success).toBe(false);
   });
 
   it("rejects a repeated id within one list", () => {
