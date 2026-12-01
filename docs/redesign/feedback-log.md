@@ -1261,6 +1261,29 @@ What changes in response:
 
 Checks made on this pass: N (both views), I and J loaded in a Chromium browser at 1440 by 900, 1280 by 720 and 375 wide with no errors and no sideways scroll. On N the sun, the logo in characters, the decoding line, the background cells born under the pointer, and the grid with its ruled cells were looked at; "Show all" was checked by the builder's script. On I the shuffle was caught half way and the long form and short form lists opened; Esc returned to the first screen. On J featured work and clients opened and closed. N ran at the screen's full frame rate with its tab in front, and its drawing took about a quarter of a millisecond a frame. Not checked: Safari or any WebKit browser, Firefox, a real phone, tablet width, 1920, and how the moves feel by hand. The logo view of N was unreadable in the first build and was redone as a proper character rendering of the logo.
 
+**The owner's verdict on N (2 December, later)**
+
+His words, with his spelling kept:
+
+- "WE do N2 but there needs to be a good animation as both home page adn work page have the logos"
+- "The expeirence button should be on tht top / And the top section should be less hight."
+- "Before you start the actual work, give me some variation for the game of life. / Current one can be C1 / C2 can be lines which trace out and follow / C3 can be something else than GoL which have a repeating pattern which fades away."
+- "Also the side margins can be a bit more like Nina's website so that the content is not very zoomed in / Let's do perviews first"
+
+Questions asked, and his answers:
+
+- What the logo's animation should do (a hand over from the home page, a richer loop, or both). His answer: "Figure out a good 2 way interaction so that it can go from the solid version on home papget o work page and then back as well".
+- Which idea to preview for C3. His answer: "Something liek GoL, mathermatical pattern, give me text options befor previews". Four were offered in words: Rule 90 triangles, Langton's ant, Brian's Brain, and wave rings. His answer: "Do both C and D and shoe mw" (Brian's Brain and wave rings).
+
+What changes in response, on N only:
+
+- The logo view is the page; the sun is removed.
+- Four backgrounds to compare, by `?bg=`: C1 the game of life as built; C2 thin lines that start at the pointer and follow it along the grid in right-angle steps, fading behind; C3 the automaton called Brian's Brain, small sparks that glide in straight lines with a fading tail; C4 rings that spread from where the pointer stops and light a repeating pattern of marks where they cross.
+- The logo both ways: a stand-in for the home page holds the solid logo in the home page's place; going to work, the ground changes, the logo moves up and one sweep turns it from solid into characters; going home is the reverse. On the work page the character logo now holds steady with a soft band passing through it, where before it hid and returned in a loop.
+- The top section is shorter, the experience button is at the top beside the breadcrumb, and the column is narrower with more padding in the cells.
+
+Checks made on these previews: N loaded in a Chromium browser at 1440 by 900, 1280 by 720 and 375 wide with no errors and no sideways scroll. Each of the four backgrounds was watched for five seconds with the pointer moved by script; C1, C2 and C3 read clearly and differ, and C4 was too faint in its first build and was redone on a finer lattice of dots so the rings can be seen. The logo's move was played in both directions and caught half way going to work: the left half already in characters, the right half still solid, one clean front. Not checked: Safari or any WebKit browser, Firefox, a real phone, and how any of it feels with a real hand on the pointer.
+
 **Next**
 
-He looks at N (both views), and at the reworked board and map. Then the spec, the plan, the build and the review. Still to come from him: the showreel, the real shorts, and cut-out photos for the board's stamps. The change to the hero paintings waits behind this round.
+He compares the four backgrounds and the logo's move, then the actual work starts: the spec, the plan, the build and the review. The board and the map wait for his changes. Still to come from him: the showreel, the real shorts, and cut-out photos for the board's stamps. The change to the hero paintings waits behind this round.
