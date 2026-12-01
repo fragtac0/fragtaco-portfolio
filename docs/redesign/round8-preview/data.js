@@ -529,5 +529,43 @@ window.WORK = {
     "QJTryps5RZA",
     "E13RNse11ao",
     "dwLzJdvj63s"
+  ],
+  "designations": [
+    "Video Editor",
+    "Social Media Manager",
+    "Graphics Designer",
+    "Videographer",
+    "Motion Graphic Designer",
+    "Creator"
+  ],
+  "featuredLong": [
+    "o321t-rfScA",
+    "pjMlXwicWMw",
+    "ZDk9QKOLoLA",
+    "67tM7Vb_-HU",
+    "wit1TTy0UWY",
+    "yTF_aczKJzg",
+    "FKc_IY2oQK4",
+    "x9Y46uLTBII"
+  ],
+  "featuredShort": [
+    "short-01",
+    "short-02",
+    "short-03",
+    "short-04",
+    "short-05",
+    "short-06",
+    "short-07",
+    "short-08",
+    "short-09",
+    "short-10",
+    "short-11",
+    "short-12",
+    "short-13",
+    "short-14",
+    "short-15",
+    "short-16",
+    "short-17",
+    "short-18"
   ]
 };

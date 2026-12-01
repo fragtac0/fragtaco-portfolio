@@ -1227,6 +1227,40 @@ What changes in response:
 
 Checks made on this pass: I, J and L (all three views) loaded in a Chromium browser at 1440 by 900, 1280 by 720 and 375 wide with no errors and no sideways scroll. In each, the first screen was looked at, every stage was opened (by a click, and by loading its address), a video was pointed at, and Esc returned to the first screen with the address cleared. J and L ran at the screen's full frame rate with the browser pane in view. Not checked: Safari or any WebKit browser, Firefox, a real phone, tablet width, 1920, and how the moves feel by hand, since they were triggered by script. One note on measuring: with the browser pane hidden, a page that draws on a canvas is slowed to a couple of frames a second by the browser itself; the numbers above were taken with the pane in view.
 
+**The owner's next brief (2 December)**
+
+His words, with his spelling kept. He attached a short video of a colourful pattern of cells (squares, circles, crosses and hatches) that grows and dies like a cellular automaton; frames of it are kept only in the git-ignored local folder.
+
+- "Shelf all other but keep the mind map and the board one for now (chnages to come)."
+- "I want something of an ASCII art now. / Something like this but it follows the cursor of the person without being too distracitve / We replicate conways's game of life on a macro scale so that the liens which form are very thin but creative."
+- "On top of this while this runs on the backgroudn very subtly / https://niinale.com/ / I want something like this but in our dark theme. / The top section + the feature work section. / The feature work section is too big in this - rather than having 2 in a row - we should have 3-4 in a row with thumbnails / For short form their can be 8-9 in a row, all should be in those margins and grids / At the top instead of Nina, will be my name / and I want that text animation as well of perioid decoding"
+- His line for the changing words: "I am a video editor / I am a social media manager / I am a graphics designer / I am a videographer / I am a motion graphic designer / I am a creator". "I need something like this replacing nina's words"
+- "The ASCII animation can be 2 options for preview / One is a sun but very similar style to Nina's / other one is the Fragtaco logo but it's revealed and hideen by a mtoin of ascii patterns / Let's come up with a good concept for this as prioirty 1"
+- "For the board, I want the stamp effect" and, of the same six lines: "you can remove 'I am a' from this and then keep pills/chips/boxe of texts something which goes witht he site for Long Form, SHort Form - / People can click on those and then a shuffle animation happens and onyl then you reveal the long form videos as a list. / Same for short form / On the main screen for the board, you can have the showreel, cutouts of my imagesm the desginations, and the links to LF and SF"
+- "For the mind map. / Everything branches out from the logo / One line to LF / One to SF / One to Client List / One to show reel. / LF AND SF on one side / Client list on other side / Showreel below the logo / Above the logo comes the desingations in the Nina style / We can keep the Fragtaco placement and logo from the home page meaning that the logo stays in the exact same place but the background around it changes for the work page. / Then LF and SF have sub branches into small dots which scale in only when you click on them. / Slight zoom in animation for that / Actually replace LF and SF with featured work so there are just 3 branches in total"
+- "Again ask questions before starting"
+
+Questions asked before building, and his answers:
+
+- How the top line reads on the new page. His answer: "Hey I am Aditya, a ..." with the last words changing through the six designations.
+- What goes in the featured grid. His answer: a selection, with a "Show all" control (8 long videos and 18 shorts first, the rest opened in place).
+- The colour of the game of life cells. His answer: thin cream lines with a hint of orange (cells born at the cursor are orange for a moment).
+- Where the background pattern lives. His answer: the whole page.
+- Which things on the board become stamps. His answer: "only photos - show reel plays in a rounded contrainer".
+- What a row of the board's list shows. His answer: a small picture, the title and the views.
+- What a dot on the mind map is. His answer: the dots grow into pictures.
+- What stands in for his cut-out photos. His answer: grey stand-ins; he sends photos later.
+
+What changes in response:
+
+- L (threads), H (stamps) and K (cut) are shelved. They stay in the folder as the record.
+- **N, Grid, new (first priority).** After the reference site, in the home page's dark theme: a framed column with hairlines and small crosshair marks; a top section with a small animation, the line "Hey I am Aditya, a video editor." whose last words decode into the next designation every few seconds, and one comment line; then "Featured work" in ruled cells, four long videos in a row with the showreel as the first, larger cell, and nine shorts in a row, each group with "Show all". Two views of the top animation: a pixel sun (`?a=sun`) and the FragTaco logo revealed and hidden by sweeping characters (`?a=logo`). Behind the whole page, Conway's game of life on large cells, drawn only as hairline squares, circles and crosses, born where the cursor goes, orange for a moment and then cream. The builder's calls here: the showreel is the first cell of the grid, the comment line reads "Concept to publish, one person", and the clients and the two links close the page.
+- **I, the board, reworked.** The first screen has his name, the showreel in a rounded container, three perforated stamps for his photos (grey stand-ins), the six designations as chips, and two large chips for long form and short form (a smaller one for clients is kept from the last pass; he did not ask for it this time). Picking one shuffles everything on the board like cards and only then shows the list: rows with a small picture, the title and the views.
+- **J, the map, reworked.** The FragTaco logo is the centre, in the same place and size as on the home page, with the decoding line above it. Three branches: featured work on the left, clients on the right, the showreel below. Picking featured work zooms in slightly, grows two sub branches for long form and short form, and small dots scale in and then grow into pictures. Clients opens the same way on the other side.
+- The designations replace the five role words chosen on 30 November.
+
+Checks made on this pass: N (both views), I and J loaded in a Chromium browser at 1440 by 900, 1280 by 720 and 375 wide with no errors and no sideways scroll. On N the sun, the logo in characters, the decoding line, the background cells born under the pointer, and the grid with its ruled cells were looked at; "Show all" was checked by the builder's script. On I the shuffle was caught half way and the long form and short form lists opened; Esc returned to the first screen. On J featured work and clients opened and closed. N ran at the screen's full frame rate with its tab in front, and its drawing took about a quarter of a millisecond a frame. Not checked: Safari or any WebKit browser, Firefox, a real phone, tablet width, 1920, and how the moves feel by hand. The logo view of N was unreadable in the first build and was redone as a proper character rendering of the logo.
+
 **Next**
 
-He looks at the reworked I and J and at L's three views. Whatever moves needs a Safari and iPhone check before it is chosen. Then the spec, the plan, the build and the review. Still to come from him: the showreel, the real shorts, and a cut-out photo if the figure view is chosen. The change to the hero paintings waits behind this round.
+He looks at N (both views), and at the reworked board and map. Then the spec, the plan, the build and the review. Still to come from him: the showreel, the real shorts, and cut-out photos for the board's stamps. The change to the hero paintings waits behind this round.
