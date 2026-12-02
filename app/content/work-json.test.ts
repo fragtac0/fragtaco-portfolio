@@ -70,8 +70,9 @@ describe("work.json", () => {
     ]);
   });
 
-  it("gives every long form video a view count as a whole number", () => {
+  it("keeps a long form video's view count, when it has one, a whole number of 0 or more (the page shows no views line without one)", () => {
     for (const v of work.longForm) {
+      if (v.views === undefined) continue;
       expect(Number.isInteger(v.views)).toBe(true);
       expect(v.views).toBeGreaterThanOrEqual(0);
     }

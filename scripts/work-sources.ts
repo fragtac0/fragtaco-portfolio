@@ -113,3 +113,19 @@ export function toWorkVideo(video: ResolvedVideo, fallbackYear: number): WorkVid
     ...(video.views !== undefined ? { views: video.views } : {}),
   };
 }
+
+/**
+ * The fresh long form list merged with the one in `work.json` by id, so a sync does not wipe what the owner set by hand or lose
+ * a count YouTube did not give this time: `featured` comes from the current entry, and the previous `views` stays when the new
+ * record has none. The order and the fields come from `fresh`; a video no longer listed is dropped, a new one comes in clean.
+ */
+export function mergeLongForm(current: readonly WorkVideo[], fresh: readonly WorkVideo[]): WorkVideo[] {
+  const before = new Map(current.map((video) => [video.id, video]));
+  return fresh.map((video) => {
+    const old = before.get(video.id);
+    const merged: WorkVideo = { ...video };
+    if (merged.views === undefined && old?.views !== undefined) merged.views = old.views;
+    if (old?.featured !== undefined) merged.featured = old.featured;
+    return merged;
+  });
+}

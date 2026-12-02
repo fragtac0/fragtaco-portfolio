@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { WorkVideo } from "../../types";
 import {
   canShowAll,
-  commentLine,
+  commentText,
   designationSentence,
   fillerCount,
   remaining,
@@ -41,13 +41,13 @@ describe("viewsLabel", () => {
 
 describe("the words of a grid", () => {
   it("writes the comment row and the button", () => {
-    expect(commentLine("Long form", 8, 21)).toBe("// Long form, 8 of 21");
-    expect(commentLine("Long form", 21, 21)).toBe("// Long form, 21 of 21");
+    expect(commentText("Long form", 8, 21)).toBe("Long form, 8 of 21");
+    expect(commentText("Long form", 21, 21)).toBe("Long form, 21 of 21");
     expect(showAllLabel(false, 21)).toBe("Show all 21");
     expect(showAllLabel(true, 21)).toBe("Show fewer");
   });
   it("has no em or en dash", () => {
-    const all = [commentLine("Short form", 18, 35), showAllLabel(false, 35), showAllLabel(true, 35), designationSentence(["A", "B"])];
+    const all = [commentText("Short form", 18, 35), showAllLabel(false, 35), showAllLabel(true, 35), designationSentence(["A", "B"])];
     for (const text of all) expect(text).not.toMatch(/[–—]/);
   });
 });
@@ -124,17 +124,37 @@ describe("fillerCount", () => {
   it("counts the reel as a whole row on two columns", () => {
     expect(fillerCount(8, 2, true)).toBe(0);
     expect(fillerCount(9, 2, true)).toBe(1);
+    expect(fillerCount(0, 2, true)).toBe(0);
   });
-  it("gives a lone reel no filler on four columns, and finishes a short list", () => {
-    expect(fillerCount(0, 4, true)).toBe(0);
+  it("fills the cells beside the reel's two rows when there are few videos, on four columns", () => {
+    expect(fillerCount(0, 4, true)).toBe(4);
     expect(fillerCount(1, 4, true)).toBe(3);
+    expect(fillerCount(2, 4, true)).toBe(2);
+    expect(fillerCount(3, 4, true)).toBe(1);
+    expect(fillerCount(4, 4, true)).toBe(0);
+    expect(fillerCount(5, 4, true)).toBe(3);
   });
-  it("is never negative and never a whole row", () => {
+  it("does the same on three columns", () => {
+    expect(fillerCount(0, 3, true)).toBe(2);
+    expect(fillerCount(1, 3, true)).toBe(1);
+    expect(fillerCount(2, 3, true)).toBe(0);
+    expect(fillerCount(3, 3, true)).toBe(2);
+  });
+  it("leaves a short list with no reel to finish its one row", () => {
+    expect(fillerCount(3, 4, false)).toBe(1);
+    expect(fillerCount(0, 9, false)).toBe(0);
+  });
+  it("always leaves every row full, counting the reel's cells and the two rows it needs", () => {
     for (const columns of [2, 3, 4, 6, 9]) {
       for (let items = 0; items < 40; items++) {
-        const n = fillerCount(items, columns, items % 2 === 0);
-        expect(n).toBeGreaterThanOrEqual(0);
-        expect(n).toBeLessThan(columns);
+        for (const reel of [true, false]) {
+          const n = fillerCount(items, columns, reel);
+          const reelCells = reel ? (columns >= 3 ? 4 : columns) : 0;
+          const used = items + reelCells + n;
+          expect(n).toBeGreaterThanOrEqual(0);
+          expect(used % columns).toBe(0);
+          if (reel && columns >= 3) expect(used / columns).toBeGreaterThanOrEqual(2);
+        }
       }
     }
     expect(fillerCount(5, 0, false)).toBe(0);

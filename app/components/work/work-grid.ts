@@ -24,9 +24,9 @@ export function canShowAll(total: number, shown: number): boolean {
   return total > shown;
 }
 
-/** The comment row over a grid: "// Long form, 8 of 21". */
-export function commentLine(name: string, shown: number, total: number): string {
-  return `// ${name}, ${shown} of ${total}`;
+/** What the comment row says: "Long form, 8 of 21". The row draws "// " before it, hidden from assistive technology. */
+export function commentText(name: string, shown: number, total: number): string {
+  return `${name}, ${shown} of ${total}`;
 }
 
 /** The button under a grid: "Show all 21" while it is closed, "Show fewer" once it is open. */
@@ -41,14 +41,16 @@ export function remaining<T extends { id: string }>(all: readonly T[], shown: re
 }
 
 /**
- * How many empty ruled cells finish the last row of a grid of `columns`, so the rows end square. `items` is the number
- * of one-cell items; `reel` adds the showreel, which covers 2 by 2 cells from 3 columns and a whole row below that.
+ * How many empty ruled cells finish a grid of `columns`, so its rows end square. `items` is the number of one-cell items.
+ * `reel` adds the showreel, which covers 2 by 2 cells from 3 columns (so the grid has two rows at least, with the cells
+ * beside the reel left over when there are few items) and a whole row below that.
  */
 export function fillerCount(items: number, columns: number, reel: boolean): number {
   if (columns < 1) return 0;
-  const reelCells = reel ? (columns >= 3 ? 4 : columns) : 0;
-  const used = items + reelCells;
-  return (columns - (used % columns)) % columns;
+  if (!reel) return (columns - (items % columns)) % columns;
+  if (columns < 3) return (columns - ((items + columns) % columns)) % columns;
+  const rows = Math.max(2, Math.ceil((items + 4) / columns));
+  return rows * columns - (items + 4);
 }
 
 /** The sentence a screen reader gets in place of the changing word: "Hey I am Aditya: a video editor, ... and creator." */

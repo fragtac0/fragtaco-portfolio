@@ -3,6 +3,7 @@ import { FIELDS } from "./ytdlp";
 import {
   channelVideosUrl,
   idsFromListing,
+  mergeLongForm,
   parseSources,
   parseVideoRecord,
   plainDashes,
@@ -129,6 +130,47 @@ describe("toWorkVideo", () => {
       url: "https://www.youtube.com/watch?v=9hkHhSmcA9s",
       source: "youtube",
     });
+  });
+});
+
+describe("mergeLongForm", () => {
+  const entry = (id: string, extra: object = {}) => ({
+    id: `yt-${id}`,
+    title: id,
+    for: "C",
+    year: 2026,
+    url: watchUrl(id),
+    source: "youtube" as const,
+    ...extra,
+  });
+
+  it("keeps a marked video marked, with the fresh count", () => {
+    const merged = mergeLongForm([entry("a", { featured: true, views: 5 })], [entry("a", { views: 9 })]);
+
+    expect(merged).toEqual([entry("a", { featured: true, views: 9 })]);
+  });
+
+  it("keeps the previous count when the new record has none", () => {
+    const merged = mergeLongForm([entry("a", { views: 5 })], [entry("a")]);
+
+    expect(merged[0].views).toBe(5);
+  });
+
+  it("brings a new video in clean", () => {
+    const merged = mergeLongForm([entry("a", { featured: true, views: 5 })], [entry("a"), entry("b")]);
+
+    expect(merged[1]).toEqual(entry("b"));
+    expect(merged[1]).not.toHaveProperty("featured");
+  });
+
+  it("drops a video that is no longer listed and takes the order from the fresh list", () => {
+    const merged = mergeLongForm([entry("a", { views: 1 }), entry("b", { views: 2 })], [entry("b", { views: 3 })]);
+
+    expect(merged.map((v) => v.id)).toEqual(["yt-b"]);
+  });
+
+  it("keeps featured: false as it was", () => {
+    expect(mergeLongForm([entry("a", { featured: false })], [entry("a")])[0].featured).toBe(false);
   });
 });
 

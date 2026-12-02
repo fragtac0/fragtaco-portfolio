@@ -56,14 +56,13 @@
   outline-offset: 2px;
 }
 
-/* the sandpile: as tall as the page and scrolling with it; the page's opaque cells hide it where it should not show */
+/* the sandpile: as tall as the page and scrolling with it; the page's opaque cells hide it where it should not show.
+   Its size is set in pixels from the script (sandpile-canvas.tsx), so the browser never stretches its picture. */
 .work-sand {
   position: absolute;
   left: 0;
   top: 0;
   z-index: 0;
-  width: 100%;
-  height: 100%;
   display: block;
   pointer-events: none;
 }
@@ -527,12 +526,6 @@ a.work-vid:focus-visible .work-pic {
   color: var(--ink-2);
   text-decoration: none;
   transition: color 150ms var(--ease-panel);
-}
-.work-clients a::before {
-  content: "[";
-}
-.work-clients a::after {
-  content: "]";
 }
 .work-clients a:hover {
   color: var(--cream);

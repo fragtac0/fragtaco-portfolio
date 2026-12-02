@@ -114,3 +114,25 @@ export function revealGlyph(coverage: number, rest: number, alpha: number, i: nu
   if (behind >= 0 && behind < 40) return { ch: hash(i, j, 0) & 1 ? "." : ":", alpha: 0.14 };
   return null;
 }
+
+/**
+ * Which logo cells must be drawn again for this step of the hold: those whose ramp position now differs from the one on the
+ * canvas (`shown`, kept up to date here). A cell that shimmered or lay in the band last time and no longer does comes back to
+ * its rest position and is listed too. With the band away and no cell shimmering the list is empty and nothing is drawn.
+ */
+export function updateHold(cells: LogoCells, shown: Uint8Array, cols: number, cw: number, ox: number, step: number, band: number, still: boolean): number[] {
+  const changed: number[] = [];
+  if (cols <= 0) return changed;
+  for (let k = 0; k < cells.idx.length; k++) {
+    const rest = cells.idx[k];
+    if (rest === 0) continue;
+    const i = k % cols;
+    const j = (k - i) / cols;
+    const idx = holdIndex(rest, i, j, step, ox + (i + 0.5) * cw, band, still);
+    if (idx !== shown[k]) {
+      shown[k] = idx;
+      changed.push(k);
+    }
+  }
+  return changed;
+}

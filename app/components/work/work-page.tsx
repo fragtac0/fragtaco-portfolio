@@ -53,13 +53,15 @@ export default function WorkPage({ work, socialLinks }: WorkPageProps) {
             <LogoArt />
             <HeyLine designations={work.designations} />
             <p className="work-cmt">
-              <span className="work-plate">/* Concept to publish, one person */</span>
+              <span className="work-plate">
+                <span aria-hidden="true">/* </span>Concept to publish, one person<span aria-hidden="true"> */</span>
+              </span>
             </p>
           </div>
         </section>
         <Rule />
 
-        <section className="work-feat" aria-labelledby="work-featured">
+        <section className="work-feat" aria-labelledby="work-featured" data-sand-covered="">
           <div className="work-col work-pad">
             <h2 id="work-featured" className="work-fh">
               Featured work
@@ -86,14 +88,16 @@ export default function WorkPage({ work, socialLinks }: WorkPageProps) {
               <div className="work-clients">
                 <span className="work-lab">Worked with</span>
                 {work.clients.map((client) => (
-                  <a key={client.id} href={client.url} {...externalLinkProps(client.url)}>
+                  <a key={client.id} href={client.url} {...externalLinkProps(client.url)} aria-label={`${client.name}, opens in a new tab`}>
+                    <span aria-hidden="true">[</span>
                     {client.name}
+                    <span aria-hidden="true">]</span>
                   </a>
                 ))}
               </div>
             ) : null}
             {mail ? (
-              <a className="work-pill" href={mail} {...externalLinkProps(mail)}>
+              <a className="work-pill" href={mail} {...externalLinkProps(mail)} aria-label="Reach out, opens in a new tab">
                 Reach out
               </a>
             ) : null}

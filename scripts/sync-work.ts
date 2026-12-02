@@ -7,6 +7,7 @@ import { mapLimit } from "./youtube";
 import {
   channelVideosUrl,
   idsFromListing,
+  mergeLongForm,
   parseSources,
   parseVideoRecord,
   toWorkVideo,
@@ -47,10 +48,11 @@ const main = async (): Promise<void> => {
 
   const videos = await mapLimit(ids, CONCURRENCY, resolveVideo);
   const year = new Date().getFullYear();
-  const longForm = videos.map((video) => toWorkVideo(video, year));
+  const current = WorkSchema.parse(JSON.parse(readFileSync(OUTPUT, "utf8")));
+  // `featured` and a count YouTube did not give this time are kept from the file as it is
+  const longForm = mergeLongForm(current.longForm, videos.map((video) => toWorkVideo(video, year)));
 
-  const current: unknown = JSON.parse(readFileSync(OUTPUT, "utf8"));
-  const work = WorkSchema.parse({ ...(current as object), longForm });
+  const work = WorkSchema.parse({ ...current, longForm });
   writeFileAtomic(OUTPUT, `${JSON.stringify(work, null, 2)}\n`);
 
   console.log(`Wrote ${longForm.length} long form items to content/site/work.json:`);

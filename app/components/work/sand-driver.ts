@@ -59,13 +59,25 @@ interface Wanderer {
   seen: number;
 }
 
+/** A block of cells, from (c0, r0) to (c1, r1), both ends included. */
+export interface Area {
+  c0: number;
+  c1: number;
+  r0: number;
+  r1: number;
+}
+
 export interface SandDriver {
   /** The pile now (a resize makes a new one, so read it each time). */
   readonly pile: Sandpile;
   /** The pointer is over cell (cx, cy): its grains fall now and a drip follows when it stops. */
   pointer(cx: number, cy: number, now: number): void;
-  /** The wanderer is over cell (cx, cy); it drips for a moment unless refreshed. */
+  /** The wanderer is over cell (cx, cy); it drips for a moment unless refreshed. It only ever drops grains in the visible rows. */
   wander(cx: number, cy: number, now: number): void;
+  /** The rows (first and last, both included) the screen shows: the crowded rule counts these, and the wanderer stays in them. */
+  setVisible(firstRow: number, lastRow: number): void;
+  /** Whether anything still needs ticking: a heap waiting to topple, a flash still fading, or a drip going on. */
+  alive(now: number): boolean;
   /** Whether the pointer has moved within the last IDLE_MS (the wanderer waits while it has). */
   pointerBusy(now: number): boolean;
   /** Advance to `now`: drips, topples (at most MAX_TOPPLES) and fading. */
@@ -78,8 +90,8 @@ export interface SandDriver {
   isHot(index: number, now: number): boolean;
   /** Make a new pile of this size, keeping the grains of the cells both have. */
   resize(cols: number, rows: number): void;
-  /** One sparse settled pile for reduced motion: three heaps dropped and let to settle at once. */
-  still(random: () => number): void;
+  /** One sparse settled pile for reduced motion: three heaps dropped inside the given areas (the whole pile when none) and let to settle at once. */
+  still(random: () => number, areas?: readonly Area[]): void;
 }
 
 /** A driver over a pile of `cols` by `rows` cells; `random` is the only source of chance. */
@@ -92,12 +104,21 @@ export function createSandDriver(cols: number, rows: number, random: () => numbe
   let lastFade = 0;
   let lastTopple = -Infinity;
   let dirty = true;
+  // the rows the screen shows, until told: all of them
+  let firstRow = 0;
+  let lastRow = rows - 1;
   // ticks at which the pointer's grains toppled, kept for the last HOT_MS
   let hotTicks: number[] = [];
 
   const pointerWorking = (now: number): boolean => now - lastPointerMove < POINTER_RECENT_MS || (drip !== null && !drip.done);
 
   const near = (cx: number, cy: number, d: { cx: number; cy: number }): boolean => (d.cx - cx) ** 2 + (d.cy - cy) ** 2 <= KEEP_RADIUS * KEEP_RADIUS;
+
+  const occupiedIn = (from: number, to: number): number => {
+    let n = 0;
+    for (let i = from * pile.cols; i < (to + 1) * pile.cols; i++) if (pile.grains[i]) n++;
+    return n;
+  };
 
   const drop = (cx: number, cy: number, n: number): void => {
     pile.add(cx, cy, n);
@@ -123,10 +144,20 @@ export function createSandDriver(cols: number, rows: number, random: () => numbe
     },
 
     wander(cx, cy, now) {
-      wanderer ??= { cx, cy, last: -Infinity, seen: now };
+      const row = Math.min(lastRow, Math.max(firstRow, cy));
+      wanderer ??= { cx, cy: row, last: -Infinity, seen: now };
       wanderer.cx = cx;
-      wanderer.cy = cy;
+      wanderer.cy = row;
       wanderer.seen = now;
+    },
+
+    setVisible(first, last) {
+      firstRow = Math.max(0, first);
+      lastRow = Math.min(pile.rows - 1, Math.max(firstRow, last));
+    },
+
+    alive(now) {
+      return pile.unstable() || now - lastTopple < SETTLE_MS || (drip !== null && !drip.done);
     },
 
     pointerBusy(now) {
@@ -145,7 +176,7 @@ export function createSandDriver(cols: number, rows: number, random: () => numbe
         }
       }
       // the wanderer: one grain every 250ms while it is being refreshed
-      if (wanderer && now - wanderer.seen < WANDER_ALIVE_MS && now - wanderer.last >= WANDER_EVERY_MS) {
+      if (wanderer && now - wanderer.seen < WANDER_ALIVE_MS && now - wanderer.last >= WANDER_EVERY_MS && wanderer.cy >= firstRow && wanderer.cy <= lastRow) {
         wanderer.last = now;
         drop(wanderer.cx, wanderer.cy, 1);
       }
@@ -159,7 +190,8 @@ export function createSandDriver(cols: number, rows: number, random: () => numbe
 
       if (now - lastFade >= FADE_EVERY_MS) {
         lastFade = now;
-        const crowded = pile.occupied() > pile.cols * pile.rows * CROWDED_SHARE;
+        // crowded is judged on what the screen shows, as in the mockup (whose page was the screen)
+        const crowded = occupiedIn(firstRow, lastRow) > (lastRow - firstRow + 1) * pile.cols * CROWDED_SHARE;
         if (crowded) pile.fade(CROWDED_FRACTION, random);
         else {
           // cells near a drip that is still going, or near the wanderer while it is out, are left alone
@@ -196,13 +228,20 @@ export function createSandDriver(cols: number, rows: number, random: () => numbe
         }
       }
       pile = next;
+      firstRow = Math.min(firstRow, Math.max(0, newRows - 1));
+      lastRow = Math.min(lastRow, newRows - 1);
       dirty = true;
     },
 
-    still(rand) {
-      const count = pile.cols * pile.rows;
-      if (count === 0) return;
-      for (let i = 0; i < 3; i++) pile.add(Math.floor(rand() * pile.cols), Math.floor(rand() * pile.rows), 120);
+    still(rand, areas) {
+      if (pile.cols * pile.rows === 0) return;
+      const whole: Area = { c0: 0, c1: pile.cols - 1, r0: 0, r1: pile.rows - 1 };
+      for (let i = 0; i < 3; i++) {
+        const area = areas && areas.length > 0 ? areas[i % areas.length] : whole;
+        const cx = area.c0 + Math.floor(rand() * (area.c1 - area.c0 + 1));
+        const cy = area.r0 + Math.floor(rand() * (area.r1 - area.r0 + 1));
+        pile.add(cx, cy, 120);
+      }
       // settle it all now: bounded, so a huge pile cannot stall
       for (let guard = 0; guard < 200 && pile.unstable(); guard++) pile.step(0, 5000);
       dirty = true;

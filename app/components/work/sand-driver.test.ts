@@ -190,6 +190,74 @@ describe("fading", () => {
   });
 });
 
+describe("the crowded rule counts what the screen shows", () => {
+  const filled = () => {
+    const d = createSandDriver(10, 40, () => 0.1); // 0.1 fades a cell only in a crowded pile (0.3), not in a normal one (0.02)
+    for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) d.pile.add(x, y, 1);
+    return d;
+  };
+  it("is not crowded when the grains are on rows the screen does not show, however many the page holds", () => {
+    const d = filled();
+    d.setVisible(20, 29);
+    d.tick(2500);
+    expect(total(d)).toBe(100);
+  });
+  it("is crowded when more than 6% of the visible cells hold grains", () => {
+    const d = filled();
+    d.setVisible(0, 9);
+    d.tick(2500);
+    expect(total(d)).toBe(0);
+  });
+  it("is judged on the visible rows by their own share, not the page's", () => {
+    // 7 occupied cells of 100 visible is over 6%; 5 is not
+    const over = createSandDriver(10, 40, () => 0.1);
+    const under = createSandDriver(10, 40, () => 0.1);
+    for (let x = 0; x < 7; x++) over.pile.add(x, 3, 1);
+    for (let x = 0; x < 5; x++) under.pile.add(x, 3, 1);
+    over.setVisible(0, 9);
+    under.setVisible(0, 9);
+    over.tick(2500);
+    under.tick(2500);
+    expect(total(over)).toBe(0);
+    expect(total(under)).toBe(5);
+  });
+});
+
+describe("the wanderer stays in the visible rows", () => {
+  it("is brought into them", () => {
+    const d = createSandDriver(21, 61, never);
+    d.setVisible(10, 20);
+    d.wander(5, 50, 0);
+    d.tick(0);
+    expect(at(d, 5, 20)).toBe(1);
+    expect(total(d)).toBe(1);
+  });
+  it("drops nothing once the screen has scrolled away from it", () => {
+    const d = createSandDriver(21, 61, never);
+    d.setVisible(10, 20);
+    d.wander(5, 15, 0);
+    d.setVisible(40, 50);
+    d.tick(0);
+    expect(total(d)).toBe(0);
+  });
+});
+
+describe("alive", () => {
+  it("is false when nothing waits, flashes or drips, and true while any of them does", () => {
+    const d = createSandDriver(61, 61, never);
+    expect(d.alive(0)).toBe(false);
+    d.pointer(30, 30, 0);
+    expect(d.alive(0)).toBe(true); // a drip is going and a heap waits
+    run(d, 0, 40000);
+    expect(d.alive(40000)).toBe(false);
+    d.pile.add(10, 10, 4);
+    expect(d.alive(40010)).toBe(true); // a heap waits to topple
+    d.tick(40010);
+    expect(d.alive(40100)).toBe(true); // it has just toppled: the flash is fading
+    expect(d.alive(40400)).toBe(false);
+  });
+});
+
 describe("what is orange", () => {
   it("is a cell the pointer's grains toppled in the last 300ms", () => {
     const d = createSandDriver(21, 21, never);
@@ -261,6 +329,25 @@ describe("the still picture", () => {
     expect(d.pile.unstable()).toBe(false);
     expect(Math.max(...d.pile.grains)).toBeLessThanOrEqual(3);
     expect(d.pile.occupied()).toBeGreaterThan(20);
+  });
+
+  it("puts the heaps inside the areas it is given, so they can be seen", () => {
+    const d = createSandDriver(100, 60, () => 0.5);
+    const areas = [{ c0: 3, c1: 6, r0: 8, r1: 12 }, { c0: 90, c1: 93, r0: 8, r1: 12 }];
+    d.still(() => 0.5, areas);
+    expect(d.pile.unstable()).toBe(false);
+    const cols = d.pile.cols;
+    let near = 0;
+    for (let i = 0; i < d.pile.grains.length; i++) {
+      if (!d.pile.grains[i]) continue;
+      const x = i % cols;
+      const y = (i - x) / cols;
+      // a heap of 120 grains spreads about six cells
+      const inA = areas.some((a) => x >= a.c0 - 12 && x <= a.c1 + 12 && y >= a.r0 - 12 && y <= a.r1 + 12);
+      expect(inA).toBe(true);
+      near++;
+    }
+    expect(near).toBeGreaterThan(20);
   });
 
   it("does nothing on an empty pile", () => {

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Rule from "./rule";
-import { LONG_COLUMNS, SHORT_COLUMNS, canShowAll, commentLine, fillerCount, showAllLabel } from "./work-grid";
+import { LONG_COLUMNS, SHORT_COLUMNS, canShowAll, commentText, fillerCount, showAllLabel } from "./work-grid";
 
 interface FeaturedGridProps<T extends { id: string }> {
   /** "long" or "short": the grid's columns and cell shape. */
@@ -19,7 +19,7 @@ interface FeaturedGridProps<T extends { id: string }> {
 const COLUMNS = { long: LONG_COLUMNS, short: SHORT_COLUMNS } as const;
 
 /**
- * One grid of the featured work with the rows around it: the comment row ("// Long form, 8 of 21"), the grid, and
+ * One grid of the featured work with the rows around it: the comment row ("// Long form, 8 of 21"; the slashes are drawn, not read out), the grid, and
  * "Show all 21" under it when there is more than the first view. The first view is in the server's HTML. "Show all"
  * adds the rest in place (a short fade, each one a little after the last), updates the comment row, becomes "Show
  * fewer" and moves focus to the first one added. The last row is finished with empty ruled cells; how many depends on
@@ -53,7 +53,8 @@ export default function FeaturedGrid<T extends { id: string }>({ kind, name, fea
       <Rule />
       <div className="work-col work-pad">
         <p className="work-cm" aria-live="polite">
-          {commentLine(name, shown.length, total)}
+          <span aria-hidden="true">// </span>
+          {commentText(name, shown.length, total)}
         </p>
       </div>
       <Rule />
