@@ -202,7 +202,7 @@
   display: block;
 }
 .work-logo svg {
-  fill: var(--cream);
+  fill: var(--accent);
 }
 
 .work-plate {

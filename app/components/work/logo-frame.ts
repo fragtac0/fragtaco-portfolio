@@ -1,7 +1,7 @@
 /**
- * What the character logo draws at rest, cell by cell, as pure functions: how big the cells are, which character and how
- * bright each logo cell is at rest, how a settled cell shimmers, and where the soft band of brightness is. The flow that
- * drifts over the logo is in logo-drift.ts (and engines/logo-flow.ts); the canvas code only draws what these say.
+ * What the character logo draws, cell by cell, as pure functions: how big the cells are, which character and how
+ * bright each logo cell is at rest, how it shimmers, and where the soft band of brightness is. The canvas code only
+ * draws what these say.
  */
 import { RAMP, alphaFor, coverageToChar } from "./engines/logo-chars";
 
@@ -16,7 +16,7 @@ export const LEFT_FLOOR = 0.7;
 /** The soft band of brightness passes through once in this many milliseconds, taking 1500 of them. */
 const BAND_EVERY_MS = 9000;
 const BAND_PASS_MS = 1500;
-export const BAND_HALF_WIDTH = 30;
+const BAND_HALF_WIDTH = 30;
 const BAND_OVERSHOOT = 60;
 
 export interface LogoMetrics {
@@ -88,4 +88,26 @@ export function holdIndex(rest: number, i: number, j: number, step: number, xCen
     idx = Math.min(RAMP.length - 1, Math.max(1, idx));
   }
   return idx;
+}
+
+/**
+ * Which logo cells must be drawn again for this step of the hold: those whose ramp position now differs from the one on the
+ * canvas (`shown`, kept up to date here). A cell that shimmered or lay in the band last time and no longer does comes back to
+ * its rest position and is listed too. With the band away and no cell shimmering the list is empty and nothing is drawn.
+ */
+export function updateHold(cells: LogoCells, shown: Uint8Array, cols: number, cw: number, ox: number, step: number, band: number, still: boolean): number[] {
+  const changed: number[] = [];
+  if (cols <= 0) return changed;
+  for (let k = 0; k < cells.idx.length; k++) {
+    const rest = cells.idx[k];
+    if (rest === 0) continue;
+    const i = k % cols;
+    const j = (k - i) / cols;
+    const idx = holdIndex(rest, i, j, step, ox + (i + 0.5) * cw, band, still);
+    if (idx !== shown[k]) {
+      shown[k] = idx;
+      changed.push(k);
+    }
+  }
+  return changed;
 }
