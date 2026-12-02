@@ -4,8 +4,7 @@ import { channels, CREAM } from "../../../styles/tokens";
  * The rock ledge the books stand on (spec 8.2): ten lines, the first straight and bright, the rest
  * wavering more and more and fading, a little warmer then deeper. Ported from the `strata` of
  * docs/redesign/round7-preview-7/shelf.js. The geometry is pure: the 3D shelf draws it onto a canvas
- * texture (shelf-ledge.ts) and the home block's small shelf draws it as SVG paths (blocks/mini-ledge.tsx),
- * so the two agree.
+ * texture (shelf-ledge.ts).
  */
 
 /** The ledge's height in the preview's own units, and the most it is given on screen (CSS pixels). */

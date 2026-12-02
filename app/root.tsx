@@ -18,10 +18,9 @@ import { preloadImage } from "./components/home/hero/painting-cycle";
 import { recallPainting } from "./components/home/hero/painting-memory";
 import { INTRO_HEAD_SCRIPT, keepIntroScript } from "./lib/intro-session";
 import { useNonce } from "./lib/nonce";
-import { warmCharacterFontInBrowser } from "./lib/character-font";
 import { watchPresses } from "./lib/change-press";
 import { watchHistory } from "./lib/history-change";
-import { changePage, isPageSettled, pageCommitted } from "./lib/page-change";
+import { changePage, guardViewTransitions, isPageSettled, pageCommitted } from "./lib/page-change";
 import pageTransitionHref from "./components/page-transition.css?url";
 import { FONT_PRELOADS, INTERFACE_FONT_SHEETS } from "./styles/fonts";
 import appStylesHref from "./styles/tailwind.css?url";
@@ -106,12 +105,12 @@ export default function App() {
   // The page change (app/lib/page-change.ts) waits for the new page to be in the DOM: tell it when it is.
   const { key, pathname } = useLocation();
   useLayoutEffect(() => pageCommitted(pathname), [key, pathname]);
+  // Every view transition gets handlers on its promises, so a skipped one never reports an uncaught AbortError (change-state.ts `guardViewTransitions`).
+  useEffect(() => guardViewTransitions(), []);
   // Back and Forward get the same change as a click.
   useEffect(() => watchHistory(), []);
   // A press on the dock during the fade is lost by the browser (the dock is captured under its own name): give it back (change-press.ts).
   useEffect(() => watchPresses(), []);
-  // The work page's logo is drawn with Space Mono Bold, which a canvas needs loaded: asked for in an idle moment on every page (lib/character-font.ts).
-  useEffect(() => warmCharacterFontInBrowser(), []);
   // A test hook for the audit scripts (set sessionStorage "ft:debug-change" to "1"): runs a page change.
   const navigate = useNavigate();
   useEffect(() => {

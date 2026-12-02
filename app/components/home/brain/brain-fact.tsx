@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SiteBrainFact } from "../../../types";
-import { factMark } from "./fact-mark";
+import { factMark, imageFailed } from "./fact-mark";
 
 type BrainFactProps = {
   fact: SiteBrainFact;
@@ -27,11 +27,17 @@ function CatOutline() {
 export default function BrainFact({ fact, standIn }: BrainFactProps) {
   const [broken, setBroken] = useState(false);
   const picture = fact.image && !broken ? fact.image : null;
+  // an error that came before hydration was never heard by `onError`: a picture that has finished loading with no width has failed
+  const img = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const el = img.current;
+    if (el && imageFailed(el)) setBroken(true);
+  }, [picture]);
   return (
     <div className="fact">
       <span className="ic" aria-hidden="true">
         {picture ? (
-          <img src={picture} width={52} height={52} alt="" decoding="async" onError={() => setBroken(true)} />
+          <img ref={img} src={picture} width={52} height={52} alt="" decoding="async" onError={() => setBroken(true)} />
         ) : standIn === "cat" ? (
           <CatOutline />
         ) : (

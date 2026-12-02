@@ -237,6 +237,48 @@ describe("a press during a change", () => {
   });
 });
 
+describe("a commit that is not the change's own", () => {
+  beforeEach(() => {
+    vi.useRealTimers();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("does not end a newer change: the skipped first transition still commits its page, and the router's transition for the second is adopted", async () => {
+    const env = fakeEnvironment();
+    const r1 = env.router("/work");
+    const first = changePage(r1.navigate, "/work");
+    r1.dataArrives(); // the router has started the first transition; its update has not committed yet
+    const r2 = env.router("/experience");
+    const second = changePage(r2.navigate, "/experience"); // the click on the other page: the first transition is skipped
+    expect(env.transitions[0].skipped).toBe(true);
+    await first; // (the skipped transition's update callback commits "/work" meanwhile)
+    await tick();
+    expect(isPageSettled()).toBe(false); // that commit is not the second change's: it does not end it
+    expect(env.props.get("--change-ms")).toBe("500ms");
+    r2.dataArrives(); // the router's transition for the second
+    await tick();
+    expect(env.transitions).toHaveLength(2);
+    expect(isPageSettled()).toBe(false); // adopted: it is settled when that transition finishes, not before
+    expect(getReveal()).toMatchObject({ phase: "run" });
+    pageCommitted("/experience");
+    expect(isPageSettled()).toBe(false);
+    env.transitions[1].finish();
+    await second;
+    expect(isPageSettled()).toBe(true);
+    expect(env.props.size).toBe(0);
+  });
+
+  it("ends the change on a commit of its own page when the router made no transition (the same place, a failed load)", async () => {
+    const env = fakeEnvironment();
+    const done = changePage(env.router("/work").navigate, "/work?tab=1#top");
+    pageCommitted("/work");
+    await done;
+    expect(isPageSettled()).toBe(true);
+  });
+});
+
 describe("endChange", () => {
   beforeEach(() => {
     vi.useRealTimers();

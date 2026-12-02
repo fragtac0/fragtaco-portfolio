@@ -50,8 +50,9 @@ describe("HomePage: the brain section in the server's render (also the hydration
     const order = [at('id="brain-title"'), at('id="blkRead"'), at('id="blkWatch"'), at(content.home.brain.rank.title), at(content.home.brain.cat.title)];
     expect(order.every((n) => n > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(html).toContain('role="img"');
-    expect(html).toContain('aria-label="A brain drawn in particles"');
+    // the canvas is empty here: it is hidden from assistive technology until it has painted (it is labelled then, on the client)
+    expect(html).toMatch(/<canvas[^>]*class="brain-canvas"[^>]*aria-hidden="true"/);
+    expect(html).not.toContain("A brain drawn in particles");
   });
 
   it("starts no scene and holds no layer: neither the shelf's nor the wall's DOM, no live box, no old block", async () => {

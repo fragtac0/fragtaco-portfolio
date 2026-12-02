@@ -1,10 +1,25 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { changePage, finishShowingChange, isChangeShowing, isPageSettled } from "./page-change";
-import { CLICK_SLOP_PX, CLICK_WINDOW_MS, GIVE_UP_MS, interactiveAncestor, isFollowingClick, isLostHit, watchPresses, type PressEnv } from "./change-press";
+import { CLICK_SLOP_PX, CLICK_WINDOW_MS, DOCK, GIVE_UP_MS, dockPageLink, isFollowingClick, isLostHit, pointInRect, watchPresses, type PressEnv } from "./change-press";
 import { fakeEnvironment, tick } from "./page-change-fake";
 
 const ROOT = { name: "html" };
 const BODY = { name: "body" };
+const ORIGIN = "https://example.test";
+/** The dock's pill: 300 px wide, 60 px tall, at the foot of a 1440 by 900 screen. */
+const DOCK_RECT = { left: 570, top: 820, right: 870, bottom: 880 };
+
+/** An element at the end of a lookup: a link (or a thing inside one) that is in the dock or not. */
+function anchor(opts: { href?: string; target?: string; download?: boolean; inDock?: boolean } = {}) {
+  const a = {
+    href: opts.href ?? `${ORIGIN}/work`,
+    target: opts.target ?? "",
+    hasAttribute: (name: string) => name === "download" && !!opts.download,
+    click: vi.fn(),
+    closest: (sel: string): unknown => (sel === "a[href]" ? a : sel === DOCK ? (opts.inDock === false ? null : {}) : null),
+  };
+  return a;
+}
 
 describe("isLostHit", () => {
   it("is true for the root element, <body> and nothing, and false for a thing of the page", () => {
@@ -37,15 +52,41 @@ describe("isFollowingClick", () => {
   });
 });
 
-describe("interactiveAncestor", () => {
-  it("asks for the nearest link, button, role button, input, summary or label, and gives null when there is none", () => {
-    const seen: string[] = [];
-    const tab = {};
-    expect(interactiveAncestor({ closest: (s) => (seen.push(s), tab) })).toBe(tab);
-    for (const part of ["a[href]", "button", '[role="button"]', "input", "summary", "label"]) expect(seen[0]).toContain(part);
-    expect(interactiveAncestor({ closest: () => null })).toBeNull();
-    expect(interactiveAncestor(null)).toBeNull();
-    expect(interactiveAncestor({})).toBeNull();
+describe("pointInRect", () => {
+  it("holds the points of the rectangle, edges included, and nothing when there is no rectangle", () => {
+    expect(pointInRect(600, 850, DOCK_RECT)).toBe(true);
+    expect(pointInRect(570, 820, DOCK_RECT)).toBe(true);
+    expect(pointInRect(569, 850, DOCK_RECT)).toBe(false);
+    expect(pointInRect(600, 881, DOCK_RECT)).toBe(false);
+    expect(pointInRect(600, 850, null)).toBe(false);
+  });
+});
+
+describe("dockPageLink", () => {
+  const link = (a: ReturnType<typeof anchor>) => dockPageLink(a, ORIGIN);
+
+  it("gives a dock link to a page of this site", () => {
+    const a = anchor();
+    expect(link(a)).toBe(a);
+    const inner = { closest: (sel: string) => (sel === "a[href]" ? a : null) }; // a thing inside the link: an icon, a label
+    expect(dockPageLink(inner, ORIGIN)).toBe(a);
+    expect(link(anchor({ href: "/experience" }))).not.toBeNull(); // a relative address is this site's
+    expect(link(anchor({ target: "_self" }))).not.toBeNull();
+  });
+
+  it("gives nothing for a link that opens a new tab, goes to another site, or downloads (the dock's social links)", () => {
+    expect(link(anchor({ href: "https://www.instagram.com/x", target: "_blank" }))).toBeNull();
+    expect(link(anchor({ target: "_blank" }))).toBeNull(); // a new tab on this site too
+    expect(link(anchor({ href: "https://www.instagram.com/x" }))).toBeNull(); // another site, in this tab
+    expect(link(anchor({ download: true }))).toBeNull();
+    expect(link(anchor({ href: "http://[bad" }))).toBeNull();
+  });
+
+  it("gives nothing outside the dock, for a thing that is no link, and for nothing", () => {
+    expect(link(anchor({ inDock: false }))).toBeNull();
+    expect(dockPageLink({ closest: () => null }, ORIGIN)).toBeNull();
+    expect(dockPageLink({}, ORIGIN)).toBeNull();
+    expect(dockPageLink(null, ORIGIN)).toBeNull();
   });
 });
 
@@ -69,31 +110,32 @@ describe("watchPresses", () => {
     const elementAt = vi.fn(() => (hits.length > 1 ? hits.shift() : hits[0]));
     const frames: Array<() => void> = [];
     let now = 1000;
-    const env: PressEnv = { root: ROOT, body: BODY, elementAt, nextFrame: (fn) => void frames.push(fn), now: () => now, finish };
+    let dockRect: typeof DOCK_RECT | null = DOCK_RECT;
+    const env: PressEnv = { root: ROOT, body: BODY, elementAt, dockRect: () => dockRect, origin: ORIGIN, nextFrame: (fn) => void frames.push(fn), now: () => now, finish };
     const stop = watchPresses(target, () => env);
     const event = (props: Record<string, unknown>) => ({ preventDefault: vi.fn(), stopPropagation: vi.fn(), stopImmediatePropagation: vi.fn(), ...props }) as unknown as Event & {
       preventDefault: ReturnType<typeof vi.fn>;
       stopImmediatePropagation: ReturnType<typeof vi.fn>;
     };
     const down = (props: Record<string, unknown> = {}) => {
-      const e = event({ target: ROOT, clientX: 50, clientY: 600, pointerId: 1, ...props });
+      const e = event({ target: ROOT, clientX: 600, clientY: 850, pointerId: 1, ...props });
       handlers.get("pointerdown")?.(e);
       return e;
     };
     const click = (props: Record<string, unknown> = {}) => {
-      const e = event({ target: ROOT, clientX: 50, clientY: 600, pointerId: 1, detail: 1, ...props });
+      const e = event({ target: ROOT, clientX: 600, clientY: 850, pointerId: 1, detail: 1, ...props });
       handlers.get("click")?.(e);
       return e;
     };
     const frame = () => frames.splice(0).forEach((fn) => fn());
-    return { handlers, finish, finished: () => finished(), hits, elementAt, frame, advance: (ms: number) => void (now += ms), stop, down, click };
+    return { handlers, setDock: (r: typeof DOCK_RECT | null) => void (dockRect = r), finish, finished: () => finished(), hits, elementAt, frame, advance: (ms: number) => void (now += ms), stop, down, click };
   }
 
-  const tab = () => ({ closest: vi.fn(function (this: unknown) { return button; }) });
-  const button = { click: vi.fn() };
+  let button = anchor();
+  const tab = () => button;
 
-  afterEach(() => {
-    button.click.mockClear();
+  beforeEach(() => {
+    button = anchor();
   });
 
   it("listens in the capture phase to the two events, and stops listening", () => {
@@ -111,7 +153,7 @@ describe("watchPresses", () => {
     w.hits.push(ROOT, ROOT, tab()); // the pictures are still there for two looks
     const lost = w.click();
     expect(lost.preventDefault).toHaveBeenCalled(); // the lost click is stopped
-    expect(w.elementAt).toHaveBeenCalledWith(50, 600);
+    expect(w.elementAt).toHaveBeenCalledWith(600, 850);
     expect(button.click).not.toHaveBeenCalled();
     w.advance(16);
     w.frame(); // the next frame: still ROOT
@@ -150,12 +192,43 @@ describe("watchPresses", () => {
     expect(w.elementAt.mock.calls.length).toBeLessThanOrEqual(Math.ceil(GIVE_UP_MS / 16) + 3);
   });
 
-  it("does nothing when the thing found has no interactive ancestor", () => {
+  it("re-delivers only to a dock link to a page of this site: not to a social link that opens a new tab, not to another site, not to anything outside the dock", () => {
+    const found = [
+      anchor({ href: "https://www.instagram.com/x", target: "_blank" }),
+      anchor({ href: "https://www.instagram.com/x" }),
+      anchor({ inDock: false }),
+    ];
+    for (const a of found) {
+      const w = setup();
+      w.down();
+      w.hits.push(a);
+      w.click();
+      expect(w.elementAt).toHaveBeenCalled();
+      expect(a.click).not.toHaveBeenCalled();
+    }
     const w = setup();
     w.down();
     w.hits.push({ closest: () => null });
-    w.click();
-    expect(button.click).not.toHaveBeenCalled();
+    expect(() => w.click()).not.toThrow();
+  });
+
+  it("a press on empty page space or a scrollbar (the root, outside the dock's box) neither cuts the fade short nor is swallowed", () => {
+    const w = setup();
+    const press = w.down({ clientX: 100, clientY: 300 });
+    expect(w.finish).not.toHaveBeenCalled();
+    expect(press.preventDefault).not.toHaveBeenCalled();
+    const c = w.click({ clientX: 100, clientY: 300 });
+    expect(c.preventDefault).not.toHaveBeenCalled();
+    expect(w.elementAt).not.toHaveBeenCalled();
+  });
+
+  it("a press just outside the dock's box is the page's, and with no dock on the page nothing is a dock press", () => {
+    const w = setup();
+    w.down({ clientX: 600, clientY: 819 });
+    expect(w.finish).not.toHaveBeenCalled();
+    w.setDock(null);
+    w.down();
+    expect(w.finish).not.toHaveBeenCalled();
   });
 
   it("leaves a press that lands on a thing of the page alone: the fade runs on and its click is not touched", () => {

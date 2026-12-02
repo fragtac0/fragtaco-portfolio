@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { commitCount } from "../../lib/change-state";
-import { CHARACTER_FONT, CHARACTER_TEXT, characterFontReady } from "../../lib/character-font";
+import { awaitCharacterFont, characterFontReady } from "../../lib/character-font";
 import { usePageArrived } from "../../lib/use-page-settled";
 import { useReducedMotion } from "../../utils/use-reduced-motion";
 import { logoNodes } from "./logo-mask";
@@ -39,7 +39,7 @@ function fadeIn(art: HTMLCanvasElement) {
  * characters are drawn at once, in a layout effect at mount, from the logo's shapes painted straight onto a small canvas
  * (logo-raster.ts: nothing to decode or wait for), so on a client-side arrival the picture of the arriving page already has them.
  * They need Space Mono Bold: if it is loaded they are drawn at once, if not the box (its size reserved) stays empty until it is, and
- * they are never drawn with another face and drawn again (the root asks for the face early on every page, lib/character-font.ts).
+ * they are never drawn with another face and drawn again (the app asks for the face when it starts, on every page, lib/character-font.ts). If it has not come within 1.5 s the solid logo is shown.
  * On a hard load the canvas fades in over 200 ms. The server renders the empty box at its size, and the solid logo inside a
  * noscript. After arrival the cells that shimmer, and the columns the soft band of brightness crosses, are drawn again (from a
  * small atlas of the ten glyphs) while the logo is on screen; under reduced motion it is one still frame. If the canvas cannot be
@@ -99,19 +99,14 @@ export default function LogoArt() {
       fontOk = true;
       draw();
     } else if (fonts) {
-      // the box stays empty until the face is here
-      fonts.load(CHARACTER_FONT, CHARACTER_TEXT).then(
-        () => {
-          if (disposed) return;
-          if (characterFontReady(fonts)) {
-            fontOk = true;
-            draw();
-          } else setSolid(true); // no face, no characters: never a fallback face
-        },
-        () => {
-          if (!disposed) setSolid(true);
-        },
-      );
+      // the box stays empty until the face is here, for at most FACE_WAIT_MS: then the solid logo stands in (never an empty box for good)
+      void awaitCharacterFont(fonts).then((ok) => {
+        if (disposed) return;
+        if (ok) {
+          fontOk = true;
+          draw();
+        } else setSolid(true); // no face, no characters: never a fallback face
+      });
     }
 
     // a new size draws again at it (the observer's first report, for the size already drawn, changes nothing)

@@ -98,9 +98,9 @@ export type ShelfCtx = {
   els: () => ShelfEls | null;
   /** The frame the picture is drawn into (layer/frame-box.ts). */
   box: FrameBox;
-  /** The loop runs and the shelf answers input (it is not docked). */
+  /** The loop runs and the shelf answers input. */
   running: () => boolean;
-  /** The loop runs, docked or not: the window being resized still re-fits the row. */
+  /** The loop runs: the window being resized still re-fits the row. */
   live: () => boolean;
   /** Motion is reduced: no coasting after a flick. */
   reduced: boolean;

@@ -111,7 +111,7 @@ export function useLayerHistory({ heroRef, setLayerOpen }: Options) {
       if (sceneHooks.current[kind] === hooks) delete sceneHooks.current[kind];
     };
   }, []);
-  /** An open video is put away as a closing begins (the scene stays alive in its box, so it must not be left open). */
+  /** An open video is put away as a closing begins (the scene goes with the layer, but the closing slide still shows it, so it must not be left open). */
   const closeDetail = useCallback(
     (kind: LayerKind) => sceneHooks.current[kind]?.closeVideo?.(),
     [],

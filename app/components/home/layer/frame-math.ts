@@ -160,13 +160,3 @@ export function sameFrameSize(a: Frame | null, b: Frame | null): boolean {
   if (!a || !b) return a === b;
   return a.width === b.width && a.height === b.height;
 }
-
-/** A docked scene draws at most this often: 30 a second. */
-export const DOCKED_MS = 1000 / 30;
-/** A frame arrives a little before or after its time on a screen's own clock: this much slack keeps a 60 Hz screen at every second frame. */
-const SLACK_MS = 1;
-
-/** Whether a frame at `now` may draw, `last` being when the last one did (ms). Always when not docked. */
-export function drawDue(now: number, last: number, docked: boolean): boolean {
-  return !docked || now - last >= DOCKED_MS - SLACK_MS;
-}

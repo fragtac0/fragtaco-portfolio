@@ -4,8 +4,13 @@
    a hairline at the top. Transitions are on transform, opacity and colours only; nothing here blurs, blends or masks.
    ===================================================================== */
 .home-brain {
+  /* the brain's width, and the least height of the stage that keeps the cat fact clear of the heading under the brain and of the dock on a short wide
+     screen (stage-fit.ts has the same numbers and the maths: 68 px is the fact's half height, the heading's gap and height and a cushion; 0.39 is half
+     the brain's height over its width; 0.36 is the cat fact's place in the stage less a half) */
+  --brain-w: clamp(380px, 38vw, 560px);
+  --stage-min: calc((68px + var(--brain-w) * 0.39) / 0.36);
   position: relative;
-  min-height: 100svh;
+  min-height: max(100svh, calc(var(--stage-min) + var(--dock-clear, 96px)));
   border-top: 1px solid var(--line);
   overflow-x: clip;
   transition: opacity 0.9s ease;
@@ -29,7 +34,7 @@ html.intro .home-brain {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: clamp(380px, 38vw, 560px);
+  width: var(--brain-w);
   aspect-ratio: 1000 / 780;
   touch-action: pan-y;
 }
@@ -95,9 +100,6 @@ html.intro .home-brain {
 .home-brain .n-cat {
   left: 30%;
   top: 86%;
-}
-.home-brain .mk {
-  display: none;
 }
 
 /* the two boxes */
@@ -269,8 +271,12 @@ html.intro .home-brain {
   }
 }
 
-/* small screens: a column, the brain on top and the four items stacked, each with its short stem and plus mark */
+/* small screens: a column, the brain on top and the four items stacked, each hanging from a short stem (no marks: nothing here is touched on a
+   phone but the two boxes, and the stems alone say the items belong to the brain) */
 @media (max-width: 899px) {
+  .home-brain {
+    min-height: 100svh;
+  }
   .home-brain .stage {
     position: static;
     display: flex;
@@ -300,45 +306,21 @@ html.intro .home-brain {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-top: 58px;
+    padding-top: 44px;
   }
+  /* the stem: 34 px of line and 10 px of air before the item, as the wide layout's lines stop short of theirs */
   .home-brain .node::before {
     content: "";
     position: absolute;
     left: 50%;
     top: 0;
-    height: 30px;
+    height: 34px;
     width: 1px;
     background: rgb(var(--ink-rgb) / 0.35);
   }
-  .home-brain .mk {
-    display: block;
-    position: absolute;
-    left: 50%;
-    top: 30px;
-    width: 22px;
-    height: 22px;
-    margin-left: -11px;
-    border: 1px solid rgb(var(--ink-rgb) / 0.6);
-    background: var(--ground);
-  }
-  .home-brain .mk::before,
-  .home-brain .mk::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    background: rgb(var(--ink-rgb) / 0.6);
-  }
-  .home-brain .mk::before {
-    width: 9px;
-    height: 1px;
-    margin: -0.5px 0 0 -4.5px;
-  }
-  .home-brain .mk::after {
-    width: 1px;
-    height: 9px;
-    margin: -4.5px 0 0 -0.5px;
+  /* and 10 px of air under the item above, so a stem never seems to hang from it */
+  .home-brain .node + .node {
+    margin-top: 10px;
   }
   .home-brain .box {
     width: 100%;

@@ -102,6 +102,39 @@ export function nextCommit(onWake: (wake: () => void) => void): Promise<void> {
   });
 }
 
+// ---- guard
+
+const noop = () => undefined;
+
+/**
+ * Wraps `document.startViewTransition` once, so that every transition that is made, adopted by a change or not (the router's own for an in-page move,
+ * one that a newer change skipped, one that the skip hold or the failsafe let go), has a handler on its three promises: a skipped transition rejects
+ * `ready` and `updateCallbackDone` with an AbortError, and with no handler the browser reports "Uncaught (in promise)". The promises are the browser's own and are
+ * handed on unchanged (a change's own handlers still see the rejections). It sits under `captureNextTransition`, which wraps whatever it finds and puts that back.
+ * Returns the function that takes the guard off; nothing happens where the API is missing or the guard is already on.
+ */
+export function guardViewTransitions(doc: Document = document): () => void {
+  if (typeof doc.startViewTransition !== "function") return noop;
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- called back with `doc` as `this`
+  const original = doc.startViewTransition;
+  if ((original as { guarded?: boolean }).guarded) return noop;
+  const hadOwn = Object.prototype.hasOwnProperty.call(doc, "startViewTransition");
+  const guarded = ((...args: Parameters<Document["startViewTransition"]>) => {
+    const t = original.apply(doc, args);
+    t.ready.catch(noop);
+    t.updateCallbackDone.catch(noop);
+    t.finished.catch(noop);
+    return t;
+  }) as Document["startViewTransition"] & { guarded?: boolean };
+  guarded.guarded = true;
+  doc.startViewTransition = guarded;
+  return () => {
+    if (doc.startViewTransition !== guarded) return;
+    if (hadOwn) doc.startViewTransition = original;
+    else delete (doc as { startViewTransition?: unknown }).startViewTransition;
+  };
+}
+
 // ---- capture
 
 export type ViewTransitionLike = ReturnType<Document["startViewTransition"]>;

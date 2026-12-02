@@ -153,8 +153,7 @@ export const HEAD_GAP = 8;
  * 120 px minimum, or its top padding (20 px under 700 px wide, else 4% of the width from 28 to 56),
  * the title (`--t-title`: 2.4% of the width from 24 to 38 px, line height 0.84), the 10 px gap, the 13 px
  * meta line (line height 1.3, 16.9 px) and 22 px under it. It matches the measured header to the pixel
- * at 1440 and 2560 wide (round 7 follow-ups, Task 25: the shelf in a home box is fitted with this guess, as
- * there is no header there, and the open page's fit must be the same picture, so the move has no jump at its end).
+ * at 1440 and 2560 wide, so the first fit (before the header has been measured) is the one the measured header gives.
  */
 export function headGuess(vw: number): number {
   const pad = vw < 700 ? 20 : clamp(0.04 * vw, 28, 56);
@@ -164,8 +163,7 @@ export function headGuess(vw: number): number {
 
 /**
  * The header's bottom to fit the shelf under: the measured one, unless it is the guess to within a pixel (a fraction the guess
- * rounds the other way at some widths), in which case the guess. The box fits with the guess (it has no header) and the open page
- * fits with this, so the picture does not change by a pixel between the box and the move's first frame at any width.
+ * rounds the other way at some widths), in which case the guess, so the picture does not change by a pixel when the measure arrives, at any width.
  */
 export function settleHead(measured: number, guess: number): number {
   return Math.abs(measured - guess) <= 1 ? guess : measured;

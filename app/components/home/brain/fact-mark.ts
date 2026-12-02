@@ -7,3 +7,8 @@ export function factMark(title: string): string {
     .map((word) => [...word][0] ?? "");
   return letters.join("").toUpperCase();
 }
+
+/** Whether a picture has already failed: it has finished loading and has no width (an error that came before the page was hydrated is never heard). */
+export function imageFailed(img: { complete: boolean; naturalWidth: number }): boolean {
+  return img.complete && img.naturalWidth === 0;
+}

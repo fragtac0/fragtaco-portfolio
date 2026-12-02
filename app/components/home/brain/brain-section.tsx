@@ -28,7 +28,7 @@ type BrainSectionProps = {
  * "Inside my head": the home page's second section. A brain drawn in particles with four branches off it: the two boxes (what I'm
  * reading, what I'm watching: real buttons that open the shelf and the wall) and two facts (Valorant rank, cat dad). On a wide screen
  * the boxes and facts stand round the brain and thin lines tie them to it (brain-links.tsx); under 900 px the section is a column, the
- * brain on top and the four items stacked, each with a short stem and a plus mark. The server renders everything but the picture and
+ * brain on top and the four items stacked, each hanging from a short stem. The server renders everything but the picture and
  * the lines, so with no JavaScript the section is whole, in a sensible order: the heading, the two boxes, then the two facts.
  */
 function BrainSection({ books, videos, brain, onOpen, onNear, blocked = false, covered = false }: BrainSectionProps) {
@@ -58,19 +58,15 @@ function BrainSection({ books, videos, brain, onOpen, onNear, blocked = false, c
         <BrainLinks stageRef={stageRef} brainRef={brainRef} />
 
         <div className="node n-read" {...branch("read")}>
-          <span className="mk" aria-hidden="true" />
           <InterestBox kind="reading" books={books} videos={videos} onOpen={onOpen} buttonRef={readRef} />
         </div>
         <div className="node n-watch" {...branch("watch")}>
-          <span className="mk" aria-hidden="true" />
           <InterestBox kind="watching" books={books} videos={videos} onOpen={onOpen} buttonRef={watchRef} />
         </div>
         <div className="node n-rank" {...branch("rank")}>
-          <span className="mk" aria-hidden="true" />
           <BrainFact fact={brain.rank} standIn="chip" />
         </div>
         <div className="node n-cat" {...branch("cat")}>
-          <span className="mk" aria-hidden="true" />
           <BrainFact fact={brain.cat} standIn="cat" />
         </div>
       </div>

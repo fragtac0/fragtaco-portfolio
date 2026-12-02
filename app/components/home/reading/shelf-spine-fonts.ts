@@ -25,7 +25,7 @@ export type FontCap = {
   reached: Promise<void>;
   /** The layer is (not) waiting for the shelf: the clock runs while it is, and starts over if it was left. */
   waiting(on: boolean): void;
-  /** The layer is open (not growing) and waits for the shelf: starts the shorter leg, `OPEN_FONT_LEG_MS`. */
+  /** The layer is open (the slide is over) and waits for the shelf: starts the shorter leg, `OPEN_FONT_LEG_MS`. */
   urgent(on: boolean): void;
   stop(): void;
 };

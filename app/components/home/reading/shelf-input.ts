@@ -38,7 +38,7 @@ export type ShelfInputHandlers = {
   enter: () => void;
   /** The window was resized while running. */
   resize: () => void;
-  /** The frame loop is running, docked or not. */
+  /** The frame loop is running. */
   live: () => boolean;
 };
 

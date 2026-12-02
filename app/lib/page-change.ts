@@ -26,6 +26,7 @@ import {
   beginReveal,
   captureNextTransition,
   commitCount,
+  committedPathname,
   endReveal,
   skipReveal,
   startReveal,
@@ -37,7 +38,7 @@ import {
   type ViewTransitionLike,
 } from "./change-state";
 
-export { getReveal, isPageSettled, pageCommitted, subscribeReveal, subscribeSettled, type Reveal } from "./change-state";
+export { getReveal, guardViewTransitions, isPageSettled, pageCommitted, subscribeReveal, subscribeSettled, type Reveal } from "./change-state";
 export { FADE_MS, FADE_REDUCED_MS, planChange, planNow, type ChangeEnv, type ChangeKind, type ChangePlan } from "./change-plan";
 
 /**
@@ -171,15 +172,22 @@ export function open(plan: ChangePlan) {
 }
 export type Change = ReturnType<typeof open>;
 
+/** The pathname of an address: without its query and hash. */
+export const pathOf = (to: string) => to.split(/[?#]/)[0];
+
 /**
  * The router will make the view transition itself (once the destination's loaders are done, with the
- * old page live): take it when it does. A commit with no transition (a redirect, the same place, a
- * failed load) ends the change.
+ * old page live): take it when it does. A commit of the destination's own page with no transition (the same
+ * place, a failed load) ends the change. Only that commit: a transition that a newer change skipped still
+ * runs its update step and commits its own page, and that commit is not this change's (it must not end it
+ * and leave the router's transition for this one to nobody). A redirect to another page is not ended here:
+ * the router starts its transition for the page it lands on, and this takes that one.
  */
-export function captureRouterTransition(c: Change) {
+export function captureRouterTransition(c: Change, to: string) {
+  const path = pathOf(to);
   const restore = captureNextTransition((t) => c.adopt(t));
   const offCommit = onCommit(() => {
-    if (!c.hasTransition()) c.over();
+    if (!c.hasTransition() && committedPathname() === path) c.over();
   });
   c.onCleanup(() => {
     restore();
@@ -253,7 +261,7 @@ export function changePage(navigate: NavigateFunction, to: string): Promise<void
   }
   const fromDock = focusInDock(); // a keyboard user who picked a dock tab keeps their place (dock-focus.ts)
   const c = open(plan);
-  captureRouterTransition(c);
+  captureRouterTransition(c, to);
   try {
     // a navigation that fails ends the change now, not at the failsafe
     go(true).catch(() => c.over());

@@ -10,11 +10,9 @@ export function headClearPx(headBottom: number, layerTop: number): number {
  * layer's top (the window the open page fills), so the first row starts under the heading's title and count however
  * tall they are (a heading that wraps, a larger text size) instead of at a guessed offset.
  *
- * The grid lives in the box's scene element, which is carried into the layer when it opens, so there is no layer (and
- * no header) when this runs first. The header is looked up on every measure, and a measure runs when the scroller
- * changes size (box to window: the layer has arrived), when the header changes size and when the window does. The
- * measure is taken from the layer, not from the scroller, which mid-move sits in a scaled frame. layer.css falls back
- * to its estimate until a measure has run. No React state.
+ * The header is a sibling of the scene the grid lives in, so it is looked up on every measure, and a measure runs when the
+ * scroller changes size, when the header changes size and when the window does. The measure is taken from the layer, not from
+ * the scroller, which sits in the layer as it slides. layer.css falls back to its estimate until a measure has run. No React state.
  */
 export function useHeadClear(scrollRef: RefObject<HTMLElement>) {
   useEffect(() => {

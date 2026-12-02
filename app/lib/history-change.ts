@@ -123,13 +123,13 @@ export function watchHistory(): () => void {
       return;
     }
     whenRouterHasData(router, path, (info) => {
-      if (info?.viewTransitionOpts) captureRouterTransition(c);
+      if (info?.viewTransitionOpts) captureRouterTransition(c, path);
       else startOwnTransition(c);
     });
     // a newer change, or the end of this one, stops the wait
     c.onCleanup(() => stopWaiting());
-    // a commit with no transition of any kind ends the change
-    c.onCleanup(onCommit(() => !c.hasTransition() && c.over()));
+    // a commit of the target page with no transition of any kind ends the change
+    c.onCleanup(onCommit(() => committedPathname() === path && !c.hasTransition() && c.over()));
   };
   // capture: ahead of the router's own listener
   window.addEventListener("popstate", onPop, { capture: true });

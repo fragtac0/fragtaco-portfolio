@@ -1,16 +1,18 @@
 /**
  * Gives back the press the browser loses during a page change. While a change fades, the dock is captured under its own
  * `view-transition-name` and is not hit-testable (`elementFromPoint` answers the root element), so a press on a dock tab lands on <html>
- * and nothing happens, however the pictures are set (page-transition.css). This finds that press and makes it work:
+ * and nothing happens, however the pictures are set (page-transition.css). This finds that press and makes it work, for the dock and only for the dock:
  *
- * - on a `pointerdown` that lands on <html> or <body> while a change shows its pictures, the change is finished at once (`finishShowingChange`: the
- *   transition skips to its end, the new page is live; it ends the usual way). Any other press is left alone and the fade runs on;
+ * - on a `pointerdown` that lands on <html> or <body> inside the dock's box (its bounding rectangle, which stays measurable while it is captured) while a
+ *   change shows its pictures, the change is finished at once (`finishShowingChange`: the transition skips to its end, the new page is live; it ends the
+ *   usual way). A press anywhere else (empty page space, a scrollbar, a thing of the page) is left alone: it does not cut the fade short and is not touched;
  * - the `click` that follows that press (same pointer, within `CLICK_WINDOW_MS`, within `CLICK_SLOP_PX`) is also on <html> (down on the root, up on the new
  *   tab), so it is stopped, the point is hit-tested again now that the pictures are going or gone (on the transition's end and on every animation frame, for at
- *   most `GIVE_UP_MS`), and the nearest interactive element is clicked once. If nothing real is found in time, nothing happens.
+ *   most `GIVE_UP_MS`), and the link found there is clicked once, but only when it is a link of the dock to a page of this site (`dockPageLink`): never a link
+ *   that opens a new tab or another site (the dock's social links), never anything outside the dock. If nothing fitting is found in time, nothing happens.
  *
- * Nothing is ever swallowed that a page could have used: a click whose own target is a real element is not touched, and a press is never prevented.
- * The keyboard needs none of this (focus is not hit-tested). The decisions are pure functions; `watchPresses` is the wiring.
+ * A click whose own target is a real element is not touched, and a press is never prevented. The keyboard needs none of this (focus is not hit-tested).
+ * The decisions are pure functions; `watchPresses` is the wiring.
  */
 import { finishShowingChange } from "./page-change";
 
@@ -20,8 +22,9 @@ export const CLICK_WINDOW_MS = 700;
 export const CLICK_SLOP_PX = 8;
 /** The second hit test gives up this long after the click (ms). */
 export const GIVE_UP_MS = 300;
-/** What a click activates: the nearest of these above the element found. */
-export const INTERACTIVE = 'a[href], button, [role="button"], input, summary, label';
+/** The dock (site-nav.tsx): the header that holds the pill, and the pill itself, whose box is where a lost press is given back. */
+export const DOCK = "header[data-site-nav]";
+export const DOCK_BOX = "[data-dock-glass]";
 
 export interface Press {
   x: number;
@@ -43,9 +46,42 @@ export function isFollowingClick(press: Press, click: { clientX: number; clientY
   return now - press.t <= CLICK_WINDOW_MS && Math.hypot(click.clientX - press.x, click.clientY - press.y) <= CLICK_SLOP_PX;
 }
 
-/** Pure: the nearest interactive element at or above `el`, or null. */
-export function interactiveAncestor(el: { closest?: (selector: string) => unknown } | null): unknown {
-  return el && typeof el.closest === "function" ? (el.closest(INTERACTIVE) ?? null) : null;
+export interface Rect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** Pure: is the point inside the rectangle (a missing rectangle holds nothing)? */
+export function pointInRect(x: number, y: number, rect: Rect | null): boolean {
+  return rect !== null && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+}
+
+/** The slice of an element that `dockPageLink` reads. */
+export interface LinkLike {
+  closest?: (selector: string) => unknown;
+  href?: string;
+  target?: string;
+  hasAttribute?: (name: string) => boolean;
+}
+
+/**
+ * Pure: the link to click for the element found at a lost press, or null. Only a link inside the dock that goes to a page of this site (`origin`) and
+ * opens in this tab (no `target` but `_self`, no `download`): the dock's page tabs, and not its social links, which open another site in a new tab.
+ */
+export function dockPageLink(found: LinkLike | null, origin: string): LinkLike | null {
+  if (!found || typeof found.closest !== "function") return null;
+  const link = found.closest("a[href]") as LinkLike | null;
+  if (!link || typeof link.closest !== "function" || !link.closest(DOCK)) return null;
+  if (link.target && link.target !== "_self") return null;
+  if (link.hasAttribute?.("download")) return null;
+  try {
+    if (new URL(link.href ?? "", origin).origin !== origin) return null;
+  } catch {
+    return null;
+  }
+  return link;
 }
 
 /** What the wiring needs from the page, so a test can give it fakes. */
@@ -54,6 +90,10 @@ export interface PressEnv {
   body: unknown;
   /** `document.elementFromPoint`. */
   elementAt(x: number, y: number): unknown;
+  /** The dock's box (its pill's bounding rectangle), or null when there is no dock. */
+  dockRect(): Rect | null;
+  /** This site's origin. */
+  origin: string;
   /** Calls `fn` on the next animation frame. */
   nextFrame(fn: () => void): void;
   now(): number;
@@ -66,6 +106,8 @@ export function pageEnv(): PressEnv {
     root: document.documentElement,
     body: document.body,
     elementAt: (x, y) => document.elementFromPoint(x, y),
+    dockRect: () => document.querySelector(DOCK_BOX)?.getBoundingClientRect() ?? null,
+    origin: window.location.origin,
     nextFrame: (fn) => void requestAnimationFrame(fn),
     now: () => performance.now(),
     finish: finishShowingChange,
@@ -84,6 +126,7 @@ export function watchPresses(target: Target = window, env: () => PressEnv = page
     press = null;
     const here = env();
     if (!isLostHit(p.target, here.root, here.body)) return; // a press that landed on the page works as it is
+    if (!pointInRect(p.clientX, p.clientY, here.dockRect())) return; // the dock is the one thing the browser loses: any other press is the page's
     const ended = here.finish();
     if (ended) press = { x: p.clientX, y: p.clientY, t: here.now(), pointerId: p.pointerId, ended: ended.then(() => undefined, () => undefined) };
   };
@@ -106,8 +149,8 @@ export function watchPresses(target: Target = window, env: () => PressEnv = page
       const found = here.elementAt(x, y);
       if (!isLostHit(found, here.root, here.body)) {
         over = true;
-        const el = interactiveAncestor(found as { closest?: (s: string) => unknown });
-        if (el && typeof (el as { click?: () => void }).click === "function") (el as { click: () => void }).click(); // once
+        const el = dockPageLink(found as LinkLike, here.origin) as { click?: () => void } | null;
+        if (el && typeof el.click === "function") el.click(); // once
         return;
       }
       if (here.now() >= deadline) {

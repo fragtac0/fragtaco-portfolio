@@ -11,25 +11,25 @@ type ReadingSceneProps = {
   /** Null on the server and until HomePage has created it on the client. */
   engine: ShelfEngine | null;
   books: SiteBook[];
-  /** The shelf's loop runs: its box is on screen (or the layer is open) and the tab is visible. */
+  /** The shelf's loop runs: the layer it is in is up. */
   run: boolean;
   /** The layer is not closed (it is opening, open or closing): the plain grid, if the shelf has fallen back to it, is shown. */
   open: boolean;
-  /** The layer is open and still (not moving): the dot field moves. In the box and during the move it is held still. */
+  /** The layer is open and still (the slide is over): the dot field moves. During the slide it is held still. */
   settled: boolean;
-  /** Called when the shelf's first frame is drawn into its box (every run's first frame; the box fades the scene in once). */
+  /** Called when the shelf's first frame is drawn (every run's first frame; the layer fades the scene in once). */
   onDrawn: () => void;
-  /** The shelf cannot draw (no WebGL2, a failed start or a lost context): the box shows its flat preview instead. */
+  /** The shelf cannot draw (no WebGL2, a failed start or a lost context): the plain grid of covers stays for good. */
   onPlain: () => void;
-  /** This opening gave up on 3D (a click that would not wait for a scene that was not ready, or a layer open too long on one): the plain grid shows until the layer is gone, then the box holds the live scene again. */
+  /** This opening gave up on 3D (a layer open too long on a scene that had not drawn): the plain grid shows until the layer is gone; the next opening tries the scene again. */
   gaveUp: boolean;
 };
 
 /**
- * The reading pane's DOM, which lives for as long as the page: in the home box (where the shelf is drawn small and docked)
- * and, moved there as a whole by the layer, in the open layer (layer/move-driver.ts). The engine draws into the host and drives
+ * The reading pane's DOM. It is made when the layer opens and goes with it (so the shelf draws only while its layer is up), and sits
+ * on the layer's stage (layer/interest-layer.tsx). The engine draws into the host and drives
  * the note through the elements it is handed; this component only provides them, starts and stops the engine with `run`, and
- * registers the hooks Esc uses to close an open book before the layer. While its box is on screen the engine prepares urgently.
+ * registers the hooks Esc uses to close an open book before the layer. While the layer is up the engine prepares urgently.
  * `onDrawn` is called when the shelf's first frame is drawn (the books stand in place at once); with no 3D shelf (no WebGL2, a
  * failed start or a lost context) `onPlain` is called and the plain grid is shown, but only while the layer is open; `gaveUp` shows the grid for one opening and calls nothing.
  */
@@ -63,14 +63,14 @@ function ReadingScene({
   // flip back from the grid to the 3D scene within the opening. The scene is made again when the layer is gone.
   const grid = fallback || gaveUp;
 
-  // The box is on screen: do not yield to idle time while the shelf is prepared.
+  // The layer is up: do not yield to idle time while the shelf is prepared.
   useEffect(() => {
     if (grid || !engine || !run) return;
     engine.setUrgent(true);
     return () => engine.setUrgent(false);
   }, [engine, run, grid]);
 
-  // the shelf cannot draw: the box shows its flat preview
+  // the shelf cannot draw: the layer is told, and shows the plain grid
   const plain = useRef(onPlain);
   useEffect(() => {
     plain.current = onPlain;
@@ -127,8 +127,8 @@ function ReadingScene({
     };
   }, [engine, run, grid]);
 
-  // the dot field behind the row moves only while the layer is open and still (and the tab visible): in the box and during the
-  // move it is held where its first picture drew it, so nothing in the picture changes between the box and the move; a still frame is drawn at once
+  // the dot field behind the row moves only while the layer is open and still (and the tab visible): during the slide it is held
+  // where its first picture drew it, so nothing in the picture changes while the layer moves; a still frame is drawn at once
   useDotField(dotsRef, settled && !grid, !grid);
 
   if (grid) return open ? <ReadingFallback books={books} /> : null;

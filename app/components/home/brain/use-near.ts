@@ -46,6 +46,30 @@ export function createNearGate(
   };
 }
 
+export type NearTimers = {
+  afterSettled: (quietMs: number, fn: () => void) => () => void;
+  whenIdle: (cb: () => void, timeoutMs?: number) => () => void;
+};
+
+/**
+ * How a box's callback is deferred: in idle time (at the latest `NEAR_IDLE_TIMEOUT_MS` later), and for a page that arrived through a
+ * page change also only after the change is over and `ARRIVAL_QUIET_MS` have passed. Returns one cancel that stops whichever step is
+ * waiting, the idle one too: a callback never runs after its cancel.
+ */
+export function nearSchedule(timers: NearTimers, arriving: boolean): (run: () => void) => () => void {
+  return (run) => {
+    if (!arriving) return timers.whenIdle(run, NEAR_IDLE_TIMEOUT_MS);
+    let cancelIdle = () => {};
+    const cancelQuiet = timers.afterSettled(ARRIVAL_QUIET_MS, () => {
+      cancelIdle = timers.whenIdle(run, NEAR_IDLE_TIMEOUT_MS);
+    });
+    return () => {
+      cancelQuiet();
+      cancelIdle();
+    };
+  };
+}
+
 /**
  * Each scene starts preparing, once, in idle time, when its box is near: the one warming that happens before a layer is opened. It builds
  * (the shelf's three.js scene, the wall's context and atlas) but draws nothing; the box itself is a flat picture.
@@ -62,13 +86,7 @@ export function useNear(
   useEffect(() => {
     // Mounted in the middle of a page change: nothing here is needed yet, and the hero's start comes first.
     const arriving = !isPageSettled();
-    const gate = createNearGate(
-      (run) =>
-        arriving
-          ? afterSettled(ARRIVAL_QUIET_MS, () => void whenIdle(run, NEAR_IDLE_TIMEOUT_MS))
-          : whenIdle(run, NEAR_IDLE_TIMEOUT_MS),
-      (kind) => latest.current.onNear(kind),
-    );
+    const gate = createNearGate(nearSchedule({ afterSettled, whenIdle }, arriving), (kind) => latest.current.onNear(kind));
     const kindOf = new Map<Element, LayerKind>();
     const io = new IntersectionObserver(
       (entries) => {

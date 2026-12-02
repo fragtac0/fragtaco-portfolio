@@ -52,9 +52,9 @@
   --panel-ms: 700ms;
   --ease-panel: cubic-bezier(0.65, 0, 0.35, 1);
 
-  /* where the painting ends: the top of the home section's Eclipse ground (placement 2, about rgb(11, 11, 10) across its
-     first rows, a little under --ground), so the hero's lower edge fades into it with no line (hero.css .hero-edge) */
-  --hero-seam-rgb: 11 11 10;
+  /* where the painting ends: the plain ground of the brain section under it (--ground, as a channel triple), so the hero's lower edge
+     fades into it with no line (hero.css .hero-edge; hero-edge.test.ts keeps it equal to --ground) */
+  --hero-seam-rgb: 14 14 13;
 
   /* the night of the Mars map (round 7, spec 9.2): the fade toward the far edge and the sides, and the darkening toward the corners, as a channel triple (rgb(var(--map-night) / 0.45)) */
   --map-night: 12 11 10;

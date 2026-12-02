@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { factMark } from "./fact-mark";
+import { factMark, imageFailed } from "./fact-mark";
 
 describe("factMark", () => {
   it("is the first character of the first two words, in capitals", () => {
@@ -12,5 +12,13 @@ describe("factMark", () => {
     expect(factMark("Radiant")).toBe("R");
     expect(factMark("  spaced   out ")).toBe("SO");
     expect(factMark("")).toBe("");
+  });
+});
+
+describe("imageFailed", () => {
+  it("is true for a picture that has finished with no width, and false while it loads or when it has one", () => {
+    expect(imageFailed({ complete: true, naturalWidth: 0 })).toBe(true);
+    expect(imageFailed({ complete: false, naturalWidth: 0 })).toBe(false);
+    expect(imageFailed({ complete: true, naturalWidth: 104 })).toBe(false);
   });
 });

@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
-import { CHARACTER_FONT, CHARACTER_TEXT, characterFontReady, warmCharacterFont } from "./character-font";
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { CHARACTER_FONT, CHARACTER_TEXT, FACE_WAIT_MS, awaitCharacterFont, characterFontReady, warmCharacterFont } from "./character-font";
 
 const fonts = (ready: boolean) => ({ check: vi.fn(() => ready), load: vi.fn(() => Promise.resolve([] as FontFace[])) });
-const timers = () => ({ setTimeout: vi.fn(() => 7), clearTimeout: vi.fn() });
 
 describe("characterFontReady", () => {
   it("asks for Space Mono Bold and the ramp's characters", () => {
@@ -22,38 +22,61 @@ describe("characterFontReady", () => {
 });
 
 describe("warmCharacterFont", () => {
-  it("asks for the face in an idle moment, not at once", () => {
+  it("asks for the face at once: not in an idle moment, not after a timer", () => {
     const f = fonts(false);
-    const idle = vi.fn((cb: () => void) => { void cb; return 3; });
-    warmCharacterFont({ fonts: f, requestIdleCallback: idle, ...timers() });
-    expect(idle).toHaveBeenCalledOnce();
-    // the callback it was given loads the face
-    idle.mock.calls[0][0]();
+    warmCharacterFont(f);
+    expect(f.load).toHaveBeenCalledOnce();
     expect(f.load).toHaveBeenCalledWith(CHARACTER_FONT, CHARACTER_TEXT);
   });
-  it("falls back to a timer where there is no idle callback, and cancels either", () => {
-    const f = fonts(false);
-    const t = timers();
-    const cancel = warmCharacterFont({ fonts: f, ...t });
-    expect(t.setTimeout).toHaveBeenCalledOnce();
-    cancel();
-    expect(t.clearTimeout).toHaveBeenCalledWith(7);
-    const cancelIdle = vi.fn();
-    warmCharacterFont({ fonts: f, requestIdleCallback: () => 5, cancelIdleCallback: cancelIdle, ...timers() })();
-    expect(cancelIdle).toHaveBeenCalledWith(5);
-  });
   it("does nothing if the face is already loaded or there is no font API", () => {
-    const idle = vi.fn(() => 1);
-    warmCharacterFont({ fonts: fonts(true), requestIdleCallback: idle, ...timers() });
-    warmCharacterFont({ requestIdleCallback: idle, ...timers() });
-    expect(idle).not.toHaveBeenCalled();
+    const f = fonts(true);
+    warmCharacterFont(f);
+    warmCharacterFont(undefined);
+    expect(f.load).not.toHaveBeenCalled();
   });
   it("swallows a font that will not load", async () => {
     const f = { check: () => false, load: vi.fn(() => Promise.reject(new Error("no"))) };
-    const idle = vi.fn((cb: () => void) => { void cb; return 1; });
-    warmCharacterFont({ fonts: f, requestIdleCallback: idle, ...timers() });
-    idle.mock.calls[0][0]();
+    warmCharacterFont(f);
     await Promise.resolve();
     expect(f.load).toHaveBeenCalled();
+  });
+  it("is asked for when the app starts (entry.client.tsx), not from a page's effect", () => {
+    const entry = readFileSync(new URL("../entry.client.tsx", import.meta.url), "utf8");
+    expect(entry).toMatch(/warmCharacterFontInBrowser\(\);/);
+    expect(entry.indexOf("warmCharacterFontInBrowser();")).toBeLessThan(entry.indexOf("hydrateRoot("));
+  });
+});
+
+describe("awaitCharacterFont", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  const env = () => ({ setTimeout: (cb: () => void, ms: number) => setTimeout(cb, ms) as unknown as number, clearTimeout: (id: number) => clearTimeout(id) });
+
+  it("resolves true when the face loads and the characters can be drawn", async () => {
+    let ready = false;
+    const f = { check: vi.fn(() => ready), load: vi.fn(() => Promise.resolve().then(() => void (ready = true)).then(() => [] as FontFace[])) };
+    await expect(awaitCharacterFont(f, FACE_WAIT_MS, env())).resolves.toBe(true);
+  });
+  it("resolves false when it fails, or loads nothing that can draw them", async () => {
+    await expect(awaitCharacterFont({ check: () => false, load: () => Promise.reject(new Error("no")) }, FACE_WAIT_MS, env())).resolves.toBe(false);
+    await expect(awaitCharacterFont(fonts(false), FACE_WAIT_MS, env())).resolves.toBe(false);
+  });
+  it("resolves false after the wait when the face has still not come, so the box is never left empty, and ignores it when it comes later", async () => {
+    vi.useFakeTimers();
+    let come = () => {};
+    const f = { check: () => true, load: () => new Promise<FontFace[]>((resolve) => (come = () => resolve([]))) };
+    const result = vi.fn();
+    void awaitCharacterFont(f, FACE_WAIT_MS, env()).then(result);
+    await vi.advanceTimersByTimeAsync(FACE_WAIT_MS - 1);
+    expect(result).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(result).toHaveBeenCalledExactlyOnceWith(false);
+    come();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(result).toHaveBeenCalledOnce();
+  });
+  it("waits about 1.5 s", () => {
+    expect(FACE_WAIT_MS).toBe(1500);
   });
 });

@@ -38,12 +38,12 @@ export default function HomePage({
   navigationItems,
   socialLinks,
 }: HomePageProps) {
-  // the playlist, shuffled once with a fixed seed: the wall, its plain grid and the block's preview all
+  // the playlist, shuffled once with a fixed seed: the wall, its plain grid and the box's picture all
   // show this order, so it is the same on every visit and on the server
   const videos = useMemo(() => wallOrder(playlist), [playlist]);
   const heroRef = useRef<HeroHandle>(null);
   const [nav, dispatchNav] = useReducer(navReducer, "hidden");
-  // The gesture gate: the cards hook keeps heroVisible current; a later task sets layerOpen.
+  // The gesture gate: the cards hook keeps heroVisible current; `setLayerOpen` (the layer's history hook) sets layerOpen.
   const navCtx = useRef<NavContext>({ heroVisible: true, layerOpen: false });
   const dispatch = useCallback(
     (input: NavInput) => dispatchNav({ input, ctx: { ...navCtx.current } }),
