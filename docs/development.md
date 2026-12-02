@@ -105,7 +105,7 @@ Everything the pages show comes from files, so most edits need no code.
 
 | What | Where |
 | --- | --- |
-| Name, roles line, the about card, the credits card (with its Trademarks row) and the brain's two facts | `content/site/home.json` |
+| Name, roles line, the about card, the credits card (the people it thanks, with its Trademarks row) and the brain's two facts | `content/site/home.json` |
 | Books on the shelf (title, author, ISBN, size, colour, optional picture of the spine, note) | `content/site/books.json` |
 | Videos on the home wall and channel subscriber counts | `content/site/videos.json`, written by `yarn sync:videos` (do not edit by hand) |
 | Hero paintings (title, artist, year, blurred placeholder) | `content/site/hero-paintings.json`; the pictures are in `public/paintings/` |

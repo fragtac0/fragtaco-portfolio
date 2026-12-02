@@ -40,18 +40,22 @@ export const CreditsFactSchema = z.object({
   value: z.string().min(1),
 });
 
-export const CreditsSchema = z.object({
+/** A picture served from `public/` (for example `/brain/ascendant-1.webp`). */
+const brainImagePattern = /^\/(?!\/)[A-Za-z0-9_\-./]+\.(png|jpe?g|webp|avif|svg)$/i;
+
+/** One person on the Credits card: at most three links, and a picture that is optional (a tile with the first letter stands in). */
+export const CreditsPersonSchema = z.object({
   name: z.string().min(1),
   role: z.string().min(1),
   blurb: z.string().min(1),
-  note: z.string().min(1),
-  image: z.string().min(1),
-  facts: z.array(CreditsFactSchema).min(1),
-  links: z.array(CreditsLinkSchema).min(1),
+  image: z.string().regex(brainImagePattern, "Expected a path under public/ such as /portraits/ohshin.jpg").optional(),
+  links: z.array(CreditsLinkSchema).max(3),
 });
 
-/** A picture served from `public/` (for example `/brain/ascendant-1.webp`). */
-const brainImagePattern = /^\/(?!\/)[A-Za-z0-9_\-./]+\.(png|jpe?g|webp|avif|svg)$/i;
+export const CreditsSchema = z.object({
+  people: z.array(CreditsPersonSchema).min(1).max(4),
+  facts: z.array(CreditsFactSchema).min(1),
+});
 
 /** One of the two facts on the brain: a title, a note under it and, once there is one, the picture shown at its left (a stand-in is drawn without it). */
 export const BrainFactSchema = z.object({

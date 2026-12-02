@@ -69,7 +69,7 @@ No icon was drawn or edited by hand. The SVG files were checked and carry no edi
 | The hero painting "Curiosity", Horatio Henry Couldery, 1893 (`public/paintings/curiosity.jpg`) | Wikimedia Commons, file "File:Horatio Henry Couldery Curiosity.jpg". The credit on Commons is Bonhams ("by 1893"). The owner decided on 18 November 2026 that the year is 1893. Added on 2 December 2026 | Public domain (marked so on Commons) | The master is the Commons file as it is (2728 by 1899 px). `yarn paintings` makes the 1600 px and 2560 px copies. No retouching is recorded |
 | The hero painting "Rest on the Flight into Egypt", Luc-Olivier Merson, 1879 (`public/paintings/rest-on-the-flight-into-egypt.jpg`) | Wikimedia Commons, file "File:Merson Rest on the Flight into Egypt.jpg", chosen by the owner on 18 November 2026. The painting is held by the Museum of Fine Arts, Boston (18.652, dated 1879 by the museum). The Commons file is a scan of a print, not a photograph of the painting. The museum's own photograph was not taken, as its download sits behind its terms of use. Added on 2 December 2026 | Public domain (marked so on Commons) | The master is the Commons file as it is (2752 by 1502 px). `yarn paintings` makes the 1600 px and 2560 px copies. No retouching is recorded |
 | The hero painting "Daniel in the Lions' Den", Briton Rivière, 1872 (`public/paintings/daniel-in-the-lions-den.jpg`) | Wikimedia Commons, file "File:Daniel in the Lions' Den, by Briton Rivière.jpg". The painting is held by the Walker Art Gallery, Liverpool (WAG 2700). Commons describes this version as cooled and closer to the painting; the owner chose it on 18 November 2026 over the warmed version. Added on 2 December 2026 | Public domain (marked so on Commons) | The master is the Commons file as it is (1600 by 1006 px, the largest Commons offers). `yarn paintings` never enlarges, so its 1600 px and 2560 px copies are both 1600 px wide. No retouching is recorded |
-| The font families named on the Credits card ("Doto, IBM Plex Mono, Space Mono") and the others the site serves | See the two font rows in "Mars tiles" above, which cover all eleven families from the Fontsource packages | SIL Open Font License 1.1 | Nothing in the files |
+| The font families the site serves (the Credits card named three of them until 2 December 2026, night) | See the two font rows in "Mars tiles" above, which cover all eleven families from the Fontsource packages | SIL Open Font License 1.1 | Nothing in the files |
 
 ## What the site's Credits card shows
 
@@ -77,9 +77,7 @@ The card is written in `content/site/home.json` (`credits`). Where each line is 
 
 | Line on the card | Covered by |
 | --- | --- |
-| Ohshin Bhat, "Site architect, original build", and the note that the site began as a fork of ohsh.in (with links to Ohshin's site, GitHub and X) | The owner's own credit. The wording is his to confirm: the card's longer note is still a placeholder in the file |
-| Framework: Remix and React | The packages in `package.json` (Remix, React), under their own licences |
-| Styling: Tailwind CSS | `tailwindcss` in `package.json`, under its own licence |
-| Type: Doto, IBM Plex Mono, Space Mono | "Paintings and fonts" above |
+| Ohshin Bhat, "Design inspiration", and the paragraph that the site began as a fork of his portfolio (with links to his site, ohshin.dev, his GitHub and his X) | The owner's own credit. The paragraph was written for him and is his to change |
+| Nina, "Design inspiration", and the paragraph that the work page takes after her portfolio (with a link to her site, niinale.com) | The owner's own credit. Her site shows no social links, so only the site is linked. Her entry has no photo yet and shows a tile with her first letter. The paragraph was written for him and is his to change |
 | Paintings: Public domain, via Wikimedia Commons | "Paintings and fonts" above |
 | Trademarks: the Riot Games notice | "The home page's brain" above |

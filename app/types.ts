@@ -36,14 +36,19 @@ export interface SiteCreditsFact {
   value: string;
 }
 
-export interface SiteCredits {
+/** One person the Credits card thanks: a name, what they were to the site, a paragraph and up to three links. */
+export interface SiteCreditsPerson {
   name: string;
   role: string;
   blurb: string;
-  note: string;
-  image: string;
-  facts: SiteCreditsFact[];
+  /** A picture served from `public/`; the entry shows a tile with the name's first letter without one. */
+  image?: string;
   links: SiteCreditsLink[];
+}
+
+export interface SiteCredits {
+  people: SiteCreditsPerson[];
+  facts: SiteCreditsFact[];
 }
 
 export interface SiteBrainFact {

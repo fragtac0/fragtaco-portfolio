@@ -1,14 +1,67 @@
-import type { SiteCredits } from "../../../types";
+import { useEffect, useRef, useState } from "react";
+import type { SiteCredits, SiteCreditsPerson } from "../../../types";
 import { creditLinkLabel, creditLinkValue } from "./credit-link";
+import { imageFailed } from "../brain/fact-mark";
 import { inertProps } from "../../../utils/inert";
-import { cardClass, twoLines, type CardShellProps } from "./card-shell";
+import { cardClass, type CardShellProps } from "./card-shell";
 
 type CreditsCardProps = CardShellProps & { credits: SiteCredits };
+
+/**
+ * One person: a small square photo (or, with no photo or one that does not load, a tile with the first letter of the name, the same
+ * size so the entries line up), the name on one line, the role, a paragraph and the links in one row.
+ */
+function CreditsPerson({ person }: { person: SiteCreditsPerson }) {
+  const [broken, setBroken] = useState(false);
+  const picture = person.image && !broken ? person.image : null;
+  // an error that came before hydration was never heard by `onError`: a picture that has finished loading with no width has failed
+  const img = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const el = img.current;
+    if (el && imageFailed(el)) setBroken(true);
+  }, [picture]);
+  return (
+    <section className="cr-person">
+      <div className="cr-head">
+        {picture ? (
+          <img
+            ref={img}
+            className="cr-ph"
+            src={picture}
+            width={52}
+            height={52}
+            alt={person.name}
+            decoding="async"
+            onError={() => setBroken(true)}
+          />
+        ) : (
+          <span className="cr-ph cr-tile" aria-hidden="true">
+            {[...person.name][0]?.toUpperCase()}
+          </span>
+        )}
+        <div>
+          <h2 className="display cr-name">{person.name}</h2>
+          <div className="cr-role">{person.role}</div>
+        </div>
+      </div>
+      <p className="cr-blurb">{person.blurb}</p>
+      {person.links.length > 0 && (
+        <div className="cr-links">
+          {person.links.map((link) => (
+            <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
+              <span>{creditLinkLabel(link.type)}</span>
+              <span>{creditLinkValue(link)}</span>
+            </a>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
 
 /** The left card, "credits". Ported from the mockup's #cardL. */
 export default function CreditsCard({ credits, cardRef, mode, hot }: CreditsCardProps) {
   const open = mode === "open";
-  const [first, second] = twoLines(credits.name);
   return (
     <aside
       ref={cardRef}
@@ -30,44 +83,17 @@ export default function CreditsCard({ credits, cardRef, mode, hot }: CreditsCard
         aria-hidden={!open}
         {...inertProps(!open)}
       >
-        <div className="cr-head">
-          <div
-            className="cr-ph"
-            role="img"
-            aria-label={credits.name}
-            style={{ backgroundImage: `url("${credits.image}")` }}
-          />
-          <div>
-            <h2 className="display">
-              {first}
-              {second && (
-                <>
-                  <br />
-                  {second}
-                </>
-              )}
-            </h2>
-            <div className="cr-role">{credits.role}</div>
-          </div>
-        </div>
-        <p className="cr-blurb">{credits.blurb}</p>
-        <div className="placeholder">{credits.note}</div>
-        <dl className="dl">
+        {credits.people.map((person) => (
+          <CreditsPerson key={person.name} person={person} />
+        ))}
+        <dl className="cr-facts">
           {credits.facts.map((fact) => (
-            <div key={fact.label} className="dl-row">
+            <div key={fact.label} className="cr-fact">
               <dt>{fact.label}</dt>
               <dd>{fact.value}</dd>
             </div>
           ))}
         </dl>
-        <div className="links">
-          {credits.links.map((link) => (
-            <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
-              <span>{creditLinkLabel(link.type)}</span>
-              <span>{creditLinkValue(link)}</span>
-            </a>
-          ))}
-        </div>
       </div>
     </aside>
   );

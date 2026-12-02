@@ -17,7 +17,8 @@ This portfolio uses git-backed content files so routine updates do not require R
 ## Home page (`home.json`)
 
 - `brain`: two facts shown on the brain, `rank` and `cat`, each `{ title, note, image? }`. `image` is a path under `public/` that starts with `/` (for example `/brain/ascendant-1.webp`, which the rank uses). With no `image`, or one that fails to load, the rank shows a two-letter chip and the cat shows an outline of its face.
-- `credits.facts` holds the Credits card's lines. The "Trademarks" line is Riot Games' notice for the Valorant rank badge; tests keep it in place.
+- `credits.people` is the people the Credits card thanks, one to four, each `{ name, role, blurb, image?, links }`. `links` holds up to three `{ type, url }` (`type` is `website`, `github` or `x`) and may be empty. `image` is a path under `public/` that starts with `/` (for example `/portraits/ohshin.jpg`); with no `image`, or one that fails to load, the entry shows a tile with the first letter of the name, the same size as the photo.
+- `credits.facts` holds the Credits card's small lines at the end, each `{ label, value }`. The "Trademarks" line is Riot Games' notice for the Valorant rank badge; tests keep it in place.
 
 ## Work page (`work.json`)
 

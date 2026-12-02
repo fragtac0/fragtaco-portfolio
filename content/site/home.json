@@ -28,25 +28,31 @@
     }
   },
   "credits": {
-    "name": "Ohshin Bhat",
-    "role": "Site architect, original build",
-    "blurb": "This site began as a fork of ohsh.in, built by Ohshin and rebuilt for the cutting room.",
-    "note": "Placeholder for your paragraph about Ohshin and the original build, and why this site exists because of it.",
-    "image": "/portraits/ohshin.jpg",
+    "people": [
+      {
+        "name": "Ohshin Bhat",
+        "role": "Design inspiration",
+        "blurb": "This site began as a fork of Ohshin's own portfolio. Its dot matrix lettering and its dark, quiet ground come from his build, and everything else grew from that start. Thank you for building it in the open.",
+        "image": "/portraits/ohshin.jpg",
+        "links": [
+          { "type": "website", "url": "https://ohshin.dev/" },
+          { "type": "github", "url": "https://github.com/ohshinbhat" },
+          { "type": "x", "url": "https://x.com/ohshinbhat" }
+        ]
+      },
+      {
+        "name": "Nina",
+        "role": "Design inspiration",
+        "blurb": "The work page takes after Nina's portfolio: a logo drawn in characters, a line whose last words keep changing, and work set in a framed grid with small bracketed tags. Seeing hers showed me how mine could look.",
+        "links": [{ "type": "website", "url": "https://niinale.com/" }]
+      }
+    ],
     "facts": [
-      { "label": "Framework", "value": "Remix and React" },
-      { "label": "Styling", "value": "Tailwind CSS" },
-      { "label": "Type", "value": "Doto, IBM Plex Mono, Space Mono" },
       { "label": "Paintings", "value": "Public domain, via Wikimedia Commons" },
       {
         "label": "Trademarks",
         "value": "Valorant and its rank badges are trademarks of Riot Games, Inc. This site is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties."
       }
-    ],
-    "links": [
-      { "type": "website", "url": "https://ohsh.in/" },
-      { "type": "github", "url": "https://github.com/ohshinbhat" },
-      { "type": "x", "url": "https://x.com/ohshinbhat" }
     ]
   }
 }
