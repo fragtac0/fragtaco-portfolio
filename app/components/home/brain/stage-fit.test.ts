@@ -49,10 +49,10 @@ describe("the wide layout on every wide window, short ones included", () => {
   });
 
   it("uses the box widths the stylesheet does", () => {
-    expect(boxWidth(900)).toBe(220);
-    expect(boxWidth(999)).toBe(220);
-    expect(boxWidth(1000)).toBe(240);
-    expect(boxWidth(1440)).toBeCloseTo(316.8, 6);
-    expect(boxWidth(3000)).toBe(320);
+    expect(boxWidth(900)).toBe(240);
+    expect(boxWidth(999)).toBe(240);
+    expect(boxWidth(1000)).toBe(280);
+    expect(boxWidth(1440)).toBeCloseTo(345.6, 6);
+    expect(boxWidth(3000)).toBe(360);
   });
 });

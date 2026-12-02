@@ -25,18 +25,18 @@ describe("vercel.json (the headers of the static files; remix-serve does not app
   });
 
   it("keeps the fonts, scripts and pictures of this site for this site", () => {
-    for (const dir of ["assets", "paintings", "mars", "portraits", "stack"])
+    for (const dir of ["assets", "paintings", "mars", "brain", "portraits", "stack"])
       expect(value(`/${dir}/(.*)`, "Cross-Origin-Resource-Policy"), dir).toBe("same-origin");
   });
 
   it("lets a returning visitor keep the pictures of public/ for a day instead of asking about each one on every visit (Task 35)", () => {
-    for (const dir of ["paintings", "mars", "portraits", "stack"])
+    for (const dir of ["paintings", "mars", "brain", "portraits", "stack"])
       expect(value(`/${dir}/(.*)`, "Cache-Control"), dir).toBe("public, max-age=86400, stale-while-revalidate=604800");
   });
 
   it("leaves the hashed files under /assets/ and every other path to Vercel's own caching (a year, immutable, for the hashed files)", () => {
     const withCache = config.headers.filter((r) => r.headers.some((h) => h.key.toLowerCase() === "cache-control")).map((r) => r.source);
-    expect(withCache.sort()).toEqual(["/mars/(.*)", "/paintings/(.*)", "/portraits/(.*)", "/stack/(.*)"]);
+    expect(withCache.sort()).toEqual(["/brain/(.*)", "/mars/(.*)", "/paintings/(.*)", "/portraits/(.*)", "/stack/(.*)"]);
     expect(value("/assets/(.*)", "Cache-Control")).toBeUndefined();
     expect(value("/(.*)", "Cache-Control")).toBeUndefined();
   });

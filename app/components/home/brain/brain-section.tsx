@@ -3,7 +3,7 @@ import { inertProps } from "../../../utils/inert";
 import type { SiteBook, SiteBrain, SiteVideo } from "../../../types";
 import type { LayerKind } from "../layer/layer-state";
 import "./brain.css";
-import BrainCanvas from "./brain-canvas";
+import BrainVideo from "./brain-video";
 import BrainFact from "./brain-fact";
 import BrainLinks from "./brain-links";
 import type { BranchId } from "./brain-branches";
@@ -20,16 +20,16 @@ type BrainSectionProps = {
   onNear: (kind: LayerKind) => void;
   /** A hero card is open over the page: the section is out of the tab order until it closes. */
   blocked?: boolean;
-  /** An open layer covers the page: the brain draws nothing under it. */
+  /** An open layer covers the page: the brain's video pauses under it. */
   covered?: boolean;
 };
 
 /**
- * "Inside my head": the home page's second section. A brain drawn in particles with four branches off it: the two boxes (what I'm
+ * "Inside my head": the home page's second section. A brain, a pre-made loop of it drawn in particles, with four branches off it: the two boxes (what I'm
  * reading, what I'm watching: real buttons that open the shelf and the wall) and two facts (Valorant rank, cat dad). On a wide screen
  * the boxes and facts stand round the brain and thin lines tie them to it (brain-links.tsx); under 900 px the section is a column, the
- * brain on top and the four items stacked, each hanging from a short stem. The server renders everything but the picture and
- * the lines, so with no JavaScript the section is whole, in a sensible order: the heading, the two boxes, then the two facts.
+ * brain on top and the four items stacked, each hanging from a short stem. The server renders everything but the lines (the brain is its
+ * poster until the video plays), so with no JavaScript the section is whole, in a sensible order: the heading, the two boxes, then the two facts.
  */
 function BrainSection({ books, videos, brain, onOpen, onNear, blocked = false, covered = false }: BrainSectionProps) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -52,7 +52,7 @@ function BrainSection({ books, videos, brain, onOpen, onNear, blocked = false, c
     <section className="home-brain" id="below" aria-labelledby="brain-title" {...inertProps(blocked)}>
       <div ref={stageRef} className="stage">
         <div ref={brainRef} className="brain">
-          <BrainCanvas covered={covered} />
+          <BrainVideo covered={covered} />
           <h2 id="brain-title">Inside my head</h2>
         </div>
         <BrainLinks stageRef={stageRef} brainRef={brainRef} />

@@ -1,4 +1,4 @@
-import { BRAIN_H, BRAIN_W } from "./brain-shape";
+import { BRAIN_H, BRAIN_W } from "./brain-box";
 
 /**
  * Whether the wide layout fits a window. It places the items by percentages of a stage that is as tall as the window (less the room the dock
@@ -19,11 +19,11 @@ export const SPOTS = {
   rank: { x: 0.7, y: 0.14 },
   cat: { x: 0.3, y: 0.86 },
 } as const;
-/** The heading under the brain: 20 px below it, 18 px tall. A fact is 52 px tall (its icon). A box is about 256 px tall. */
+/** The heading under the brain: 20 px below it, 18 px tall. A fact is 52 px tall (its icon). A box is 196 px tall. */
 export const HEADING_GAP = 20;
 export const HEADING_H = 18;
 export const FACT_H = 52;
-export const BOX_H = 256;
+export const BOX_H = 196;
 /** A little room kept between the heading and the cat fact, beyond touching. */
 export const CUSHION = 4;
 /** The widths used for the overlap check: the heading, a fact (its icon, gap and the longest text) and a box (brain.css `.box`). */
@@ -36,8 +36,8 @@ const clamp = (lo: number, v: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 export const brainWidth = (vw: number): number => clamp(BRAIN_MIN_W, vw * BRAIN_VW, BRAIN_MAX_W);
 export const brainHeight = (w: number): number => (w * BRAIN_H) / BRAIN_W;
-/** A box's width: 220 px between 900 and 999, else `clamp(240px, 22vw, 320px)`. */
-export const boxWidth = (vw: number): number => (vw < 1000 ? 220 : clamp(240, vw * 0.22, 320));
+/** A box's width: 240 px between 900 and 999, else `clamp(280px, 24vw, 360px)` (brain.css `.box`). */
+export const boxWidth = (vw: number): number => (vw < 1000 ? 240 : clamp(280, vw * 0.24, 360));
 
 /**
  * The least stage height at which the cat fact (centred at `SPOTS.cat.y` of it) clears the heading under the brain (centred in the stage):

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BRAIN_SEED, LINES_NARROW, LINES_WIDE, buildParticles, lineCountFor, placeParticles } from "./brain-particles";
+import { BRAIN_SEED, LINES, buildParticles, placeParticles } from "./brain-particles";
 import { BRAIN_H, BRAIN_W, insideOutline } from "./brain-shape";
 import { seededRandom } from "./seeded";
 
@@ -67,10 +67,9 @@ describe("buildParticles", () => {
     }
   });
 
-  it("is about 19,000 lines on a wide screen and half that on a narrow one", () => {
-    expect(lineCountFor(false)).toBe(LINES_WIDE);
-    expect(lineCountFor(true)).toBe(LINES_NARROW);
-    expect(buildParticles(seededRandom(BRAIN_SEED), LINES_WIDE).count).toBe(23000);
+  it("is 19,000 lines and 4,000 fill particles", () => {
+    expect(LINES).toBe(19000);
+    expect(buildParticles(seededRandom(BRAIN_SEED), LINES).count).toBe(23000);
   });
 });
 
@@ -78,14 +77,14 @@ describe("placeParticles", () => {
   const p = buildParticles(seededRandom(BRAIN_SEED), 3000);
 
   it("places each particle by the brain's scale and the canvas's padding", () => {
-    const placed = placeParticles(p, 0.5, 24, 1);
+    const placed = placeParticles(p, 0.5, 24, 30, 1);
     expect(placed.x[0]).toBeCloseTo(p.ux[0] * 0.5 + p.nx[0] * p.spread[0] + 24, 4);
-    expect(placed.y[0]).toBeCloseTo(p.uy[0] * 0.5 + p.ny[0] * p.spread[0] + 24, 4);
+    expect(placed.y[0]).toBeCloseTo(p.uy[0] * 0.5 + p.ny[0] * p.spread[0] + 30, 4);
   });
 
   it("draws a particle as a square of at least one device pixel, larger at a higher pixel ratio", () => {
-    const one = placeParticles(p, 0.5, 24, 1);
-    const two = placeParticles(p, 0.5, 24, 2);
+    const one = placeParticles(p, 0.5, 24, 24, 1);
+    const two = placeParticles(p, 0.5, 24, 24, 2);
     for (let i = 0; i < p.count; i++) {
       expect(one.side[i]).toBeGreaterThanOrEqual(1);
       expect(two.side[i]).toBeGreaterThanOrEqual(one.side[i]);

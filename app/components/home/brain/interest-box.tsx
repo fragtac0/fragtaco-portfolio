@@ -2,8 +2,9 @@ import type { CSSProperties, Ref } from "react";
 import { countLabel } from "../../../utils/count-label";
 import type { SiteBook, SiteVideo } from "../../../types";
 import type { LayerKind } from "../layer/layer-state";
-import { shelfBars, thumbUrl, wallCells } from "./box-pictures";
+import { pileBars } from "./box-pictures";
 import { BLOCK_ID } from "./block-ids";
+import WallReel from "./wall-reel";
 
 type InterestBoxProps = {
   kind: LayerKind;
@@ -14,11 +15,14 @@ type InterestBoxProps = {
   buttonRef?: Ref<HTMLButtonElement>;
 };
 
+/** The room the pile has, in pixels: the box's inner height less the line it stands on (brain.css `.box`, `.pile`). */
+const PILE_ROOM = 160;
+
 /**
- * One of the two boxes on the brain: the title, the count, a flat picture made from the real content and the pill that says what it
- * opens. It is a real button (its id, `blkRead` or `blkWatch`, and `data-xp` are what the layer and the deep links find it by), so it
- * is whole with no JavaScript but opens nothing until the page has hydrated. The picture is not live: no scene runs in it.
- * The title and the count are the same text on the server and the client.
+ * One of the two boxes on the brain, in two columns: at the left the title, the count and the pill that says what it opens, as one group
+ * centred top to bottom; at the right a flat picture made from the real content (a pile of books lying flat, or a tall wall of thumbnails that
+ * glides while the pointer is over the box). It is a real button (its id, `blkRead` or `blkWatch`, and `data-xp` are what the layer and the
+ * deep links find it by), so it is whole with no JavaScript but opens nothing until the page has hydrated. No scene runs in it.
  */
 export default function InterestBox({ kind, books, videos, onOpen, buttonRef }: InterestBoxProps) {
   const reading = kind === "reading";
@@ -31,43 +35,31 @@ export default function InterestBox({ kind, books, videos, onOpen, buttonRef }: 
       data-xp={kind}
       onClick={(e) => onOpen(kind, e.currentTarget)}
     >
-      <span className="t">
-        {"What I'm"}
-        <br aria-hidden="true" /> {reading ? "reading" : "watching"}
+      <span className="info">
+        <span className="t">
+          {"What I'm"}
+          <br aria-hidden="true" /> {reading ? "reading" : "watching"}
+        </span>
+        <span className="sub">
+          {reading ? countLabel(books.length, "book", "books") : countLabel(videos.length, "video", "videos")}
+        </span>
+        <span className="open">{reading ? "Open the shelf" : "Open the wall"}</span>
       </span>
-      <span className="sub">
-        {reading ? countLabel(books.length, "book", "books") : countLabel(videos.length, "video", "videos")}
-      </span>
-      {reading ? <Shelf books={books} /> : <Wall videos={videos} />}
-      <span className="open">{reading ? "Open the shelf" : "Open the wall"}</span>
+      {reading ? <Pile books={books} /> : <WallReel videos={videos} />}
     </button>
   );
 }
 
-/** The shelf: a row of spines on a line, as wide, as tall and in the colour of the real books. */
-function Shelf({ books }: { books: readonly SiteBook[] }) {
+/** The pile: bars lying flat, one on another, each as long as its book is tall and as thick as it has pages, on a thin line. */
+function Pile({ books }: { books: readonly SiteBook[] }) {
   return (
-    <span className="shelf" aria-hidden="true">
-      {shelfBars(books).map((bar) => (
-        <i key={bar.id} style={{ "--w": bar.weight, "--h": `${bar.height}px`, "--c": bar.colour } as CSSProperties} />
+    <span className="pic pile" aria-hidden="true">
+      {pileBars(books, PILE_ROOM).map((bar) => (
+        <i
+          key={bar.id}
+          style={{ "--len": `${bar.lengthPct}%`, "--left": `${bar.leftPct}%`, "--th": `${bar.thickness}px`, "--b": `${bar.bottom}px`, "--c": bar.colour } as CSSProperties}
+        />
       ))}
-    </span>
-  );
-}
-
-/** The wall: a small still grid of video thumbnails (grey until the box is hovered or focused), with plain cells between. */
-function Wall({ videos }: { videos: readonly SiteVideo[] }) {
-  return (
-    <span className="wall" aria-hidden="true">
-      {wallCells(videos).map((cell, i) =>
-        cell.kind === "thumb" ? (
-          <span key={i}>
-            <img src={thumbUrl(cell.id)} width={320} height={180} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
-          </span>
-        ) : (
-          <span key={i} />
-        ),
-      )}
     </span>
   );
 }

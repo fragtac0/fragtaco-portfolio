@@ -1,13 +1,12 @@
 import { insideOutline, measure, STROKES } from "./brain-shape";
 
-/** How many line particles the brain has on a wide screen and on a narrow one (fewer, so a phone draws less). */
-export const LINES_WIDE = 19000;
-export const LINES_NARROW = 9500;
+/** How many line particles the brain has (the fill that goes with them is 4000). */
+export const LINES = 19000;
 /** The seed of the brain's particles: the same brain on every visit. */
 export const BRAIN_SEED = 11;
-/** The soft fill inside the cerebrum: 4000 particles with the wide count, 2000 with the narrow one. */
-const FILL_WIDE = 4000;
-const FILL_NARROW = 2000;
+/** The soft fill inside the cerebrum: 4000 particles with the full line count, 2000 with a smaller one. */
+const FILL_FULL = 4000;
+const FILL_SMALL = 2000;
 /** Where the fill is tried: the cerebrum's bounding box, in the drawing's space (a try outside the outline is thrown away). */
 const FILL_AREA = { x: 60, w: 900, y: 40, h: 540 } as const;
 
@@ -55,17 +54,12 @@ function empty(count: number, lines: number): Particles {
   };
 }
 
-/** The line count for a window: the narrow count under the column breakpoint. */
-export function lineCountFor(narrow: boolean): number {
-  return narrow ? LINES_NARROW : LINES_WIDE;
-}
-
 /**
  * The particles for `lines` line particles (and the fill that goes with that count), from a seeded `random`. The same generator in the
  * same state gives the same brain; every particle is inside the drawing's space. One in five line particles is orange.
  */
 export function buildParticles(random: () => number, lines: number): Particles {
-  const fill = lines > 12000 ? FILL_WIDE : FILL_NARROW;
+  const fill = lines > 12000 ? FILL_FULL : FILL_SMALL;
   const p = empty(lines + fill, lines);
   const strokes = STROKES.map((def) => ({ def, m: measure(def.d) }));
   const total = strokes.reduce((sum, s) => sum + s.m.length * s.def.w, 0);
@@ -114,19 +108,22 @@ export function buildParticles(random: () => number, lines: number): Particles {
   return p;
 }
 
-/** The particles placed on a canvas: their resting place in canvas CSS pixels and the side of the square each is drawn as, in device pixels. */
+/** The particles placed on a frame: their resting place in the frame's CSS pixels and the side of the square each is drawn as, in device pixels. */
 export type Placed = {
   x: Float32Array;
   y: Float32Array;
   side: Uint8Array;
 };
 
-/** Places the particles for a brain `scale` canvas pixels per drawing unit wide, on a canvas with `pad` CSS pixels of room round it, at `dpr`. */
-export function placeParticles(p: Particles, scale: number, pad: number, dpr: number): Placed {
+/**
+ * Places the particles for a brain `scale` CSS pixels per drawing unit wide, with `padX` and `padY` CSS pixels of room round it, at `dpr`
+ * device pixels per CSS pixel. A particle's spread is in CSS pixels, as it was on the live canvas.
+ */
+export function placeParticles(p: Particles, scale: number, padX: number, padY: number, dpr: number): Placed {
   const placed: Placed = { x: new Float32Array(p.count), y: new Float32Array(p.count), side: new Uint8Array(p.count) };
   for (let i = 0; i < p.count; i++) {
-    placed.x[i] = p.ux[i] * scale + p.nx[i] * p.spread[i] + pad;
-    placed.y[i] = p.uy[i] * scale + p.ny[i] * p.spread[i] + pad;
+    placed.x[i] = p.ux[i] * scale + p.nx[i] * p.spread[i] + padX;
+    placed.y[i] = p.uy[i] * scale + p.ny[i] * p.spread[i] + padY;
     placed.side[i] = Math.max(1, Math.floor(p.size[i] * dpr + 0.25));
   }
   return placed;

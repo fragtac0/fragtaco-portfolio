@@ -1,6 +1,6 @@
 /* =====================================================================
    INSIDE MY HEAD: a brain drawn in particles with four branches off it (brain-section.tsx)
-   The two boxes (the shelf and the wall) are real buttons with flat pictures; the two facts are an icon and text. On a plain ground with
+   The brain is a pre-made video loop on its poster (brain-video.tsx). The two boxes (the shelf and the wall) are real buttons with flat pictures; the two facts are an icon and text. On a plain ground with
    a hairline at the top. Transitions are on transform, opacity and colours only; nothing here blurs, blends or masks.
    ===================================================================== */
 .home-brain {
@@ -29,7 +29,6 @@ html.intro .home-brain {
   inset: 0 0 var(--dock-clear, 96px) 0;
 }
 .home-brain .brain {
-  --pad: 24px; /* room round the picture on the canvas (brain-plan.ts PAD_WIDE) */
   position: absolute;
   left: 50%;
   top: 50%;
@@ -38,13 +37,60 @@ html.intro .home-brain {
   aspect-ratio: 1000 / 780;
   touch-action: pan-y;
 }
-.home-brain .brain-canvas {
+/* the brain's video (brain-video.tsx): the brain's box and a margin round it, as the loop was drawn (scripts/brain/loop-plan.ts: 24 px round a
+   560 by 437 px brain, as shares of it). The poster is the picture before and without the video. */
+.home-brain .brain-art {
   position: absolute;
-  left: calc(-1 * var(--pad));
-  top: calc(-1 * var(--pad));
-  width: calc(100% + 2 * var(--pad));
-  height: calc(100% + 2 * var(--pad));
+  inset: -5.49% -4.29%;
+  pointer-events: none;
+  /* the ground the video is blended against (see `lighten` below): the brain's own box is a stacking context, so without this the
+     video would be blended against nothing */
+  background: var(--ground);
+}
+.home-brain .brain-art video {
   display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  background: var(--ground);
+  /* a decoder draws the loop's ground a few levels darker than the page (11 against 14, measured in Chromium), which showed as a
+     rectangle: with `lighten` the page's own ground wins wherever the video is darker, so only the particles are added */
+  mix-blend-mode: lighten;
+}
+/* four strips of the ground fading to nothing over the video's edges: a decoder that shifts near-black a level or two never shows the
+   rectangle (the particles are kept 40 px or more from the frame's edges, so the strips cover only ground) */
+.home-brain .brain-art .edge {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.home-brain .brain-art .top,
+.home-brain .brain-art .bottom {
+  left: 0;
+  right: 0;
+  height: 14px;
+}
+.home-brain .brain-art .left,
+.home-brain .brain-art .right {
+  top: 0;
+  bottom: 0;
+  width: 14px;
+}
+.home-brain .brain-art .top {
+  top: 0;
+  background: linear-gradient(to bottom, var(--ground), transparent);
+}
+.home-brain .brain-art .bottom {
+  bottom: 0;
+  background: linear-gradient(to top, var(--ground), transparent);
+}
+.home-brain .brain-art .left {
+  left: 0;
+  background: linear-gradient(to right, var(--ground), transparent);
+}
+.home-brain .brain-art .right {
+  right: 0;
+  background: linear-gradient(to left, var(--ground), transparent);
 }
 .home-brain .brain h2 {
   position: absolute;
@@ -102,14 +148,17 @@ html.intro .home-brain {
   top: 86%;
 }
 
-/* the two boxes */
+/* the two boxes, in two columns: the title, the count and the pill as one group centred at the left, a flat picture at the right */
 .home-brain .box {
-  display: block;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
   box-sizing: border-box;
-  width: clamp(240px, 22vw, 320px);
+  width: clamp(280px, 24vw, 360px);
+  height: 196px;
   max-width: 100%;
   min-width: 0;
-  padding: 18px;
+  padding: 16px;
   overflow: hidden;
   border-radius: 14px;
   background: var(--surface-1);
@@ -134,6 +183,14 @@ html.intro .home-brain {
   border-color: rgb(var(--ink-rgb) / 0.4);
   transform: translateY(-2px);
 }
+.home-brain .box .info {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
 .home-brain .box .t {
   display: block;
   font: 900 22px/0.84 Doto, monospace;
@@ -147,47 +204,99 @@ html.intro .home-brain {
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
-.home-brain .shelf {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 2px;
-  height: 96px;
-  margin-top: 12px;
+.home-brain .box .open {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  margin-top: 14px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgb(var(--ink-rgb) / 0.07);
+  outline: 1px solid rgb(var(--ink-rgb) / 0.2);
+  font: 400 12px/1.4 "Space Mono", monospace;
+  color: var(--cream);
+  white-space: nowrap;
+}
+.home-brain .box .pic {
+  position: relative;
+  display: block;
+  flex: 0 0 42%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* the reading box's picture: books lying flat in a pile on a thin line at the bottom of the picture, the first book on the line and the rest stacked upward from it, each placed by its own
+   distance above the line (box-pictures.ts pileBars) */
+.home-brain .box .pile {
   border-bottom: 1px solid var(--line);
 }
-.home-brain .shelf i {
-  display: block;
-  flex: var(--w) 1 0px;
-  max-width: 22px;
-  min-width: 8px;
-  height: var(--h);
+.home-brain .pile i {
+  position: absolute;
+  bottom: var(--b);
+  left: var(--left);
+  width: var(--len);
+  height: var(--th);
   background: var(--c);
   border-radius: 2px;
+  /* a hairline round every book, so one bound in black cloth still shows against the box */
+  box-shadow: inset 0 0 0 1px var(--line);
 }
+
+/* the watching box's picture: a tall wall of thumbnails, two columns, clipped by the box and faded into its colour at the top and the bottom
+   (gradients in --surface-1, no mask). Each cell carries its own gap below it, so the reel is exactly twice one set and gliding it up by half
+   its height lands on its start: the loop has no seam. It glides only while the pointer is over the box or it has keyboard focus. */
 .home-brain .wall {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 3px;
-  width: min(100%, 221px);
-  height: 96px;
-  margin: 12px auto 0;
-}
-.home-brain .wall span {
-  display: block;
-  overflow: hidden;
-  border-radius: 2px;
   background: var(--surface-2);
+  border-radius: 6px;
+}
+.home-brain .wall::before,
+.home-brain .wall::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 30%;
+  pointer-events: none;
+}
+.home-brain .wall::before {
+  top: 0;
+  background: linear-gradient(to bottom, var(--surface-1), transparent);
+}
+.home-brain .wall::after {
+  bottom: 0;
+  background: linear-gradient(to top, var(--surface-1), transparent);
+}
+.home-brain .wall .reel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 4px;
+  animation: brain-reel 64s linear infinite paused;
 }
 .home-brain .wall img {
   display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 4px;
   object-fit: cover;
+  border-radius: 2px;
+  background: var(--surface-2);
   filter: grayscale(1);
   opacity: 0.82;
   transition: opacity 150ms var(--ease-panel);
+}
+@keyframes brain-reel {
+  to {
+    transform: translateY(-50%);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-brain .box:hover .wall .reel {
+    animation-play-state: running;
+  }
+}
+.home-brain .box:focus-visible .wall .reel {
+  animation-play-state: running;
 }
 @media (hover: hover) {
   .home-brain .box:hover .wall img {
@@ -199,17 +308,11 @@ html.intro .home-brain {
   filter: none;
   opacity: 1;
 }
-.home-brain .open {
-  display: inline-flex;
-  align-items: center;
-  height: 32px;
-  margin-top: 14px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: rgb(var(--ink-rgb) / 0.07);
-  outline: 1px solid rgb(var(--ink-rgb) / 0.2);
-  font: 400 12px/1.4 "Space Mono", monospace;
-  color: var(--cream);
+/* no movement under reduced motion or on touch screens */
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .home-brain .wall .reel {
+    animation: none;
+  }
 }
 
 /* the two facts: an icon at the left, the words at the right */
@@ -266,8 +369,19 @@ html.intro .home-brain {
 
 @media (min-width: 900px) and (max-width: 999px) {
   .home-brain .box {
-    width: 220px;
-    padding: 16px;
+    width: 240px;
+    padding: 14px;
+    gap: 10px;
+  }
+  .home-brain .box .t {
+    font-size: 20px;
+  }
+  .home-brain .box .open {
+    padding: 0 10px;
+    font-size: 11px;
+  }
+  .home-brain .box .pic {
+    flex-basis: 38%;
   }
 }
 
@@ -285,7 +399,6 @@ html.intro .home-brain {
     padding: 32px 16px 140px;
   }
   .home-brain .brain {
-    --pad: 12px; /* brain-plan.ts PAD_COLUMN */
     position: relative;
     left: auto;
     top: auto;

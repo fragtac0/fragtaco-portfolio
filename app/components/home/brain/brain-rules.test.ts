@@ -8,11 +8,13 @@ const code = files.filter((f) => /\.(ts|tsx)$/.test(f));
 const stripComments = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 const css = stripComments(read("brain.css"));
 /** The modules with no DOM at all. */
-const pure = ["brain-shape.ts", "brain-particles.ts", "brain-waves.ts", "brain-paint.ts", "brain-plan.ts", "brain-branches.ts", "box-pictures.ts", "fact-mark.ts", "seeded.ts"];
+const pure = ["brain-box.ts", "brain-branches.ts", "box-pictures.ts", "fact-mark.ts", "stage-fit.ts", "video-rule.ts"];
 
 describe("the brain section's rules", () => {
-  it("uses no blur behind, no blend mode, no mask and no WebGL", () => {
-    expect(css).not.toMatch(/backdrop-filter|mix-blend-mode|mask/);
+  it("uses no blur behind, no mask and no WebGL, and one blend mode only: `lighten` on the brain's video, which lets the page's ground win over a decoder's darker one", () => {
+    expect(css).not.toMatch(/backdrop-filter|mask/);
+    expect([...css.matchAll(/mix-blend-mode:\s*([^;]+);/g)].map((m) => m[1])).toEqual(["lighten"]);
+    expect(css).toMatch(/\.brain-art video \{[^}]*mix-blend-mode: lighten;/);
     for (const f of code) expect(stripComments(read(f)), f).not.toMatch(/webgl|getContext\("webgl|THREE|three/i);
   });
 
@@ -30,7 +32,7 @@ describe("the brain section's rules", () => {
     for (const f of families) expect(["Doto", '"Space Mono"', '"IBM Plex Mono"']).toContain(f);
   });
 
-  it("keeps the shape, the particles, the waves and the pixels free of the DOM and of Math.random", () => {
+  it("keeps the pure modules (the boxes' pictures, the video rule, the geometry) free of the DOM and of Math.random", () => {
     for (const f of pure) {
       const src = stripComments(read(f));
       expect(src, f).not.toMatch(/\b(document|window|navigator|HTMLElement|getContext|requestAnimationFrame)\b/);
@@ -46,8 +48,22 @@ describe("the brain section's rules", () => {
     }
   });
 
-  it("draws the picture only through the pure paint and the driver: the component holds no drawing", () => {
-    const src = read("brain-canvas.tsx");
-    expect(src).not.toMatch(/putImageData|createImageData|fillRect/);
+  it("computes nothing in the browser: no canvas, no pixels, no frame loop, no particles", () => {
+    for (const f of code) {
+      expect(stripComments(read(f)), f).not.toMatch(/getContext|putImageData|createImageData|requestAnimationFrame|Float32Array|Uint32Array/);
+    }
+    expect(files.filter((f) => /canvas|driver|particles|waves|paint|shape/.test(f))).toEqual([]);
+  });
+
+  it("makes the video a muted, looping, inline one that loads nothing until asked, with no controls and no sound, and a poster", () => {
+    const src = read("brain-video.tsx");
+    expect(src).toMatch(/<video[^>]*\bmuted\b/);
+    expect(src).toMatch(/\bloop\b/);
+    expect(src).toMatch(/\bplaysInline\b/);
+    expect(src).toMatch(/preload="none"/);
+    expect(src).toMatch(/poster="\/brain\/brain-poster\.webp"/);
+    expect(src).not.toMatch(/\bcontrols\b/);
+    // the MP4 first: Safari took the WebM when it came first and never played it
+    expect(src.indexOf("brain-loop.mp4")).toBeLessThan(src.indexOf("brain-loop.webm"));
   });
 });

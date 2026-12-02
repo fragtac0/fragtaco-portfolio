@@ -1,6 +1,6 @@
 import { useEffect, useState, type RefObject } from "react";
 import { MARKER, computeLinks, type BranchId, type Link, type Rect } from "./brain-branches";
-import { isColumn } from "./brain-plan";
+import { isColumn } from "./brain-box";
 
 type BrainLinksProps = {
   stageRef: RefObject<HTMLElement>;
