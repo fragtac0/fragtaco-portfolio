@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Marker } from "./marks";
 import Rule from "./rule";
 import { LONG_COLUMNS, SHORT_COLUMNS, canShowAll, cellEdges, commentText, fillerCount, gridTracks, showAllLabel } from "./work-grid";
 
@@ -68,7 +69,7 @@ export default function FeaturedGrid<T extends { id: string }>({ kind, name, fea
       <Rule />
       <div className="work-col work-pad">
         <p className="work-cm" aria-live="polite">
-          <span aria-hidden="true">// </span>
+          <Marker>{"// "}</Marker>
           {commentText(name, shown.length, total)}
         </p>
       </div>

@@ -16,14 +16,15 @@ interface VideoCellProps {
 
 /**
  * One long video: a single link to YouTube in a new tab, holding the thumbnail (grey and a little dim at rest, full
- * colour on hover and focus), the bracket tags, the title (two lines at most) and the views. The picture has no
+ * colour on hover and focus), the bracket tag of the channel (the accent on hover and focus), the title (two lines at most)
+ * and the views (no year: the owner asked for the title). The picture has no
  * alt text: the title is in the same link. A video with no views shows no views line; one whose address is not a
  * YouTube video shows a plain tile in place of the picture.
  */
 export function VideoCell({ video, eager }: VideoCellProps) {
   const id = video.source === "youtube" ? youtubeId(video.url) : null;
   const views = viewsLabel(video.views);
-  const name = [video.title, video.for, String(video.year), ...(views ? [views] : []), "opens in a new tab"].join(", ");
+  const name = [video.title, video.for, ...(views ? [views] : []), "opens in a new tab"].join(", ");
   return (
     <a className="work-vid" href={video.url} {...OUTSIDE} aria-label={name}>
       {id ? (
@@ -40,9 +41,7 @@ export function VideoCell({ video, eager }: VideoCellProps) {
       ) : (
         <span className="work-pic work-pic-blank" aria-hidden="true" />
       )}
-      <span className="work-tags">
-        [{channelTag(video.for)}] [{video.year}]
-      </span>
+      <span className="work-tags">[{channelTag(video.for)}]</span>
       <span className="work-t">{video.title}</span>
       {views ? <span className="work-v">{views}</span> : null}
     </a>
@@ -50,7 +49,7 @@ export function VideoCell({ video, eager }: VideoCellProps) {
 }
 
 /**
- * One short: a 9 to 16 tile, the title and the year. Not a link (the shorts are placeholders until real ones arrive);
+ * One short: a 9 to 16 tile and the title. Not a link (the shorts are placeholders until real ones arrive);
  * it takes focus only when "Show all" moves it here.
  */
 export function ShortCell({ video }: { video: WorkVideo }) {
@@ -58,7 +57,6 @@ export function ShortCell({ video }: { video: WorkVideo }) {
     <>
       <div className="work-tile" aria-hidden="true" />
       <p className="work-st">{video.title}</p>
-      <p className="work-sy">{video.year}</p>
     </>
   );
 }

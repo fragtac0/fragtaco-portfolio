@@ -4,6 +4,7 @@ import { externalLinkProps } from "../../utils/link";
 import FeaturedGrid from "./featured-grid";
 import HeyLine from "./hey-line";
 import LogoArt from "./logo-art";
+import { ConceptLine } from "./marks";
 import Rule from "./rule";
 import SandpileCanvas from "./sandpile-canvas";
 import { ShortCell, ShowreelCell, VideoCell } from "./work-cells";
@@ -53,9 +54,7 @@ export default function WorkPage({ work, socialLinks }: WorkPageProps) {
             <LogoArt />
             <HeyLine designations={work.designations} />
             <p className="work-cmt">
-              <span className="work-plate">
-                <span aria-hidden="true">/* </span>Concept to publish, one person<span aria-hidden="true"> */</span>
-              </span>
+              <ConceptLine />
             </p>
           </div>
         </section>

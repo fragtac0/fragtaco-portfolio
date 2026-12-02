@@ -9,7 +9,6 @@
 .work-page {
   --col: min(1000px, calc(100vw - 2 * clamp(20px, 14vw, 240px)));
   --logo-w: min(clamp(280px, 50vw, 820px), var(--col));
-  --cross: rgba(253, 252, 230, 0.45);
   position: relative;
   min-height: 100vh;
   min-height: 100svh;
@@ -112,7 +111,7 @@
 .work-x::after {
   content: "";
   position: absolute;
-  background: var(--cross);
+  background: var(--accent);
 }
 .work-x::before {
   left: 0;
@@ -227,6 +226,10 @@
 }
 .work-hey-chg {
   color: var(--cream);
+}
+/* the comment markers are the accent; the words beside them stay in their ink */
+.work-mark {
+  color: var(--accent);
 }
 .work-cmt {
   margin-top: 16px;
@@ -428,6 +431,7 @@ a.work-vid:focus-visible .work-pic {
   }
 }
 .work-tags {
+  transition: color 150ms var(--ease-panel);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -438,6 +442,15 @@ a.work-vid:focus-visible .work-pic {
   color: var(--ink-3);
   text-transform: uppercase;
   overflow-wrap: anywhere;
+}
+/* the channel tag of a video turns to the accent while the pointer or the keyboard is on its cell */
+.work-page a.work-vid:not(.work-reel):focus-visible .work-tags {
+  color: var(--accent);
+}
+@media (hover: hover) {
+  .work-page a.work-vid:not(.work-reel):hover .work-tags {
+    color: var(--accent);
+  }
 }
 .work-t {
   display: -webkit-box;
@@ -521,12 +534,6 @@ a.work-vid:focus-visible .work-pic {
   margin-top: 8px;
   font: 400 11px/1.4 "Space Mono", monospace;
   color: var(--ink-2);
-}
-.work-sy {
-  margin-top: 2px;
-  font: 400 11px/1.4 "Space Mono", monospace;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
 }
 .work-grid[data-kind="short"] .work-cell:focus {
   outline: 2px solid var(--cream);
