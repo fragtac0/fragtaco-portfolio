@@ -191,6 +191,8 @@ export interface SiteWork {
   designations: string[];
   /** The showreel cell. Until a `url` and a `poster` arrive the cell is a placeholder. */
   showreel: { length: string; url?: string; poster?: string };
+  /** The closing "Reach out" block: its heading, its comment line, and the booking link for "Book a call" (https; with none the button opens the Mail link with the subject "Book a call"). */
+  reachOut?: { title: string; line: string; callUrl?: string };
 }
 
 /** The icon of a milestone's bead on the map (Phosphor, fill weight; the nine names are `MOMENT_ICONS`, spec 9.3). */

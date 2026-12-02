@@ -242,6 +242,14 @@ export const WorkSchema = z.object({
     url: HttpsUrlSchema.optional(),
     poster: ImageRefSchema.optional(),
   }),
+  // The closing block of the page. Optional: with none the page uses its own words. `callUrl` is the booking link for "Book a call".
+  reachOut: z
+    .object({
+      title: z.string().min(1),
+      line: z.string().min(1),
+      callUrl: HttpsUrlSchema.optional(),
+    })
+    .optional(),
 });
 
 export { ExperienceSchema } from "./experience-schema";

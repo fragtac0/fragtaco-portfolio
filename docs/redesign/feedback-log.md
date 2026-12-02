@@ -1520,3 +1520,17 @@ His words: "also in vercel, delete the deployments which are no longer needed / 
 - The README: rewritten in his voice, about fifty lines: who he is, what he does, five videos with their views, who he has worked with, where to find him, and two links for the rest. What it said before is kept whole in `docs/development.md`.
 - The README's opening (R78.2): he sent his own words for it, used as written: "I'm Aditya Bhoir. Most of the internet knows me as FragTaco. I am a freelance creative strategist from Mumbai. The site brings together who I am, what I have worked on, and how to reach me." They replace the opening that called him a video editor with six years of cutting. The site itself and the repository's description still say "video editor"; they were left as they are until he says otherwise.
 
+## A way to reach out, and the way to My experience (2 December 2026, night)
+
+His words, with a picture of another site's large "Reach out" section with three cards: "at the end of work / I want a section like this but very minimal / only two button / book a call / email me / also my expreience button should be orange and slightly prominent to guide people theree".
+
+He was asked how the section should look, and answered: "similar style to work page - not copy this". For Book a call he chose "Build it, link later". For the experience button he chose "Solid orange pill".
+
+What was built (R79):
+
+- The closing block: under the "Worked with" row and a hairline, a "Reach out" heading in the same style as "Featured work", one comment line under it ("Have something to make? Pick one.", with the page's orange comment marker), and two buttons on the right, stacked under the words on a phone. No cards, no new colours. "Book a call" is the filled one (cream with the dark ground on it) and "Email me" is the page's outline pill. Both are at least 44 px tall, keep the page's focus ring, change only their colour on hover and do not move.
+- Where they go: "Email me" opens the same Mail link as the dock. "Book a call" opens a booking link when the content has one; it has none yet, so for now it opens the Mail link with the subject "Book a call". The booking link is one optional field, `reachOut.callUrl` in `work.json` (https only), which also holds the block's heading and line. With no Mail link only a booking link button shows, and with neither the block is left out.
+- The old "Reach out" pill in the clients' row is removed, so the list of names stands alone.
+- The "My experience" button is now a solid orange pill with the dark ground's colour on it (5.7 to 1), a step larger than the other pills, with a small ">" after the label. On hover or focus the ">" moves 2 px and nothing else changes; with reduced motion it does not move. The orange now appears in six places, and the test that counts them was changed on purpose.
+
+Checks: typecheck, lint and the tests pass. Not checked: the page by eye, the buttons on a phone, the Gmail window opening with the subject filled in, and the arrow in a real browser.
