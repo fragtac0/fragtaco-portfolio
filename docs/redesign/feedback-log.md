@@ -1336,7 +1336,7 @@ What changes on `home.html`: about twice the particles, brighter, with a faint f
 
 Checks made on this pass: `home.html` loaded in a Chromium browser at 1440 by 900 with no errors and no sideways scroll; the denser brain was looked at twice a few seconds apart, the slide was caught part way up and at its end, and Esc slid it back and returned focus to the box. With the pane in view the page ran at the screen's 60 frames a second; the builder measured a drawn frame of the brain at about 3ms on average and 8ms at worst in a headless browser. Not checked: Safari or any WebKit browser, a real phone, and whether the bubble edges read as soft as in his video (the builder's own note is that they look crisper).
 
-**His second verdict on the brain mockup, and the go-ahead (3 December)**
+**His second verdict on the brain mockup, and the go-ahead (2 December)**
 
 His words: "make the wave edges softer like the video / the waves should only happen when curosr is passed through it / make the brain lines 20% thicker / start the build after thi". And on how the build runs: "execute with sonnet 5.5 not fable / build it and review only once with OPUS".
 
@@ -1344,13 +1344,13 @@ What changed on `home.html`: about 19,000 particles on the lines with a wider co
 
 Checks made: loaded in a Chromium browser at 1440 by 900 with no errors; looked at at rest (no waves) and about a second after a pointer sweep made by script (a brighter soft band along the sweep). The builder measured a drawn frame at about 3.5ms on average and about 10ms at worst in a headless browser. Not checked: Safari, a real phone, a real hand on the pointer. The builder's own note: the edges read as loose beaded curves and are less continuous than in his video.
 
-The real work page build started on 3 December from the spec and plan in `docs/superpowers/` (dated 2 December), built by Sonnet in three tasks, with one review by Opus at the end.
+The real work page build started on 2 December from the spec and plan in `docs/superpowers/` (dated 2 December), built by Sonnet in three tasks, with one review by Opus at the end.
 
-**The work page, built (3 December)**
+**The work page, built (2 December)**
 
 Built on branch `r8/work-page` from the spec `docs/superpowers/specs/2026-12-02-round8-work-page-design.md` and the plan beside it, as the owner asked: Sonnet 5.5 built it in three tasks, Opus 5.5 reviewed it once, and Sonnet made one round of fixes.
 
-- Task 1, data: the sync script now reads each long video's view count (all 21 were read live from YouTube on 3 December); `work.json` gained the six designations, a showreel entry and the five real clients; a small module picks the featured videos (those marked, or else the eight most viewed).
+- Task 1, data: the sync script now reads each long video's view count (all 21 were read live from YouTube on 2 December); `work.json` gained the six designations, a showreel entry and the five real clients; a small module picks the featured videos (those marked, or else the eight most viewed).
 - Task 2, three tested modules ported from the mockup: the sandpile, the character logo's sampling, and the decoder of the top line.
 - Task 3, the page: `/work` is one route and one page; `/work/long-form`, `/work/short-form` and the old `?view=` links redirect to it; the rings, the two walls, the dock's second row and the moving ground on `/work` are removed with their tests.
 - The review found nothing critical and six important points, all fixed: the sand stretched for a moment when "Show all" changed the page's height; the page-tall sand canvas repainted in full all the time (it now repaints only what is on screen, at a lower resolution, skips what the column hides, and counts crowding over the visible rows); the logo redrew every character twelve times a second at rest; an empty character picture would have hidden the solid logo; a later sync would have wiped featured marks and could drop a view count. Five smaller points went in the same round.
@@ -1359,6 +1359,40 @@ Calls made by the builder where the brief was silent: the showreel cell is a pla
 
 Checks made: typecheck, lint, 2,131 tests and the build all pass. In a Chromium browser at 1440 by 900 and 375 wide: the page renders complete with no errors and no sideways scroll; a pile forms under the pointer and rides with the page when it scrolls; "Show all 21" opens the rest, the canvas matches the new height within two frames and focus moves to the first added video; the liquid glass page change ran from work to home and from home to work and was caught part way each time; `/experience` loads without the dock's second row. A private preview was deployed for the owner (its address is given to him directly and is not written here). Not checked: Safari or any WebKit browser (the owner checks it from a list), Firefox, a real phone, tablet width and 1920.
 
+**His verdict on the built work page: three bugs, and the brain goes into the home page (2 December, morning)**
+
+His words: "now build the brain into the real home page / also on the work page let the fragtaco already in ASCII and not a switch / it should directly. load the ascii one / major bug: / the transiton in webkit is not working. once I click on home or work - the next page loads for a few frames and glitches back to the 1st oage and then the animation starts. There are major performance issues on chromium as well / Check what is causing the main performance issue, if it's the page transitions we can change that to something simpler / on the nav bar, I have to click twice or thrice to come back to home or work, once I click on home there is a bounce as well which I really hate".
+
+What was found, before anything was changed:
+
+- The glitch was reproduced in real WebKit (Safari in the iPhone simulator, iOS 27) and recorded frame by frame. Work to home: the home page shows for one or two frames, the work page comes back, and only then does the circle start. Two more recordings narrowed it down. With the glass switched off and the browser's own crossfade in its place, the change is clean. With the glass on and its hold at the first frame switched off, the flash is still there. So the cause is the glass reveal itself: the arriving page's picture is opaque and hidden only by a mask worked out from an animated custom property, and WebKit paints the first frames before that mask takes hold.
+- The two or three clicks: by design, a press made while a change shows its pictures only finished the change and was swallowed, and a change lasted 2.25 seconds plus a hold of up to half a second. A second click on the dock in that time did nothing.
+- The bounce: the home page put the dock down on every arrival and raised it again with the hero's cards. That is right on the first load with the intro and wrong on an arrival from another page, where the dock was already up.
+- The logo's switch: the characters waited for the page change to end, for the fonts and for a picture of the logo to decode, and then swept in; the solid logo stood in until then, so it showed all through the change.
+- Chromium: in the built-in browser the main thread held 60 frames a second through a change (one frame of 117 ms when the home page mounts) and on the work page at rest, under the pointer and while scrolling. The built-in browser draws small and at a pixel ratio of 1, so this does not measure his screen. The parts of the glass that cost the graphics card (two full-screen pictures bent by a displacement filter for 2.25 seconds, sheets of tiles prepared in idle time) go away with the glass.
+
+Asked (question dialog) and answered:
+
+- What replaces the liquid glass page change (a quick fade, recorded clean in Safari; a plain soft circle; or keeping the glass and repairing it)? "Fade but not too quick".
+- What the brain's two boxes show (flat previews of his real books and videos, or the live 3D scenes as today)? Flat previews.
+- What the "Cat dad" branch shows until his cat's cut-out arrives (an outline stand-in, nothing, or text only)? The outline stand-in.
+
+**The fixes and the brain, built (2 December)**
+
+Built on branch `r8/work-page` by Sonnet 5.5 from three briefs, reviewed once by Opus 5.5, with one round of fixes, as he asked for the work page.
+
+- R63, the logo and the dock: the work page's logo is drawn in characters synchronously when the page mounts, from the logo's own shapes, so the picture of the arriving page already holds it; there is no solid logo for a visitor with JavaScript and no sweep. The dock starts up when the home page is reached by a page change; the first load with the intro is unchanged.
+- R64, the page change: the liquid glass is removed (all of `app/components/page-change/`, the hold, the swallowed presses). Every change is the browser's own crossfade over 500 ms (120 ms under reduced motion). A press on the dock during the fade ends the fade and is delivered to the tab under it.
+- R65, the brain: the section "Inside my head" replaces the two shelf blocks under the hero. A particle brain (still at rest, soft waves only where the pointer passes), four branches: the reading shelf and the watching wall as boxes with flat previews made from his real books and videos, Ascendant 1 with Riot's badge (his call; Riot's notice is in the credits as "Trademarks"), and Cat dad with an outline stand-in until his cut-out arrives. The shelf and the wall open by sliding up (450 ms up, 350 ms down); their 3D scenes no longer run inside the boxes, and the section's own moving ground is gone, so nothing below the hero runs WebGL until a box is opened. Under 900 px the section is a column.
+
+While this was being built he added: "send me the preview link once the review is done / I want a public link". Asked which kind of public link (a share link with no login, a release to the live site, or turning preview protection off himself), he answered: "release to live site btu FIX EVERYTHING and let me know before you do it". And: "also on phone / you can remove the box icons as they won't be ineterative on them" (the square plus marks on the column's stems were removed; the stems stay).
+
+The review found nothing critical. Three important points, all fixed in R65.1: a change could be ended by another page's commit when two tabs were clicked in quick succession, leaving the second fade untracked; a skipped transition could leave an unhandled rejection in the console; the brain could stay frozen in a wave frame after a layer was opened over it. Smaller points fixed in the same round: a lost press is re-delivered only to the dock's own page links; the logo's font is requested at startup and the solid logo shows after 1.5 seconds if it never arrives; an idle step is cancelled on unmount; a broken fact picture falls back to its stand-in; the canvas is named for assistive technology only once it has painted; a minimum stage height keeps the items off the brain on short wide screens; the unused ground files, the box scenes' engine paths and stale comments are removed.
+
+Calls made where he had not decided: the fade is 500 ms (one constant, `FADE_MS`); the moving ground behind the old blocks is not drawn in the new section, as in the mockup; the hero's bottom seam was matched to the page's ground colour (three levels lighter); the brain is fully still at rest (the mockup shimmered); a click on the other box while a layer is opening or closing is not heard.
+
+Checks made: typecheck, lint, 2,027 tests and the build pass. In real WebKit (Safari in the iPhone simulator), recorded frame by frame: the fade is clean both ways with no flash of the old page, the logo is in characters all through the fade, the dock stays still on arriving home; the phone column of the brain section is right and its plus marks are gone; the shelf opens and shows its books. In Chromium at 1440 by 900 (headless, real mouse events): work then home 260 ms later lands on home; three clicks 60 ms apart land on the last one; no console errors; the brain draws, waves follow the pointer, the shelf and the wall open, Esc closes them and focus returns to the box; the brain is back at rest seven seconds after a layer closes; 1366 by 768 and 1024 by 600 have no sideways scroll and no overlap with the brain. Not checked: a real iPhone and desktop Safari on his Mac, Firefox, reduced motion on a real device, Back and Forward through several pages by hand, a slow network, and how the slide feels on a slow machine while the 3D scene starts.
+
 **Next**
 
-He looks at the private preview of the work page and checks Safari from the list. The brain mockup waits for his word before the home page itself is touched. Nothing goes to `main` or to the public site without his go-ahead. The board and the map wait for his changes. Still to come from him: the showreel, the real shorts, a cut-out of his cat, and cut-out photos for the board's stamps. The change to the hero paintings waits behind this round.
+A private preview is deployed for him and its address given to him directly. The release to `main` and the live site waits for his go-ahead after he has been told it is ready. Still to come from him: the showreel, the real shorts, a cut-out of his cat, and cut-out photos for the board's stamps. The board and the map wait for his changes. The change to the hero paintings waits behind this round.
