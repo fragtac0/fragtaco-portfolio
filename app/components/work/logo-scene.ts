@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ACCENT, CREAM } from "../../styles/tokens";
 import { RAMP, sampleCoverage } from "./engines/logo-chars";
 import { flowEase } from "./engines/logo-flow";
 import { ALPHA_STEPS, driftStep, makeDriftGrid, restState, type DriftGrid, type DriftState } from "./logo-drift";
@@ -10,11 +11,10 @@ export const HOLD_FRAME_MS = 1000 / 12;
 /** The cell's coverage is read from the drawing at this many pixels a cell. */
 const SAMPLE_W = 6;
 const SAMPLE_H = 10;
-const CREAM = "#fdfce6"; // --cream in app/styles/tokens.css
 
 /**
  * The logo's characters on one canvas the size of the logo's box: made once for a box, built (and rebuilt at a new size), and
- * ticked while the flow drifts over it. Only the logo's own cells are ever drawn.
+ * ticked while the flow drifts over it. Only the logo's own cells are ever drawn, in cream, or in orange where a patch is.
  */
 export interface LogoScene {
   /** True once the characters have been drawn. */
@@ -50,27 +50,37 @@ export function createScene(host: HTMLElement, art: HTMLCanvasElement, ctx: Canv
   let glyphH = 1;
   let ready = false;
 
-  /** One cell's glyph, from the atlas, at its place on the canvas. */
-  const put = (m: LogoMetrics, i: number, j: number, idx: number, alpha: number) => {
-    if (!atlas || idx <= 0) return;
+  /** One cell's glyph, from the atlas (its cream row, or its orange row), at its place on the canvas. */
+  const put = (m: LogoMetrics, i: number, j: number, idx: number, alpha: number, orange: boolean) => {
+    if (!atlas || idx <= 0 || alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    ctx.drawImage(atlas, idx * glyphW, 0, glyphW, glyphH, m.ox + i * m.cw, m.oy + j * m.ch, m.cw, m.ch);
+    ctx.drawImage(atlas, idx * glyphW, orange ? glyphH : 0, glyphW, glyphH, m.ox + i * m.cw, m.oy + j * m.ch, m.cw, m.ch);
   };
 
-  /** The ten glyphs of the ramp, drawn once at the cells' size. Null if there is no canvas to draw them on. */
+  /** A cell, whole: its cream glyph, and over it its orange glyph at the alpha that says how orange it is. */
+  const putCell = (m: LogoMetrics, st: DriftState, k: number) => {
+    const i = k % m.cols;
+    const j = Math.floor(k / m.cols);
+    put(m, i, j, st.idx[k], st.alpha[k] / ALPHA_STEPS, false);
+    put(m, i, j, st.idx[k], st.orange[k] / ALPHA_STEPS, true);
+  };
+
+  /** The ten glyphs of the ramp in cream, and under them the same ten in the accent orange, drawn once at the cells' size. Null if there is no canvas to draw them on. */
   const makeAtlas = (m: LogoMetrics, scale: number): HTMLCanvasElement | null => {
     glyphW = Math.max(1, Math.ceil(m.cw * scale));
     glyphH = Math.max(1, Math.ceil(m.ch * scale));
     const sheet = document.createElement("canvas");
     sheet.width = glyphW * RAMP.length;
-    sheet.height = glyphH;
+    sheet.height = glyphH * 2;
     const sctx = sheet.getContext("2d");
     if (!sctx) return null;
     sctx.font = `700 ${(m.fontSize * scale).toFixed(2)}px "Space Mono", monospace`;
     sctx.textAlign = "center";
     sctx.textBaseline = "middle";
-    sctx.fillStyle = CREAM;
-    for (let idx = 1; idx < RAMP.length; idx++) sctx.fillText(RAMP.charAt(idx), idx * glyphW + glyphW / 2, glyphH / 2 + 0.5 * scale);
+    for (const [row, colour] of [CREAM, ACCENT].entries()) {
+      sctx.fillStyle = colour;
+      for (let idx = 1; idx < RAMP.length; idx++) sctx.fillText(RAMP.charAt(idx), idx * glyphW + glyphW / 2, row * glyphH + glyphH / 2 + 0.5 * scale);
+    }
     return sheet;
   };
 
@@ -82,9 +92,7 @@ export function createScene(host: HTMLElement, art: HTMLCanvasElement, ctx: Canv
     const { metrics } = grid;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, art.width / ratio, art.height / ratio);
-    for (let k = 0; k < shown.idx.length; k++) {
-      if (shown.idx[k] > 0) put(metrics, k % metrics.cols, Math.floor(k / metrics.cols), shown.idx[k], shown.alpha[k] / ALPHA_STEPS);
-    }
+    for (let k = 0; k < shown.idx.length; k++) putCell(metrics, shown, k);
     ctx.globalAlpha = 1;
   };
 
@@ -139,7 +147,7 @@ export function createScene(host: HTMLElement, art: HTMLCanvasElement, ctx: Canv
         const i = k % metrics.cols;
         const j = Math.floor(k / metrics.cols);
         ctx.clearRect(metrics.ox + i * metrics.cw, metrics.oy + j * metrics.ch, metrics.cw, metrics.ch);
-        put(metrics, i, j, shown.idx[k], shown.alpha[k] / ALPHA_STEPS);
+        putCell(metrics, shown, k);
       }
       ctx.globalAlpha = 1;
     },

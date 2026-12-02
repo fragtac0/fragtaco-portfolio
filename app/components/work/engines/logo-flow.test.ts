@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { RAMP } from "./logo-chars";
 import {
   FLOW_EASE_MS,
   FLOW_SEED,
   FLOW_THRESHOLD,
-  LOOSE_FIRST,
-  LOOSE_LAST,
   MAX_TAKEN,
   PATCH_COUNT,
   cappedThreshold,
@@ -14,8 +11,7 @@ import {
   flowEase,
   flowPatches,
   flowThreshold,
-  looseBlank,
-  looseGlyph,
+  flicker,
   patchesAt,
 } from "./logo-flow";
 
@@ -25,23 +21,23 @@ const ASPECT = 296 / 1228;
 const TWO_MINUTES = 120000;
 
 describe("the patches", () => {
-  it("are four, and between three and four are on the logo at every moment (a patch fades out now and then, in turn)", () => {
+  it("are ten, and seven to ten are on the logo at every moment (a patch fades out now and then, in turn)", () => {
     const patches = flowPatches();
     expect(patches).toHaveLength(PATCH_COUNT);
-    expect(PATCH_COUNT).toBe(4);
+    expect(PATCH_COUNT).toBe(10);
     const counts = new Set<number>();
     for (let t = 0; t <= TWO_MINUTES; t += 83) {
-      const visible = patchesAt(patches, t).filter((p) => p.diameter >= 0.05).length;
-      expect(visible).toBeGreaterThanOrEqual(2);
-      expect(visible).toBeLessThanOrEqual(4);
+      const visible = patchesAt(patches, t).filter((p) => p.diameter >= 0.03).length;
+      expect(visible).toBeGreaterThanOrEqual(7);
+      expect(visible).toBeLessThanOrEqual(10);
       counts.add(visible);
     }
-    // all four at some moments, and one faded out at others
-    expect(counts.has(4)).toBe(true);
-    expect(counts.has(3)).toBe(true);
+    // all of them at some moments, and one faded out at others
+    expect(counts.has(10)).toBe(true);
+    expect(counts.has(9)).toBe(true);
   });
 
-  it("are about one letter across: 9 to 14% of the logo's width at full strength, and never wider or taller than that", () => {
+  it("are small: 4.5 to 7.5% of the logo's width at full strength, and never wider, or taller than the logo", () => {
     const patches = flowPatches();
     let widest = 0;
     let tallest = 0;
@@ -49,21 +45,62 @@ describe("the patches", () => {
     for (let t = 0; t <= TWO_MINUTES; t += 97) {
       for (const p of patchesAt(patches, t)) {
         widest = Math.max(widest, p.diameter);
-        // the height of its taken part at the same strength
         const dy = p.amp > FLOW_THRESHOLD ? 2 * p.sy * Math.sqrt(2 * Math.log(p.amp / FLOW_THRESHOLD)) : 0;
         tallest = Math.max(tallest, dy);
         if (p.amp > 0.999) {
           full++;
-          expect(p.diameter).toBeGreaterThanOrEqual(0.09);
-          expect(p.diameter).toBeLessThanOrEqual(0.14);
+          expect(p.diameter).toBeGreaterThanOrEqual(0.045);
+          expect(p.diameter).toBeLessThanOrEqual(0.075);
         }
       }
     }
-    expect(full).toBeGreaterThan(1000);
-    expect(widest).toBeLessThanOrEqual(0.14);
-    // no taller than the logo, which is 0.24 of its width tall
+    expect(full).toBeGreaterThan(5000);
+    expect(widest).toBeLessThanOrEqual(0.075);
     expect(tallest).toBeLessThan(ASPECT);
-    expect(tallest).toBeLessThanOrEqual(0.14);
+  });
+
+  it("are spread over the whole logo, not bunched", () => {
+    const patches = flowPatches();
+    const columns = new Set<number>();
+    const rows = new Set<number>();
+    for (let t = 0; t <= TWO_MINUTES; t += 1000) {
+      for (const p of patchesAt(patches, t)) {
+        if (p.amp < 0.9) continue;
+        columns.add(Math.floor(p.cx * 10));
+        rows.add(Math.floor((p.cy / ASPECT) * 4));
+      }
+    }
+    expect(columns.size).toBeGreaterThanOrEqual(9);
+    expect(rows.size).toBeGreaterThanOrEqual(4);
+  });
+
+  it("merge where they meet: two patches that come together are one connected area with no seam", () => {
+    const patches = flowPatches();
+    let pairs = 0;
+    for (let t = 0; t <= 10 * TWO_MINUTES && pairs < 40; t += 1000) {
+      const now = patchesAt(patches, t);
+      for (let a = 0; a < now.length; a++) {
+        for (let b = a + 1; b < now.length; b++) {
+          const p = now[a];
+          const q = now[b];
+          if (p.amp < 0.99 || q.amp < 0.99) continue;
+          const sx = (p.sx + q.sx) / 2;
+          const sy = (p.sy + q.sy) / 2;
+          const near = Math.hypot((p.cx - q.cx) / sx, (p.cy - q.cy) / sy);
+          if (near > 2 || near < 0.5) continue;
+          pairs++;
+          // the field along the line between the two centres never falls below the threshold: one area, not two with a seam
+          for (let n = 0; n <= 20; n++) {
+            const x = p.cx + ((q.cx - p.cx) * n) / 20;
+            const y = p.cy + ((q.cy - p.cy) * n) / 20;
+            const col = Math.min(COLS - 1, Math.max(0, Math.floor(x * COLS)));
+            const row = Math.min(ROWS - 1, Math.max(0, Math.floor((y / ASPECT) * ROWS)));
+            expect(flowAt(col, row, t, COLS, ROWS)).toBeGreaterThan(FLOW_THRESHOLD - 0.06);
+          }
+        }
+      }
+    }
+    expect(pairs).toBeGreaterThan(5);
   });
 
   it("stay on the logo and drift slowly across it, changing shape a little", () => {
@@ -185,13 +222,13 @@ describe("cappedThreshold", () => {
   const field = Float32Array.from({ length: 1000 }, (_, k) => k / 1000);
   const all = new Uint8Array(1000).fill(1);
 
-  it("keeps a quarter as the cap", () => {
-    expect(MAX_TAKEN).toBe(0.25);
+  it("keeps 30% as the cap", () => {
+    expect(MAX_TAKEN).toBe(0.3);
   });
 
   it("leaves the threshold alone when no more than the cap is over it", () => {
     expect(cappedThreshold(field, all, 0.8)).toBe(0.8);
-    expect(cappedThreshold(field, all, 0.75)).toBe(0.75);
+    expect(cappedThreshold(field, all, 0.7)).toBe(0.7);
   });
 
   it("raises it so that no more than the cap is over it", () => {
@@ -199,7 +236,7 @@ describe("cappedThreshold", () => {
       const capped = cappedThreshold(field, all, th);
       const over = field.filter((v) => v > capped).length;
       expect(over / 1000).toBeLessThanOrEqual(MAX_TAKEN);
-      expect(over / 1000).toBeGreaterThan(0.2);
+      expect(over / 1000).toBeGreaterThan(0.25);
     }
   });
 
@@ -211,57 +248,55 @@ describe("cappedThreshold", () => {
   });
 });
 
-describe("the loose characters", () => {
-  it("are from the light end of the ramp only: . : - = +", () => {
-    expect(RAMP.slice(LOOSE_FIRST, LOOSE_LAST + 1)).toBe(".:-=+");
-    for (let step = 0; step < 400; step++) {
-      for (let k = 0; k < 40; k++) {
-        const g = looseGlyph(k, k * 3 + 1, step);
-        expect(g).toBeGreaterThanOrEqual(LOOSE_FIRST);
-        expect(g).toBeLessThanOrEqual(LOOSE_LAST);
-      }
-    }
-  });
-
-  it("are chosen the same way every time", () => {
-    for (let step = 0; step < 50; step++) expect(looseGlyph(7, 9, step)).toBe(looseGlyph(7, 9, step));
-  });
-
-  it("hold a glyph for three or four ticks at a time, and use all five over time", () => {
-    const seen = new Set<number>();
-    for (let k = 0; k < 30; k++) {
-      let run = 1;
-      let last = looseGlyph(k, 5, 0);
-      const runs: number[] = [];
-      for (let step = 1; step < 300; step++) {
-        const g = looseGlyph(k, 5, step);
-        seen.add(g);
-        if (g === last) run++;
-        else {
-          runs.push(run);
-          run = 1;
-          last = g;
+describe("flicker", () => {
+  it("moves about one orange cell in eight a step along the ramp at any time, and never off it", () => {
+    let moved = 0;
+    let total = 0;
+    for (let step = 0; step < 200; step++) {
+      for (let k = 0; k < 200; k++) {
+        const idx = 1 + (k % 9);
+        const d = flicker(k, k * 3 + 1, step, idx);
+        total++;
+        if (d !== 0) {
+          moved++;
+          expect(Math.abs(d)).toBe(1);
+          expect(idx + d).toBeGreaterThanOrEqual(1);
+          expect(idx + d).toBeLessThanOrEqual(9);
         }
       }
-      for (const r of runs.slice(1)) expect(r).toBeGreaterThanOrEqual(3);
     }
-    expect(seen.size).toBe(5);
+    expect(moved / total).toBeGreaterThan(0.09);
+    expect(moved / total).toBeLessThan(0.16);
   });
 
-  it("are staggered: the cells do not all change on the same tick", () => {
+  it("is the same every time, holds for one or two ticks, and is staggered across the cells", () => {
+    let one = 0;
+    let two = 0;
+    let short = 0;
+    let runs = 0;
+    for (let k = 0; k < 400; k++) {
+      let run = 0;
+      for (let step = 0; step < 300; step++) {
+        expect(flicker(k, 2, step, 5)).toBe(flicker(k, 2, step, 5));
+        if (flicker(k, 2, step, 5) !== 0) run++;
+        else if (run) {
+          if (run === 1) one++;
+          if (run === 2) two++;
+          expect(run).toBeLessThanOrEqual(10); // two flickers in a row now and then
+          if (run <= 2) short++;
+          runs++;
+          run = 0;
+        }
+      }
+    }
+    expect(one).toBeGreaterThan(0);
+    expect(two).toBeGreaterThan(0);
+    expect(short / runs).toBeGreaterThan(0.8);
     const changing = (step: number) => {
       let n = 0;
-      for (let k = 0; k < 200; k++) if (looseGlyph(k, 2, step) !== looseGlyph(k, 2, step - 1)) n++;
+      for (let k = 0; k < 400; k++) if (flicker(k, 2, step, 5) !== flicker(k, 2, step - 1, 5)) n++;
       return n;
     };
-    for (let step = 10; step < 30; step++) expect(changing(step)).toBeLessThan(120);
-  });
-
-  it("leave about a third of the taken cells blank", () => {
-    let blank = 0;
-    const n = 6000;
-    for (let k = 0; k < n; k++) if (looseBlank(k % 100, Math.floor(k / 100))) blank++;
-    expect(blank / n).toBeGreaterThan(0.28);
-    expect(blank / n).toBeLessThan(0.39);
+    for (let step = 10; step < 30; step++) expect(changing(step)).toBeLessThan(150);
   });
 });

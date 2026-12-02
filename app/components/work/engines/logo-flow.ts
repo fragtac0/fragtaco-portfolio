@@ -1,9 +1,10 @@
 /**
- * The flow that drifts over the work page's logo: a few small soft patches, each about one letter of the logo across, that wander
- * slowly across it, change shape a little, and fade out and return somewhere else. A logo cell the field is above the threshold in is
- * "taken": it shows a loose character (or nothing) instead of its own. Only the logo's cells take part; nothing is drawn round it
- * or in the gaps between its letters. The logo itself never moves, and the name stays readable at every moment: no more than a quarter
- * of its cells are ever taken.
+ * The flow that drifts over the work page's logo: many small soft patches, each about half a letter across, that wander slowly over
+ * it, change shape a little, and fade out and return somewhere else. The logo's cells under a patch turn orange: the cell keeps its
+ * character and its place, only its colour changes, with a few cells flickering to a neighbouring glyph. Where two patches meet the
+ * field (the soft union of the patches) is one smooth area, so they merge into a larger orange one with a single soft edge. Only the
+ * logo's cells take part; nothing is drawn round it or in the gaps between its letters. The logo itself never moves, and it stays
+ * mostly cream: no more than 30% of its cells are ever orange.
  *
  * Pure arithmetic, no DOM and no Math.random: the same seed and time give the same field everywhere. Positions are in units of the
  * logo's width, so the flow looks the same at every size: x runs 0 to 1 across the logo, y 0 to 296/1228 down it.
@@ -14,34 +15,31 @@ import { hash } from "../logo-frame";
 const ASPECT = 296 / 1228;
 /** The seed the page uses. */
 export const FLOW_SEED = 7;
-/** Four patches, each fading out for a moment in turn, so that three or four are on the logo at any time. */
-export const PATCH_COUNT = 4;
+/** Ten patches, each fading out for a moment in turn, so that nine or ten are on the logo at any time. */
+export const PATCH_COUNT = 10;
 
-/** The field's value a cell must pass to be taken (once the flow has eased in). A patch at full strength is as wide as the field's 0.5 contour. */
+/** The field's value a cell must pass to be orange (once the flow has eased in). A patch at full strength is as wide as the field's 0.5 contour. */
 export const FLOW_THRESHOLD = 0.5;
-/** At most this share of the logo's cells is ever taken. */
-export const MAX_TAKEN = 0.25;
+/** At most this share of the logo's cells is ever orange. */
+export const MAX_TAKEN = 0.3;
 /** The flow eases in over this long once it starts. */
 export const FLOW_EASE_MS = 1100;
-/** The settled character steps down the ramp over this much of the field below the threshold (one to two cells wide). */
-export const EDGE_BAND = 0.1;
+/** A cell turns from cream to orange over this much of the field below the threshold (one to two cells wide). */
+export const EDGE_BAND = 0.16;
 
-/** The light end of the ramp the loose characters are taken from: . : - = + (positions 1 to 5). */
-export const LOOSE_FIRST = 1;
-export const LOOSE_LAST = 5;
-/** A loose character holds its glyph for three or four ticks. */
-const HOLD_MIN = 3;
+/** About one orange cell in this many flickers to a neighbouring glyph at a time, for one or two ticks. */
+const FLICKER_ONE_IN = 8;
 
 /** A patch's life: it comes up, drifts across the logo and fades out, over about this long, then returns elsewhere (each patch a little different). */
 const CYCLE_MS = 20000;
-const CYCLE_SPREAD = 0.008;
+const CYCLE_SPREAD = 0.004;
 /** The share of its life a patch spends fading in, and fading out. */
 const FADE = 0.08;
-/** A patch at full strength is this wide (its visible diameter, in widths): about one letter. */
-const SIZE_MIN = 0.1;
-const SIZE_SPAN = 0.025;
+/** A patch at full strength is this wide (its visible diameter, in widths): about half a letter. */
+const SIZE_MIN = 0.05;
+const SIZE_SPAN = 0.015;
 /** How far a patch drifts across the logo in one life, in widths, and how much it breathes in shape. */
-const TRAVEL_MIN = 0.35;
+const TRAVEL_MIN = 0.2;
 const TRAVEL_SPAN = 0.15;
 const BREATH = 0.08;
 
@@ -54,7 +52,7 @@ export interface Patch {
   /** The life's length in milliseconds and where in it the patch is at time 0 (0 to 1). */
   period: number;
   offset: number;
-  /** Its width at full strength (widths), its height, as a share of the width, and the breath of its shape (period in ms, phase). */
+  /** Its width at full strength (widths), its height, as a multiple of the width, and the breath of its shape (period in ms, phase). */
   size: number;
   tall: number;
   pb: number;
@@ -66,7 +64,7 @@ export interface Patch {
   k: number;
 }
 
-/** The patches of a seed: four, evenly spread over a life so that their fades never meet, each a little different in size and speed. */
+/** The patches of a seed: ten, evenly spread over a life so that their fades seldom meet, each a little different in size and speed. */
 export function flowPatches(seed: number = FLOW_SEED): Patch[] {
   const out: Patch[] = [];
   for (let k = 0; k < PATCH_COUNT; k++) {
@@ -75,7 +73,7 @@ export function flowPatches(seed: number = FLOW_SEED): Patch[] {
       period: CYCLE_MS * (1 + CYCLE_SPREAD * (2 * r(1) - 1)),
       offset: k / PATCH_COUNT + 0.02 * (r(2) - 0.5),
       size: SIZE_MIN + SIZE_SPAN * r(3),
-      tall: 0.85 + 0.3 * r(4),
+      tall: 1.2 + 0.6 * r(4),
       pb: 9000 + 6000 * r(5),
       fb: TAU * r(6),
       py: 14000 + 8000 * r(7),
@@ -95,7 +93,7 @@ export interface PatchNow {
   sy: number;
   /** Its strength, 0 to 1: it fades in and out at the ends of its life, where it moves to somewhere new while it cannot be seen. */
   amp: number;
-  /** How wide it shows (the width of its taken part), in widths: 0 while it is too faint to take any cell. */
+  /** How wide it shows (the width of its orange part), in widths: 0 while it is too faint to colour any cell. */
   diameter: number;
 }
 
@@ -115,14 +113,14 @@ export function patchesAt(patches: Patch[], tMs: number): PatchNow[] {
     const travel = TRAVEL_MIN + TRAVEL_SPAN * r(100);
     const mid = 0.04 + travel / 2 + (0.92 - travel) * r(101);
     const dir = r(102) < 0.5 ? -1 : 1;
-    const row = ASPECT * (0.3 + 0.4 * r(103));
+    const row = ASPECT * (0.1 + 0.8 * r(103));
     const breath = Math.sin((TAU * tMs) / p.pb + p.fb);
     const sx = p.size * SIGMA_PER_SIZE * (1 + BREATH * breath);
     const sy = p.size * p.tall * SIGMA_PER_SIZE * (1 - BREATH * breath);
     const amp = smooth(w / FADE) * smooth((1 - w) / FADE);
     return {
       cx: mid + dir * travel * (w - 0.5),
-      cy: row + 0.012 * Math.sin((TAU * tMs) / p.py + p.fy),
+      cy: row + 0.01 * Math.sin((TAU * tMs) / p.py + p.fy),
       sx,
       sy,
       amp,
@@ -175,19 +173,19 @@ export function fillField(out: Float32Array, patches: Patch[], tMs: number, cols
   }
 }
 
-/** 0 to 1 over the first second of the flow: the threshold rises from nothing taken to its normal value, never a sudden bite. */
+/** 0 to 1 over the first second of the flow: the threshold rises from no cell orange to its normal value, never a sudden bite. */
 export function flowEase(sinceStartMs: number): number {
   return smooth(sinceStartMs / FLOW_EASE_MS);
 }
 
-/** The threshold: `FLOW_THRESHOLD`, lifted towards 1 (where nothing is taken) while the flow eases in (`ease`, 0 to 1). */
+/** The threshold: `FLOW_THRESHOLD`, lifted towards 1 (where no cell is orange) while the flow eases in (`ease`, 0 to 1). */
 export function flowThreshold(ease: number = 1): number {
   return 1 - (1 - FLOW_THRESHOLD) * ease;
 }
 
 /**
- * The threshold, raised if need be so that no more than `cap` of the cells whose `mask` is set are taken (the field's values over the
- * others are not counted): the guard that keeps the name readable whatever the patches are doing.
+ * The threshold, raised if need be so that no more than `cap` of the cells whose `mask` is set are orange (the field's values over the
+ * others are not counted): the guard that keeps the logo mostly cream whatever the patches are doing.
  */
 export function cappedThreshold(field: Float32Array, mask: Uint8Array, th: number, cap: number = MAX_TAKEN): number {
   let total = 0;
@@ -213,14 +211,17 @@ export function cappedThreshold(field: Float32Array, mask: Uint8Array, th: numbe
   return th;
 }
 
-/** The ramp position (1 to 5) of the loose character a cell shows at tick `step`: it holds one glyph for three or four ticks, staggered by the cell. */
-export function looseGlyph(i: number, j: number, step: number): number {
-  const hold = HOLD_MIN + (hash(i, j, 21) & 1);
-  const slot = Math.floor((step + (hash(i, j, 22) % hold)) / hold);
-  return LOOSE_FIRST + (hash(i, j, 23 + slot) % (LOOSE_LAST - LOOSE_FIRST + 1));
-}
-
-/** Whether a taken cell of the logo shows nothing at all (about one in three, the same ones each time). */
-export function looseBlank(i: number, j: number): boolean {
-  return hash(i, j, 3) % 3 === 0;
+/**
+ * How far an orange cell's glyph is moved on the ramp at tick `step`: 0 for most cells, and for about one in eight, at any time, a
+ * step lighter or heavier (the cell's flicker), held for one or two ticks, staggered by the cell. `idx` (1 to 9) is the glyph it
+ * has; the step never leaves the ramp's marks, and is never 0 for a flickering cell.
+ */
+export function flicker(i: number, j: number, step: number, idx: number): number {
+  const hold = 1 + (hash(i, j, 31) & 1);
+  const slot = Math.floor((step + (hash(i, j, 32) % hold)) / hold);
+  if (hash(i, j, 33 + slot * 2) % FLICKER_ONE_IN !== 0) return 0;
+  const up = (hash(i, j, 34 + slot * 2) & 1) === 1;
+  if (idx <= 1) return 1;
+  if (idx >= 9) return -1;
+  return up ? 1 : -1;
 }
