@@ -1346,6 +1346,19 @@ Checks made: loaded in a Chromium browser at 1440 by 900 with no errors; looked 
 
 The real work page build started on 3 December from the spec and plan in `docs/superpowers/` (dated 2 December), built by Sonnet in three tasks, with one review by Opus at the end.
 
+**The work page, built (3 December)**
+
+Built on branch `r8/work-page` from the spec `docs/superpowers/specs/2026-12-02-round8-work-page-design.md` and the plan beside it, as the owner asked: Sonnet 5.5 built it in three tasks, Opus 5.5 reviewed it once, and Sonnet made one round of fixes.
+
+- Task 1, data: the sync script now reads each long video's view count (all 21 were read live from YouTube on 3 December); `work.json` gained the six designations, a showreel entry and the five real clients; a small module picks the featured videos (those marked, or else the eight most viewed).
+- Task 2, three tested modules ported from the mockup: the sandpile, the character logo's sampling, and the decoder of the top line.
+- Task 3, the page: `/work` is one route and one page; `/work/long-form`, `/work/short-form` and the old `?view=` links redirect to it; the rings, the two walls, the dock's second row and the moving ground on `/work` are removed with their tests.
+- The review found nothing critical and six important points, all fixed: the sand stretched for a moment when "Show all" changed the page's height; the page-tall sand canvas repainted in full all the time (it now repaints only what is on screen, at a lower resolution, skips what the column hides, and counts crowding over the visible rows); the logo redrew every character twelve times a second at rest; an empty character picture would have hidden the solid logo; a later sync would have wiped featured marks and could drop a view count. Five smaller points went in the same round.
+
+Calls made by the builder where the brief was silent: the showreel cell is a plain placeholder reading "Showreel, coming soon" (the real site does not load a stand-in photograph); "Reach out" goes to the same mail link as the dock, since the home page has no reach out target of its own; only the first two thumbnails load eagerly.
+
+Checks made: typecheck, lint, 2,131 tests and the build all pass. In a Chromium browser at 1440 by 900 and 375 wide: the page renders complete with no errors and no sideways scroll; a pile forms under the pointer and rides with the page when it scrolls; "Show all 21" opens the rest, the canvas matches the new height within two frames and focus moves to the first added video; the liquid glass page change ran from work to home and from home to work and was caught part way each time; `/experience` loads without the dock's second row. A private preview was deployed for the owner (its address is given to him directly and is not written here). Not checked: Safari or any WebKit browser (the owner checks it from a list), Firefox, a real phone, tablet width and 1920.
+
 **Next**
 
-The work page is being built for real and will be deployed as a private preview, with a list for his Safari check of the page change. The brain mockup waits for his word before the home page itself is touched. The board and the map wait for his changes. Still to come from him: the showreel, the real shorts, a cut-out of his cat, and cut-out photos for the board's stamps. The change to the hero paintings waits behind this round.
+He looks at the private preview of the work page and checks Safari from the list. The brain mockup waits for his word before the home page itself is touched. Nothing goes to `main` or to the public site without his go-ahead. The board and the map wait for his changes. Still to come from him: the showreel, the real shorts, a cut-out of his cat, and cut-out photos for the board's stamps. The change to the hero paintings waits behind this round.
