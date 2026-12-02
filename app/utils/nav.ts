@@ -15,6 +15,15 @@ export function activeNavKey(pathname: string): NavigationKey | null {
   return null;
 }
 
+/**
+ * The tab the dock lights: the one of the page the router is moving to (`pendingPathname`: its pending location, null when nothing is pending), at once
+ * when a tab is pressed, so even a slow first load answers the press; the committed page's own tab otherwise, and when the pending page belongs to no tab.
+ * Only the light moves: `aria-current` stays on the committed page's tab (`tabCurrent`).
+ */
+export function litNavKey(pendingPathname: string | null, committed: NavigationKey | null): NavigationKey | null {
+  return pendingPathname === null ? committed : (activeNavKey(pendingPathname) ?? committed);
+}
+
 /** A tab's `aria-current`: "page" when the page is the tab's own address, "true" when the page only
  * belongs to the tab (the work tab on /experience), nothing otherwise. */
 export function tabCurrent(href: string, pathname: string, isActive: boolean): "page" | "true" | undefined {

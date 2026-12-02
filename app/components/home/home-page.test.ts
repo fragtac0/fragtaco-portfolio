@@ -8,6 +8,7 @@ vi.mock("@remix-run/react", () => ({
   PrefetchPageLinks: () => null,
   useLocation: () => ({ pathname: "/", search: "", hash: "" }),
   useNavigate: () => () => {},
+  useNavigation: () => ({ state: "idle", location: undefined }),
   Link: (props: Record<string, unknown>) => createElement("a", props),
 }));
 
@@ -29,8 +30,8 @@ describe("HomePage: the brain section in the server's render (also the hydration
     expect(html).toContain(`${content.videos.length.toLocaleString("en-US")} videos`);
     expect(html).toContain("Open the shelf");
     expect(html).toContain("Open the wall");
-    // the flat pictures are made from the real content: spines in the real cloth colours, small thumbnails that are lazy and send no referrer
-    expect(html).toContain('class="shelf"');
+    // the flat pictures are made from the real content: a pile of bars in the real cloth colours, small thumbnails that are lazy and send no referrer
+    expect(html).toContain('class="pic pile"');
     expect(html).toContain("https://i.ytimg.com/vi/");
     expect(html).toContain("mqdefault.jpg");
     expect(html).toMatch(/loading="lazy"/);
@@ -50,9 +51,13 @@ describe("HomePage: the brain section in the server's render (also the hydration
     const order = [at('id="brain-title"'), at('id="blkRead"'), at('id="blkWatch"'), at(content.home.brain.rank.title), at(content.home.brain.cat.title)];
     expect(order.every((n) => n > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    // the canvas is empty here: it is hidden from assistive technology until it has painted (it is labelled then, on the client)
-    expect(html).toMatch(/<canvas[^>]*class="brain-canvas"[^>]*aria-hidden="true"/);
-    expect(html).not.toContain("A brain drawn in particles");
+    // the brain is a poster and a video that has not started: the wrapper is the picture, the video is hidden from assistive technology
+    expect(html).toMatch(/<div[^>]*class="brain-art"[^>]*role="img"[^>]*aria-label="A brain drawn in particles"/);
+    expect(html).toMatch(/<video[^>]*poster="\/brain\/brain-poster\.webp"/);
+    expect(html).toMatch(/<video[^>]*preload="none"/);
+    expect(html).toContain("/brain/brain-loop.webm");
+    expect(html).toContain("/brain/brain-loop.mp4");
+    expect(html).not.toContain("<canvas");
   });
 
   it("starts no scene and holds no layer: neither the shelf's nor the wall's DOM, no live box, no old block", async () => {
@@ -74,7 +79,7 @@ describe("HomePage: the brain section in the server's render (also the hydration
     expect(html).toMatch(/<button[^>]*id="blkWatch"/);
     expect(html).toContain("Open the shelf");
     expect(html).toContain("Open the wall");
-    expect(html).not.toContain("<i ");
+    expect(html).not.toContain("<i style");
     expect(html).not.toContain("i.ytimg.com");
   });
 

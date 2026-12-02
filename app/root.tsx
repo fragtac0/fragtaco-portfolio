@@ -20,6 +20,7 @@ import { INTRO_HEAD_SCRIPT, keepIntroScript } from "./lib/intro-session";
 import { useNonce } from "./lib/nonce";
 import { watchPresses } from "./lib/change-press";
 import { watchHistory } from "./lib/history-change";
+import { warmHomeInBrowser } from "./lib/home-data";
 import { changePage, guardViewTransitions, isPageSettled, pageCommitted } from "./lib/page-change";
 import pageTransitionHref from "./components/page-transition.css?url";
 import { FONT_PRELOADS, INTERFACE_FONT_SHEETS } from "./styles/fonts";
@@ -105,6 +106,9 @@ export default function App() {
   // The page change (app/lib/page-change.ts) waits for the new page to be in the DOM: tell it when it is.
   const { key, pathname } = useLocation();
   useLayoutEffect(() => pageCommitted(pathname), [key, pathname]);
+  // On every page but home: once it has settled and the browser is idle, the home content and its first painting's picture are fetched, so a move to home
+  // commits from memory (lib/home-data.ts). The other dock tabs are prefetched the same way (site-nav.tsx).
+  useEffect(() => (pathname === "/" ? undefined : warmHomeInBrowser()), [pathname]);
   // Every view transition gets handlers on its promises, so a skipped one never reports an uncaught AbortError (change-state.ts `guardViewTransitions`).
   useEffect(() => guardViewTransitions(), []);
   // Back and Forward get the same change as a click.

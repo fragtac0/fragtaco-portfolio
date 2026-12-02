@@ -3,6 +3,16 @@
 export const RECENT_KEY = "heroRecentPaintings";
 export const RECENT_LIMIT = 3;
 
+/** The last painting ids shown this session, newest last (the hero's session entry); empty where storage is blocked or the server renders. */
+export function readRecentPaintings(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(sessionStorage.getItem(RECENT_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 /** "50% 30%" becomes [0.5, 0.3]; anything unparseable is the centre. */
 export function parseFocal(focal: string): [number, number] {
   const m = /^\s*(-?\d+(?:\.\d+)?)%\s+(-?\d+(?:\.\d+)?)%\s*$/.exec(focal);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeNavKey, bare, isHomeSectionId, isOpenAddress, legacyViewTarget, tabCurrent } from "./nav";
+import { activeNavKey, bare, isHomeSectionId, isOpenAddress, legacyViewTarget, litNavKey, tabCurrent } from "./nav";
 
 describe("activeNavKey", () => {
   it("reads the home page as home", () => {
@@ -87,5 +87,29 @@ describe("isOpenAddress", () => {
     expect(isOpenAddress("/experience", "/work")).toBe(false);
     expect(isOpenAddress("/work?view=long", "/work")).toBe(false);
     expect(isOpenAddress("/#about", "/")).toBe(false);
+  });
+});
+
+describe("litNavKey (the dock's light while a page is pending)", () => {
+  it("is the committed page's tab when nothing is pending", () => {
+    expect(litNavKey(null, "work")).toBe("work");
+    expect(litNavKey(null, null)).toBeNull();
+  });
+
+  it("moves to the pressed tab at once: the tab of the page the router is moving to", () => {
+    expect(litNavKey("/", "work")).toBe("home");
+    expect(litNavKey("/work", "home")).toBe("work");
+    expect(litNavKey("/experience", "home")).toBe("work");
+  });
+
+  it("stays on the committed tab when the pending page belongs to no tab", () => {
+    expect(litNavKey("/nowhere", "home")).toBe("home");
+  });
+
+  it("leaves aria-current with the committed page, not the light", () => {
+    // the work page is committed, home is pending: home is lit, but only the work tab is current
+    expect(litNavKey("/", "work")).toBe("home");
+    expect(tabCurrent("/", "/work", false)).toBeUndefined(); // the home tab is not current while the work page is committed
+    expect(tabCurrent("/work", "/work", false)).toBe("page");
   });
 });

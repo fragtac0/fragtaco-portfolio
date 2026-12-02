@@ -8,14 +8,20 @@ import "./dock-nav.css";
 
 interface DockNavItemProps {
   item: SiteNavigationItem;
+  /** The tab is lit (the light moves to a pressed tab before its page has committed). */
   isActive: boolean;
+  /** The tab belongs to the committed page: this, not the light, is what `aria-current` says. */
+  isCurrent: boolean;
   pathname: string;
   onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
 }
 
 interface DockNavProps {
   items: SiteNavigationItem[];
+  /** The tab that is lit: the pressed one while its page is pending, else the committed page's. */
   activeKey: SiteNavigationItem["key"] | null;
+  /** The committed page's tab (defaults to the lit one). */
+  currentKey?: SiteNavigationItem["key"] | null;
   pathname: string;
   onItemClick: (
     event: MouseEvent<HTMLAnchorElement>,
@@ -52,11 +58,11 @@ function DockItemIcon({ itemKey }: { itemKey: SiteNavigationItem["key"] }) {
 /* At 320 px the dock's content was 18 px wider than its pill (D-119): under 340 px the tabs' minimum
  * width is 4.5rem (72 px, their natural width) and the social icons are 32 px, 4 px less each. Wider
  * screens are unchanged. */
-function DockNavItem({ item, isActive, pathname, onClick }: DockNavItemProps) {
+function DockNavItem({ item, isActive, isCurrent, pathname, onClick }: DockNavItemProps) {
   return (
     <MotionLink
       to={item.href}
-      aria-current={tabCurrent(item.href, pathname, isActive)}
+      aria-current={tabCurrent(item.href, pathname, isCurrent)}
       onClick={onClick}
       whileHover={{ scale: 1.07, y: -2 }}
       whileTap={{ scale: 0.96 }}
@@ -105,7 +111,7 @@ function DockPill({ lit }: { lit: number }) {
   return <span ref={ref} aria-hidden="true" data-dock-pill className="dock-pill" style={{ "--dock-lit": lit } as CSSProperties} />;
 }
 
-export default function DockNav({ items, activeKey, pathname, onItemClick }: DockNavProps) {
+export default function DockNav({ items, activeKey, currentKey = activeKey, pathname, onItemClick }: DockNavProps) {
   const lit = items.findIndex((item) => item.key === activeKey);
   return (
     <div
@@ -118,6 +124,7 @@ export default function DockNav({ items, activeKey, pathname, onItemClick }: Doc
           key={item.key}
           item={item}
           isActive={item.key === activeKey}
+          isCurrent={item.key === currentKey}
           pathname={pathname}
           onClick={(event) => onItemClick(event, item)}
         />

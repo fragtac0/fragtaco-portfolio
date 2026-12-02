@@ -1,4 +1,4 @@
-import { PrefetchPageLinks, useLocation, useNavigate } from "@remix-run/react";
+import { PrefetchPageLinks, useLocation, useNavigate, useNavigation } from "@remix-run/react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { ComponentType } from "react";
 import type { SiteNavigationItem, SiteSocialLink } from "../types";
@@ -7,7 +7,8 @@ import { commitCount, isPageSettled } from "../lib/change-state";
 import { arrivedByChange, homeDockDown } from "../lib/dock-start";
 import { inertProps } from "../utils/inert";
 import { externalLinkProps } from "../utils/link";
-import { activeNavKey, isHomeSectionId } from "../utils/nav";
+import { warmWhenSettled } from "../lib/warm-up";
+import { activeNavKey, isHomeSectionId, litNavKey } from "../utils/nav";
 import {
   FaInstagram,
   FaRegEnvelope,
@@ -61,6 +62,9 @@ export default function SiteNav({
   // preload at once (a <Link prefetch="intent"> alone waits 100 ms, and a tap does not last that long).
   const [dockReached, setDockReached] = useState(false);
   const reachDock = () => setDockReached(true);
+  // The other tabs' code and data are also preloaded once the page has settled and the browser is idle, not only when the dock is reached: on a phone there
+  // is no hover, so the first sign of a tap would be the tap itself. Not on a data-saver connection (lib/warm-up.ts).
+  useEffect(() => warmWhenSettled(() => setDockReached(true)), []);
   const isHomePage = location.pathname === "/";
   const visibleItems = items.filter(
     (item): item is SiteNavigationItem => item.key === "home" || item.key === "work",
@@ -70,6 +74,9 @@ export default function SiteNav({
   );
 
   const activeKey = activeNavKey(location.pathname);
+  // The light moves to a pressed tab at once, while the router is still moving to its page; `aria-current` stays with the committed page.
+  const navigation = useNavigation();
+  const litKey = litNavKey(navigation.state === "idle" ? null : (navigation.location?.pathname ?? null), activeKey);
   // Whether this dock mounted as the result of a page change (read once, as it mounts: the count goes up as soon as the first page is in).
   // The home page keeps the dock down until its cards rise, which is for the document's first page only (lib/dock-start.ts).
   const [byChange] = useState(() => arrivedByChange(commitCount()));
@@ -201,7 +208,8 @@ export default function SiteNav({
         >
           <DockNav
             items={visibleItems}
-            activeKey={activeKey}
+            activeKey={litKey}
+            currentKey={activeKey}
             pathname={location.pathname}
             onItemClick={handleClick}
           />
