@@ -50,6 +50,21 @@ export const CreditsSchema = z.object({
   links: z.array(CreditsLinkSchema).min(1),
 });
 
+/** A picture served from `public/` (for example `/brain/ascendant-1.webp`). */
+const brainImagePattern = /^\/(?!\/)[A-Za-z0-9_\-./]+\.(png|jpe?g|webp|avif|svg)$/i;
+
+/** One of the two facts on the brain: a title, a note under it and, once there is one, the picture shown at its left (a stand-in is drawn without it). */
+export const BrainFactSchema = z.object({
+  title: z.string().min(1),
+  note: z.string().min(1),
+  image: z.string().regex(brainImagePattern, "Expected a path under public/ such as /brain/cat.webp").optional(),
+});
+
+export const BrainSchema = z.object({
+  rank: BrainFactSchema,
+  cat: BrainFactSchema,
+});
+
 export const HomeContentSchema = z.object({
   hero: z.object({
     name: z.string().min(1),
@@ -60,6 +75,7 @@ export const HomeContentSchema = z.object({
     who: z.array(z.string().min(1)).min(1),
     paragraphs: z.array(z.string().min(1)),
   }),
+  brain: BrainSchema,
   credits: CreditsSchema,
 });
 

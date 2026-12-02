@@ -46,6 +46,18 @@ export interface SiteCredits {
   links: SiteCreditsLink[];
 }
 
+export interface SiteBrainFact {
+  title: string;
+  note: string;
+  /** A picture served from `public/`; the fact shows a stand-in until it has one. */
+  image?: string;
+}
+
+export interface SiteBrain {
+  rank: SiteBrainFact;
+  cat: SiteBrainFact;
+}
+
 export type BookStyle = "plain" | "band" | "block";
 
 export interface SiteBook {
@@ -90,6 +102,7 @@ export interface SiteHomeContent {
     who: string[];
     paragraphs: string[];
   };
+  brain: SiteBrain;
   credits: SiteCredits;
 }
 

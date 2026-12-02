@@ -1,8 +1,10 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   BooksSectionSchema,
+  BrainFactSchema,
+  BrainSchema,
   HeroPaintingSchema,
   HeroPaintingsSchema,
   HomeContentSchema,
@@ -77,6 +79,58 @@ describe("home.json", () => {
 
   it("contains no em dash anywhere", () => {
     expect(collectStrings(raw).filter((s) => s.includes("—"))).toEqual([]);
+  });
+
+  it("holds the two facts on the brain, the rank with its badge and the cat with none yet", () => {
+    const home = HomeContentSchema.parse(raw);
+    expect(home.brain.rank).toEqual({ title: "Ascendant 1", note: "Valorant rank", image: "/brain/ascendant-1.webp" });
+    expect(home.brain.cat.title).toBe("Cat dad");
+    expect(home.brain.cat.image).toBeUndefined();
+  });
+
+  it("carries Riot's notice among the credits", () => {
+    const home = HomeContentSchema.parse(raw);
+    const notice = home.credits.facts.find((f) => f.label === "Trademarks");
+    expect(notice?.value).toBe(
+      "Valorant and its rank badges are trademarks of Riot Games, Inc. This site is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties.",
+    );
+  });
+
+  it("points the badge at a file that is in public/", () => {
+    const home = HomeContentSchema.parse(raw);
+    expect(existsSync(path.join(process.cwd(), "public", home.brain.rank.image ?? "missing"))).toBe(true);
+  });
+
+  it("does not take a home page without its brain", () => {
+    const { brain: _brain, ...without } = raw as Record<string, unknown>;
+    expect(HomeContentSchema.safeParse(without).success).toBe(false);
+  });
+});
+
+describe("BrainFactSchema", () => {
+  const fact = { title: "Cat dad", note: "Full time" };
+
+  it("accepts a fact with no picture, and one with a picture under public/", () => {
+    expect(BrainFactSchema.safeParse(fact).success).toBe(true);
+    expect(BrainFactSchema.safeParse({ ...fact, image: "/brain/cat.webp" }).success).toBe(true);
+    expect(BrainFactSchema.safeParse({ ...fact, image: "/brain/cat-1.PNG" }).success).toBe(true);
+  });
+
+  it("rejects an empty title or note", () => {
+    expect(BrainFactSchema.safeParse({ ...fact, title: "" }).success).toBe(false);
+    expect(BrainFactSchema.safeParse({ ...fact, note: "" }).success).toBe(false);
+    expect(BrainFactSchema.safeParse({ title: "Cat dad" }).success).toBe(false);
+  });
+
+  it("rejects a picture that is not a path to an image file", () => {
+    for (const image of ["", "cat.webp", "//cdn.example.com/cat.webp", "https://example.com/cat.webp", "/brain/cat", "/brain/cat.gif", "/brain/../cat.txt"]) {
+      expect(BrainFactSchema.safeParse({ ...fact, image }).success, image).toBe(false);
+    }
+  });
+
+  it("needs both facts on the brain", () => {
+    expect(BrainSchema.safeParse({ rank: fact, cat: fact }).success).toBe(true);
+    expect(BrainSchema.safeParse({ rank: fact }).success).toBe(false);
   });
 });
 

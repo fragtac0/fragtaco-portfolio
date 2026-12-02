@@ -163,17 +163,14 @@ function WatchingScene({
     };
   }, [open, grid, setHeaderHidden]);
 
-  // The scene stays alive in its box when the layer is closed: a video still open then is put away, and the wall's choice with it.
-  const [prevLayerOpen, setPrevLayerOpen] = useState(layerOpen);
-  if (prevLayerOpen !== layerOpen) {
-    setPrevLayerOpen(layerOpen);
-    if (!layerOpen) setPick(null);
-  }
-  useEffect(() => {
-    if (layerOpen || !engine) return;
-    engine.release();
-    engine.thaw(true);
-  }, [layerOpen, engine]);
+  // The scene goes with its layer: a video still open is put away with it (its state is gone), and the wall lets go of its choice, so the next opening starts clean.
+  useEffect(
+    () => () => {
+      engine?.release();
+      engine?.thaw(true);
+    },
+    [engine],
+  );
 
   const video = pick ? videos[pick.index] ?? null : null;
   const more = pick ? echoSet(videos, pick.index).size : 0;

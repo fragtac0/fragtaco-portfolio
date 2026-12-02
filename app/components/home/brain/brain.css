@@ -1,0 +1,359 @@
+/* =====================================================================
+   INSIDE MY HEAD: a brain drawn in particles with four branches off it (brain-section.tsx)
+   The two boxes (the shelf and the wall) are real buttons with flat pictures; the two facts are an icon and text. On a plain ground with
+   a hairline at the top. Transitions are on transform, opacity and colours only; nothing here blurs, blends or masks.
+   ===================================================================== */
+.home-brain {
+  position: relative;
+  min-height: 100svh;
+  border-top: 1px solid var(--line);
+  overflow-x: clip;
+  transition: opacity 0.9s ease;
+}
+/* the loader owns the screen: nothing below the hero exists until the painting is revealed */
+html.intro .home-brain {
+  visibility: hidden;
+  opacity: 0;
+}
+.home-brain h2,
+.home-brain p {
+  margin: 0;
+}
+.home-brain .stage {
+  position: absolute;
+  inset: 0 0 var(--dock-clear, 96px) 0;
+}
+.home-brain .brain {
+  --pad: 24px; /* room round the picture on the canvas (brain-plan.ts PAD_WIDE) */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(380px, 38vw, 560px);
+  aspect-ratio: 1000 / 780;
+  touch-action: pan-y;
+}
+.home-brain .brain-canvas {
+  position: absolute;
+  left: calc(-1 * var(--pad));
+  top: calc(-1 * var(--pad));
+  width: calc(100% + 2 * var(--pad));
+  height: calc(100% + 2 * var(--pad));
+  display: block;
+}
+.home-brain .brain h2 {
+  position: absolute;
+  top: calc(100% + 20px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 800 18px/1 Doto, monospace;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.home-brain .brain-links {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.home-brain .brain-links line {
+  stroke: rgb(var(--ink-rgb) / 0.35);
+  stroke-width: 1;
+}
+.home-brain .brain-links .marker {
+  fill: color-mix(in srgb, var(--ground) 75%, transparent);
+  stroke: rgb(var(--ink-rgb) / 0.6);
+  stroke-width: 1;
+}
+.home-brain .brain-links .plus {
+  fill: none;
+  stroke: rgb(var(--ink-rgb) / 0.6);
+  stroke-width: 1;
+}
+
+/* where each branch stands (the lines find them: brain-branches.ts says where each one leaves the brain) */
+.home-brain .node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.home-brain .n-read {
+  left: 15%;
+  top: 50%;
+}
+.home-brain .n-watch {
+  left: 85%;
+  top: 50%;
+}
+.home-brain .n-rank {
+  left: 70%;
+  top: 14%;
+}
+.home-brain .n-cat {
+  left: 30%;
+  top: 86%;
+}
+.home-brain .mk {
+  display: none;
+}
+
+/* the two boxes */
+.home-brain .box {
+  display: block;
+  box-sizing: border-box;
+  width: clamp(240px, 22vw, 320px);
+  max-width: 100%;
+  min-width: 0;
+  padding: 18px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  color: var(--cream);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 150ms var(--ease-panel),
+    transform 150ms var(--ease-panel);
+}
+@media (hover: hover) {
+  .home-brain .box:hover {
+    border-color: rgb(var(--ink-rgb) / 0.4);
+    transform: translateY(-2px);
+  }
+}
+.home-brain .box:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+  border-color: rgb(var(--ink-rgb) / 0.4);
+  transform: translateY(-2px);
+}
+.home-brain .box .t {
+  display: block;
+  font: 900 22px/0.84 Doto, monospace;
+  text-transform: uppercase;
+  color: var(--cream);
+}
+.home-brain .box .sub {
+  display: block;
+  margin-top: 10px;
+  font: 400 12px/1.4 "Space Mono", monospace;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.home-brain .shelf {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 96px;
+  margin-top: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.home-brain .shelf i {
+  display: block;
+  flex: var(--w) 1 0px;
+  max-width: 22px;
+  min-width: 8px;
+  height: var(--h);
+  background: var(--c);
+  border-radius: 2px;
+}
+.home-brain .wall {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  width: min(100%, 221px);
+  height: 96px;
+  margin: 12px auto 0;
+}
+.home-brain .wall span {
+  display: block;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--surface-2);
+}
+.home-brain .wall img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+  opacity: 0.82;
+  transition: opacity 150ms var(--ease-panel);
+}
+@media (hover: hover) {
+  .home-brain .box:hover .wall img {
+    filter: none;
+    opacity: 1;
+  }
+}
+.home-brain .box:focus-visible .wall img {
+  filter: none;
+  opacity: 1;
+}
+.home-brain .open {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  margin-top: 14px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgb(var(--ink-rgb) / 0.07);
+  outline: 1px solid rgb(var(--ink-rgb) / 0.2);
+  font: 400 12px/1.4 "Space Mono", monospace;
+  color: var(--cream);
+}
+
+/* the two facts: an icon at the left, the words at the right */
+.home-brain .fact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.home-brain .fact .ic {
+  display: block;
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+.home-brain .fact .ic img,
+.home-brain .fact .ic svg,
+.home-brain .fact .ic .chip {
+  display: block;
+  width: 52px;
+  height: 52px;
+}
+.home-brain .fact .ic .chip {
+  border-radius: 12px;
+  background: var(--surface-2);
+  font: 800 18px/52px Doto, monospace;
+  text-align: center;
+  color: var(--cream);
+}
+.home-brain .fact .face {
+  fill: var(--surface-2);
+  stroke: rgb(var(--ink-rgb) / 0.3);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.home-brain .fact .eye {
+  fill: rgb(var(--ink-rgb) / 0.5);
+}
+.home-brain .fact b {
+  display: block;
+  font: 800 18px/1 Doto, monospace;
+  text-transform: uppercase;
+  color: var(--cream);
+  white-space: nowrap;
+}
+.home-brain .fact .txt {
+  min-width: 0;
+}
+.home-brain .fact small {
+  display: block;
+  margin-top: 6px;
+  font: 400 12px/1.4 "Space Mono", monospace;
+  color: var(--ink-3);
+}
+
+@media (min-width: 900px) and (max-width: 999px) {
+  .home-brain .box {
+    width: 220px;
+    padding: 16px;
+  }
+}
+
+/* small screens: a column, the brain on top and the four items stacked, each with its short stem and plus mark */
+@media (max-width: 899px) {
+  .home-brain .stage {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 140px;
+  }
+  .home-brain .brain {
+    --pad: 12px; /* brain-plan.ts PAD_COLUMN */
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 100%;
+    margin-bottom: 38px;
+  }
+  .home-brain .brain-links {
+    display: none;
+  }
+  .home-brain .node {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 58px;
+  }
+  .home-brain .node::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    height: 30px;
+    width: 1px;
+    background: rgb(var(--ink-rgb) / 0.35);
+  }
+  .home-brain .mk {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 30px;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    border: 1px solid rgb(var(--ink-rgb) / 0.6);
+    background: var(--ground);
+  }
+  .home-brain .mk::before,
+  .home-brain .mk::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    background: rgb(var(--ink-rgb) / 0.6);
+  }
+  .home-brain .mk::before {
+    width: 9px;
+    height: 1px;
+    margin: -0.5px 0 0 -4.5px;
+  }
+  .home-brain .mk::after {
+    width: 1px;
+    height: 9px;
+    margin: -4.5px 0 0 -0.5px;
+  }
+  .home-brain .box {
+    width: 100%;
+  }
+  /* a long fact title wraps here instead of pushing the column wider than the screen */
+  .home-brain .fact b {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* reduced motion: nothing here moves */
+@media (prefers-reduced-motion: reduce) {
+  .home-brain .box,
+  .home-brain .wall img {
+    transition: none;
+  }
+}

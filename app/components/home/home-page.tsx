@@ -1,17 +1,7 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useReducer,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { getHomePageContent } from "../../content/loaders.server";
 import SiteNav from "../site-nav";
-import { boxPicture } from "./blocks/box-picture";
-import InterestBlocks from "./blocks/interest-blocks";
+import BrainSection from "./brain/brain-section";
 import HeroCards from "./cards/hero-cards";
 import { heroNav, type NavContext, type NavInput, type NavState } from "./cards/hero-nav";
 import Hero, { type HeroHandle } from "./hero/hero";
@@ -21,12 +11,10 @@ import { countLabel } from "../../utils/count-label";
 import { layerFromHash, type LayerKind } from "./layer/layer-state";
 import { useLayerHistory } from "./layer/use-layer-history";
 import ReadingScene from "./reading/reading-scene";
-import { useBoxScenes } from "./use-box-scenes";
+import { useLayerScene } from "./use-layer-scene";
 import { useSceneEngines } from "./use-scene-engines";
 import { wallOrder } from "./watching/wall-block";
 import WatchingScene from "./watching/watching-scene";
-
-const noSubscription = () => () => {};
 
 /** What the home route's loader sends, which is exactly what the page takes. */
 type HomePageProps = Awaited<ReturnType<typeof getHomePageContent>>;
@@ -68,7 +56,7 @@ export default function HomePage({
   const [revealed, setRevealed] = useState(false);
   if (!revealed && nav !== "hidden") setRevealed(true);
 
-  // ---- the reading / watching layer (grows out of a block, see layer/)
+  // ---- the reading / watching layer (slides up over the page, see layer/)
   const {
     layer,
     layerFrom,
@@ -84,7 +72,7 @@ export default function HomePage({
   } = useLayerHistory({ heroRef, setLayerOpen });
 
   // The dock's home tab: close a card, close a layer (the same path Esc takes, so the URL hash and
-  // history stay right), then scroll to the top. A closing layer shrinks back to its block, so
+  // history stay right), then scroll to the top. A closing layer slides down over the page, so
   // the scroll waits until the layer is gone rather than moving the page under it. The dock is
   // down while a layer is active, so this is mostly the card case; the layer branch keeps the tab
   // correct if it is ever reached.
@@ -108,38 +96,21 @@ export default function HomePage({
     scrollToTop();
   }, [layerActive, scrollToTop]);
 
-  // The shelf and wall engines, and what a block coming near warms up in them.
+  // The shelf and wall engines, and what a box coming near warms up in them (nothing is drawn: the boxes are flat pictures).
   const { shelf, wall, wallPicks, onBlockNear } = useSceneEngines(books, videos);
-  // the scenes live in their home boxes all the time (spec 6.1) and the layer carries them out and back (layer/move-driver.ts)
-  const engines = useMemo(() => ({ reading: shelf, watching: wall }), [shelf, wall]);
-  const boxes = useBoxScenes(layer, engines, openLayer);
-  const { onDrawn, onPlain } = boxes;
-  const onDrawnReading = useCallback(() => onDrawn("reading"), [onDrawn]);
+  // what the open layer's scene reports: drawn its first frame, plain for good, or gave up for this opening (use-layer-scene.ts)
+  const scene = useLayerScene(layer);
+  const { onDrawn, onPlain } = scene;
   const onPlainReading = useCallback(() => onPlain("reading"), [onPlain]);
-  const onDrawnWatching = useCallback(() => onDrawn("watching"), [onDrawn]);
   const onPlainWatching = useCallback(() => onPlain("watching"), [onPlain]);
-  // false on the server and in the hydration render, true after (the scenes and the live boxes are client only)
-  const clientReady = useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
+  // a click on a box opens its layer, from that box
+  const onOpenBox = useCallback(
+    (kind: LayerKind, from: HTMLElement) => openLayer(kind, from),
+    [openLayer],
   );
-  // what each box shows: the ground until the client has decided, then its live scene, or the flat preview once the scene has gone plain
-  // (box-picture.ts); a live visitor never mounts the flat previews, so it requests none of their thumbnails
-  const picture = useMemo(
-    () => ({
-      reading: boxPicture(clientReady, boxes.status.reading),
-      watching: boxPicture(clientReady, boxes.status.watching),
-    }),
-    [clientReady, boxes.status.reading, boxes.status.watching],
-  );
-  // the home page behind a layer sinks and dims while it opens (layer/move-driver.ts writes its transform)
-  const sinkRef = useRef<HTMLDivElement>(null);
+  const onOpened = useCallback(() => dispatchLayer({ type: "opened" }), [dispatchLayer]);
+  const onClosed = useCallback(() => dispatchLayer({ type: "closed" }), [dispatchLayer]);
   const layerOpen = layer.phase !== "closed";
-  const settledKind = layer.phase === "open" ? layer.kind : null;
-  const onReopen = useCallback(() => {
-    if (layer.kind && layerFrom) openLayer(layer.kind, layerFrom);
-  }, [layer.kind, layerFrom, openLayer]);
 
   const onHeroReady = useCallback(() => {
     dispatch({ kind: "show" });
@@ -153,7 +124,7 @@ export default function HomePage({
         window.location.pathname + window.location.search,
       );
     }
-    // Arriving at /#reading or /#watching: open that layer from its block.
+    // Arriving at /#reading or /#watching: open that layer at once (no slide), from its box.
     const kind = layerFromHash(window.location.hash);
     if (kind) openFromHash(kind, true);
   }, [dispatch, openFromHash]);
@@ -172,36 +143,33 @@ export default function HomePage({
   return (
     <LayerControlContext.Provider value={layerControl}>
       <main className="home-page bg-ink text-fog">
-        <div ref={sinkRef} className="home-sink">
-          <Hero
-            ref={heroRef}
-            name={home.hero.name}
-            roles={home.hero.roles}
-            paintings={heroPaintings}
-            firstPaintingId={firstPaintingId}
-            softened={open}
-            onReady={onHeroReady}
-          >
-            <HeroCards
-              about={home.about}
-              credits={home.credits}
-              nav={nav}
-              dispatch={dispatch}
-              hero={heroRef}
-              navCtx={navCtx}
-            />
-          </Hero>
-          <InterestBlocks
-            books={books}
-            videos={videos}
-            onOpen={boxes.onOpen}
-            homes={boxes.homes}
-            picture={picture}
-            onNear={onBlockNear}
-            blocked={open}
-            covered={layerActive}
+        <Hero
+          ref={heroRef}
+          name={home.hero.name}
+          roles={home.hero.roles}
+          paintings={heroPaintings}
+          firstPaintingId={firstPaintingId}
+          softened={open}
+          onReady={onHeroReady}
+        >
+          <HeroCards
+            about={home.about}
+            credits={home.credits}
+            nav={nav}
+            dispatch={dispatch}
+            hero={heroRef}
+            navCtx={navCtx}
           />
-        </div>
+        </Hero>
+        <BrainSection
+          books={books}
+          videos={videos}
+          brain={home.brain}
+          onOpen={onOpenBox}
+          onNear={onBlockNear}
+          blocked={open}
+          covered={layerActive}
+        />
         <SiteNav
           items={navigationItems}
           socialLinks={socialLinks}
@@ -211,7 +179,7 @@ export default function HomePage({
             onHome,
           }}
         />
-        {layer.kind !== null && layerActive && boxes.homes && (
+        {layer.kind !== null && layerActive && (
           <InterestLayer
             state={layer}
             from={layerFrom}
@@ -219,52 +187,38 @@ export default function HomePage({
             title={LAYER_TITLE[layer.kind]}
             meta={layerMeta[layer.kind]}
             headerHidden={headerHidden}
-            scene={boxes.homes[layer.kind]}
-            engine={
-              boxes.status[layer.kind] === "plain" || boxes.gaveUp[layer.kind]
-                ? null
-                : layer.kind === "reading"
-                ? shelf
-                : wall
-            }
-            sinkRef={sinkRef}
+            shown={scene.drawn || scene.plain}
+            plain={scene.plain}
             closeDetail={closeDetail}
             onClose={closeLayer}
-            onReopen={onReopen}
-            onGrown={() => dispatchLayer({ type: "grown" })}
-            onShrunk={() => dispatchLayer({ type: "shrunk" })}
-          />
-        )}
-        {clientReady && boxes.homes
-          ? createPortal(
+            onOpened={onOpened}
+            onClosed={onClosed}
+          >
+            {layer.kind === "reading" ? (
               <ReadingScene
                 engine={shelf}
                 books={books}
-                run={boxes.run.reading}
-                open={layerOpen && layer.kind === "reading"}
-                settled={settledKind === "reading"}
-                onDrawn={onDrawnReading}
+                run
+                open={layerOpen}
+                settled={layer.phase === "open"}
+                onDrawn={onDrawn}
                 onPlain={onPlainReading}
-                gaveUp={boxes.gaveUp.reading}
-              />,
-              boxes.homes.reading,
-            )
-          : null}
-        {clientReady && boxes.homes
-          ? createPortal(
+                gaveUp={scene.gaveUp.reading}
+              />
+            ) : (
               <WatchingScene
                 engine={wall}
                 videos={videos}
                 picks={wallPicks}
-                run={boxes.run.watching}
-                open={layerOpen && layer.kind === "watching"}
-                onDrawn={onDrawnWatching}
+                run
+                open={layerOpen}
+                onDrawn={onDrawn}
                 onPlain={onPlainWatching}
-                gaveUp={boxes.gaveUp.watching}
-              />,
-              boxes.homes.watching,
-            )
-          : null}
+                gaveUp={scene.gaveUp.watching}
+              />
+            )}
+          </InterestLayer>
+        )}
       </main>
     </LayerControlContext.Provider>
   );
