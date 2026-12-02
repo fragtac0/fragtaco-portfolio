@@ -44,13 +44,14 @@ function fadeIn(art: HTMLCanvasElement) {
  * The server renders the empty box at its size, and the solid logo inside a noscript.
  *
  * After arrival a flow of loose characters drifts over the logo while it is on screen (engines/logo-flow.ts, logo-drift.ts): the logo
- * itself never moves, but now and then a wave of patches passes through and part of it (up to about 64%) dissolves into scattered
- * light characters, then reforms; faint loose characters also flow through the space round it, on a canvas larger than the box by a
- * margin of cells (logo-scene.ts: placed by a negative inset, so the layout is the box's own). The flow eases in over about a second.
- * The soft band of brightness crosses every nine seconds or so and lifts whatever it passes. One timer, 12 ticks a second, and only
- * the cells that changed are drawn again; it stops while the logo is off screen or the tab is hidden. Under reduced motion there is
- * no flow and no band: one still frame, the whole name. If the canvas cannot be had, the face will not load, the box has no size or
- * nothing came out, the solid logo is shown instead and the box is never left empty for good. A new size draws again at it.
+ * itself never moves, but four small patches, each about one letter across, wander slowly over it, and the cells under a patch
+ * dissolve into scattered light characters (about a third of them blank) and reform when it has passed; each patch fades out in
+ * turn and returns somewhere else. No more than a quarter of the logo is ever taken, and nothing is drawn outside the logo's own
+ * cells. The flow eases in over about a second. The soft band of brightness crosses every nine seconds or so and lifts whatever it
+ * passes. One timer, 12 ticks a second, and only the cells that changed are drawn again; it stops while the logo is off screen or
+ * the tab is hidden. Under reduced motion there is no flow and no band: one still frame, the whole name. If the canvas cannot be
+ * had, the face will not load, the box has no size or nothing came out, the solid logo is shown instead and the box is never left
+ * empty for good. A new size draws again at it.
  *
  * The box carries the name for assistive technology; the drawing and the canvas are hidden from it.
  */

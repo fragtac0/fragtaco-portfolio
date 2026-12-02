@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { RAMP, sampleCoverage } from "./engines/logo-chars";
 import { flowEase } from "./engines/logo-flow";
-import { ALPHA_STEPS, driftStep, makeDriftGrid, restState, spillBox, spillMargin, type DriftGrid, type DriftState } from "./logo-drift";
+import { ALPHA_STEPS, driftStep, makeDriftGrid, restState, type DriftGrid, type DriftState } from "./logo-drift";
 import { bandX, logoCells, logoMetrics, type LogoMetrics } from "./logo-frame";
 import { logoAlpha } from "./logo-raster";
 
@@ -13,9 +13,8 @@ const SAMPLE_H = 10;
 const CREAM = "#fdfce6"; // --cream in app/styles/tokens.css
 
 /**
- * The logo's characters on one canvas: made once for a box, built (and rebuilt at a new size), and ticked while the flow drifts
- * over it. The canvas is larger than the logo's box (a margin of cells all round, logo-drift.ts `spillMargin`) so that loose
- * characters flow through the space round the logo too; it is placed with a negative inset and takes no part in the layout.
+ * The logo's characters on one canvas the size of the logo's box: made once for a box, built (and rebuilt at a new size), and
+ * ticked while the flow drifts over it. Only the logo's own cells are ever drawn.
  */
 export interface LogoScene {
   /** True once the characters have been drawn. */
@@ -114,22 +113,16 @@ export function createScene(host: HTMLElement, art: HTMLCanvasElement, ctx: Canv
       if (!alpha) return false;
       const cells = logoCells(sampleCoverage(alpha, pw, ph, m.cols, m.rows), m.cols);
       if (!cells.idx.some((idx) => idx > 0)) return false;
-      const spill = makeDriftGrid(m, cells, spillMargin(w));
+      const next = makeDriftGrid(m, cells);
       const sheet = makeAtlas(m, scale);
       if (!sheet) return false;
       width = w;
       height = h;
       ratio = scale;
-      grid = spill;
+      grid = next;
       atlas = sheet;
-      // the canvas is the logo's box and the margin round it, placed by a negative inset
-      const box = spillBox(m, spillMargin(w), w, h);
-      art.style.left = `${box.left}px`;
-      art.style.top = `${box.top}px`;
-      art.style.width = `${box.width}px`;
-      art.style.height = `${box.height}px`;
-      art.width = Math.round(box.width * ratio);
-      art.height = Math.round(box.height * ratio);
+      art.width = Math.round(w * ratio);
+      art.height = Math.round(h * ratio);
       drawSettled();
       ready = true;
       return true;

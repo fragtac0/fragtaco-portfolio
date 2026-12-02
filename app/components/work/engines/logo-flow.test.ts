@@ -1,33 +1,117 @@
 import { describe, expect, it } from "vitest";
 import { RAMP } from "./logo-chars";
 import {
-  EDGE_BAND,
-  FLOW_CYCLE_MS,
   FLOW_EASE_MS,
   FLOW_SEED,
+  FLOW_THRESHOLD,
   LOOSE_FIRST,
   LOOSE_LAST,
   MAX_TAKEN,
+  PATCH_COUNT,
   cappedThreshold,
-  edgeFade,
   fillField,
   flowAt,
   flowEase,
   flowPatches,
   flowThreshold,
-  looseAround,
   looseBlank,
   looseGlyph,
+  patchesAt,
 } from "./logo-flow";
 
 const COLS = 176;
 const ROWS = 23;
+const ASPECT = 296 / 1228;
+const TWO_MINUTES = 120000;
+
+describe("the patches", () => {
+  it("are four, and between three and four are on the logo at every moment (a patch fades out now and then, in turn)", () => {
+    const patches = flowPatches();
+    expect(patches).toHaveLength(PATCH_COUNT);
+    expect(PATCH_COUNT).toBe(4);
+    const counts = new Set<number>();
+    for (let t = 0; t <= TWO_MINUTES; t += 83) {
+      const visible = patchesAt(patches, t).filter((p) => p.diameter >= 0.05).length;
+      expect(visible).toBeGreaterThanOrEqual(2);
+      expect(visible).toBeLessThanOrEqual(4);
+      counts.add(visible);
+    }
+    // all four at some moments, and one faded out at others
+    expect(counts.has(4)).toBe(true);
+    expect(counts.has(3)).toBe(true);
+  });
+
+  it("are about one letter across: 9 to 14% of the logo's width at full strength, and never wider or taller than that", () => {
+    const patches = flowPatches();
+    let widest = 0;
+    let tallest = 0;
+    let full = 0;
+    for (let t = 0; t <= TWO_MINUTES; t += 97) {
+      for (const p of patchesAt(patches, t)) {
+        widest = Math.max(widest, p.diameter);
+        // the height of its taken part at the same strength
+        const dy = p.amp > FLOW_THRESHOLD ? 2 * p.sy * Math.sqrt(2 * Math.log(p.amp / FLOW_THRESHOLD)) : 0;
+        tallest = Math.max(tallest, dy);
+        if (p.amp > 0.999) {
+          full++;
+          expect(p.diameter).toBeGreaterThanOrEqual(0.09);
+          expect(p.diameter).toBeLessThanOrEqual(0.14);
+        }
+      }
+    }
+    expect(full).toBeGreaterThan(1000);
+    expect(widest).toBeLessThanOrEqual(0.14);
+    // no taller than the logo, which is 0.24 of its width tall
+    expect(tallest).toBeLessThan(ASPECT);
+    expect(tallest).toBeLessThanOrEqual(0.14);
+  });
+
+  it("stay on the logo and drift slowly across it, changing shape a little", () => {
+    const patches = flowPatches();
+    let minX = 1;
+    let maxX = 0;
+    let fastest = 0;
+    const widths = new Set<number>();
+    for (let t = 0; t <= TWO_MINUTES; t += 100) {
+      const now = patchesAt(patches, t);
+      const next = patchesAt(patches, t + 100);
+      now.forEach((p, k) => {
+        if (p.amp > 0.5) {
+          minX = Math.min(minX, p.cx);
+          maxX = Math.max(maxX, p.cx);
+          if (next[k].amp > 0.5) fastest = Math.max(fastest, Math.abs(next[k].cx - p.cx));
+        }
+        if (k === 0) widths.add(Math.round(p.sx * 1e4));
+      });
+    }
+    expect(minX).toBeGreaterThan(0);
+    expect(maxX).toBeLessThan(1);
+    // a cell is 1/176 of the width: a patch crosses one in about a quarter of a second or slower
+    expect(fastest).toBeLessThan(0.0057 * 0.8);
+    expect(widths.size).toBeGreaterThan(20);
+  });
+
+  it("move to a new place only while they cannot be seen", () => {
+    const patches = flowPatches();
+    for (let t = 0; t <= TWO_MINUTES; t += 50) {
+      const a = patchesAt(patches, t);
+      const b = patchesAt(patches, t + 50);
+      a.forEach((p, k) => {
+        if (Math.hypot(b[k].cx - p.cx, b[k].cy - p.cy) > 0.02) {
+          // a jump: both ends are faded right out
+          expect(p.amp).toBeLessThan(0.05);
+          expect(b[k].amp).toBeLessThan(0.05);
+        }
+      });
+    }
+  });
+});
 
 describe("flowAt", () => {
-  it("is 0 to 1 everywhere, in the logo and in the margin round it", () => {
-    for (let t = 0; t < 120000; t += 7300) {
-      for (let j = -3; j < ROWS + 3; j += 2) {
-        for (let i = -6; i < COLS + 6; i += 7) {
+  it("is 0 to 1 over the logo's grid", () => {
+    for (let t = 0; t < TWO_MINUTES; t += 7300) {
+      for (let j = 0; j < ROWS; j += 2) {
+        for (let i = 0; i < COLS; i += 7) {
           const v = flowAt(i, j, t, COLS, ROWS);
           expect(v).toBeGreaterThanOrEqual(0);
           expect(v).toBeLessThanOrEqual(1);
@@ -40,18 +124,18 @@ describe("flowAt", () => {
     expect(flowAt(40, 10, 5000, COLS, ROWS)).toBe(flowAt(40, 10, 5000, COLS, ROWS));
     expect(flowAt(40, 10, 5000, COLS, ROWS, FLOW_SEED)).toBe(flowAt(40, 10, 5000, COLS, ROWS));
     let differ = 0;
-    for (let i = 0; i < COLS; i += 5) if (flowAt(i, 10, 5000, COLS, ROWS, 99) !== flowAt(i, 10, 5000, COLS, ROWS)) differ++;
-    expect(differ).toBeGreaterThan(10);
+    for (let i = 0; i < COLS; i += 3) if (flowAt(i, 10, 5000, COLS, ROWS, 99) !== flowAt(i, 10, 5000, COLS, ROWS)) differ++;
+    expect(differ).toBeGreaterThan(5);
   });
 
   it("is continuous in time: a small step changes no cell by much", () => {
     let worst = 0;
-    for (let t = 0; t < 60000; t += 997) {
+    for (let t = 0; t < TWO_MINUTES; t += 997) {
       for (let j = 0; j < ROWS; j += 3) {
-        for (let i = 0; i < COLS; i += 5) worst = Math.max(worst, Math.abs(flowAt(i, j, t + 10, COLS, ROWS) - flowAt(i, j, t, COLS, ROWS)));
+        for (let i = 0; i < COLS; i += 3) worst = Math.max(worst, Math.abs(flowAt(i, j, t + 10, COLS, ROWS) - flowAt(i, j, t, COLS, ROWS)));
       }
     }
-    expect(worst).toBeLessThan(0.007); // at most about half a cell of an edge in a tick
+    expect(worst).toBeLessThan(0.01);
   });
 
   it("is continuous in space: neighbouring cells differ by little", () => {
@@ -61,79 +145,26 @@ describe("flowAt", () => {
         for (let i = 0; i < COLS - 1; i++) worst = Math.max(worst, Math.abs(flowAt(i + 1, j, t, COLS, ROWS) - flowAt(i, j, t, COLS, ROWS)));
       }
     }
-    expect(worst).toBeLessThan(0.1);
-  });
-
-  it("drifts slowly: an edge crosses a cell in roughly 150 to 250 ms where it is steep", () => {
-    // the contour of the field at the threshold, followed over 100 ms: how many cells it moves (the threshold's own breathing counts)
-    const moved: number[] = [];
-    for (let t = 4000; t < 120000; t += 523) {
-      const th = flowThreshold(t);
-      const th2 = flowThreshold(t + 100);
-      for (let j = 0; j < ROWS; j += 2) {
-        for (let i = 0; i < COLS - 1; i++) {
-          const a = flowAt(i, j, t, COLS, ROWS);
-          const slope = Math.abs(flowAt(i + 1, j, t, COLS, ROWS) - a);
-          if (Math.abs(a - th) > 0.03 || slope < 0.02) continue;
-          moved.push(Math.abs(flowAt(i, j, t + 100, COLS, ROWS) - th2 - (a - th)) / slope);
-        }
-      }
-    }
-    moved.sort((x, y) => x - y);
-    expect(moved.length).toBeGreaterThan(1000);
-    const median = moved[Math.floor(moved.length / 2)];
-    // 0.4 to 0.67 cells in 100 ms is a cell in 150 to 250 ms; allow a little either way
-    expect(median).toBeGreaterThan(0.3);
-    expect(median).toBeLessThan(0.7);
-    expect(moved[Math.floor(moved.length * 0.99)]).toBeLessThan(2.5);
-  });
-
-  it("is made of five patches, each large: a quarter to a third of the logo's width where taken", () => {
-    expect(flowPatches()).toHaveLength(5);
-    for (const p of flowPatches()) {
-      expect(p.sx).toBeGreaterThanOrEqual(0.08);
-      expect(p.sx).toBeLessThanOrEqual(0.11);
-    }
+    expect(worst).toBeLessThan(0.2);
   });
 
   it("fillField gives what flowAt gives, cell by cell", () => {
-    const mc = 6;
-    const mr = 3;
-    const cols = COLS + 2 * mc;
-    const rows = ROWS + 2 * mr;
-    const out = new Float32Array(cols * rows);
-    fillField(out, flowPatches(), 12345, cols, rows, mc, mr, COLS, ROWS);
-    for (const [I, J] of [[0, 0], [10, 5], [100, 14], [cols - 1, rows - 1], [60, 3]]) {
-      expect(out[J * cols + I]).toBeCloseTo(flowAt(I - mc, J - mr, 12345, COLS, ROWS), 5);
+    const out = new Float32Array(COLS * ROWS);
+    fillField(out, flowPatches(), 12345, COLS, ROWS);
+    for (const [i, j] of [[0, 0], [10, 5], [100, 14], [COLS - 1, ROWS - 1], [60, 3]]) {
+      expect(out[j * COLS + i]).toBeCloseTo(flowAt(i, j, 12345, COLS, ROWS), 5);
     }
   });
 });
 
 describe("flowThreshold", () => {
-  it("swings over a cycle of about 12 seconds between a high calm threshold and a lower peak", () => {
-    expect(FLOW_CYCLE_MS).toBe(12000);
-    let lo = 1;
-    let hi = 0;
-    for (let t = 0; t < 2 * FLOW_CYCLE_MS; t += 100) {
-      const th = flowThreshold(t);
-      lo = Math.min(lo, th);
-      hi = Math.max(hi, th);
-    }
-    expect(hi).toBeCloseTo(0.78, 2);
-    expect(lo).toBeGreaterThan(0.5);
-    expect(lo).toBeLessThan(0.62);
-    // calm at the start of the cycle, the peak half way through
-    expect(flowThreshold(0)).toBeGreaterThan(flowThreshold(FLOW_CYCLE_MS / 2));
+  it("is the same at every moment (no cycle) once eased in, and 1, where nothing is taken, before", () => {
+    expect(flowThreshold()).toBe(FLOW_THRESHOLD);
+    expect(flowThreshold(1)).toBe(FLOW_THRESHOLD);
+    expect(flowThreshold(0)).toBe(1);
   });
 
-  it("is continuous in time", () => {
-    let worst = 0;
-    for (let t = 0; t < 90000; t += 10) worst = Math.max(worst, Math.abs(flowThreshold(t + 10) - flowThreshold(t)));
-    expect(worst).toBeLessThan(0.002);
-  });
-
-  it("is 1 (nothing taken) with no ease, and eases in over about a second", () => {
-    expect(flowThreshold(6000, 0)).toBe(1);
+  it("eases in over about a second, smoothly", () => {
     expect(flowEase(0)).toBe(0);
     expect(flowEase(FLOW_EASE_MS)).toBe(1);
     expect(flowEase(FLOW_EASE_MS * 5)).toBe(1);
@@ -143,10 +174,10 @@ describe("flowThreshold", () => {
     for (let t = 0; t <= FLOW_EASE_MS; t += 20) {
       const e = flowEase(t);
       expect(e).toBeGreaterThanOrEqual(last);
+      expect(e - last).toBeLessThan(0.08);
       last = e;
     }
-    // while it eases in, the threshold comes down smoothly from 1
-    expect(flowThreshold(6000, 0.5)).toBeCloseTo(1 - (1 - flowThreshold(6000)) * 0.5, 10);
+    expect(flowThreshold(0.5)).toBeCloseTo(1 - (1 - FLOW_THRESHOLD) * 0.5, 10);
   });
 });
 
@@ -154,26 +185,29 @@ describe("cappedThreshold", () => {
   const field = Float32Array.from({ length: 1000 }, (_, k) => k / 1000);
   const all = new Uint8Array(1000).fill(1);
 
+  it("keeps a quarter as the cap", () => {
+    expect(MAX_TAKEN).toBe(0.25);
+  });
+
   it("leaves the threshold alone when no more than the cap is over it", () => {
-    expect(cappedThreshold(field, all, 0.5, 0.64)).toBe(0.5);
-    expect(cappedThreshold(field, all, 0.36, 0.64)).toBe(0.36);
+    expect(cappedThreshold(field, all, 0.8)).toBe(0.8);
+    expect(cappedThreshold(field, all, 0.75)).toBe(0.75);
   });
 
   it("raises it so that no more than the cap is over it", () => {
-    for (const th of [0.3, 0.1, 0]) {
-      const capped = cappedThreshold(field, all, th, 0.64);
+    for (const th of [0.5, 0.1, 0]) {
+      const capped = cappedThreshold(field, all, th);
       const over = field.filter((v) => v > capped).length;
-      expect(over / 1000).toBeLessThanOrEqual(0.64);
-      expect(over / 1000).toBeGreaterThan(0.6);
+      expect(over / 1000).toBeLessThanOrEqual(MAX_TAKEN);
+      expect(over / 1000).toBeGreaterThan(0.2);
     }
   });
 
   it("counts only the cells of the mask", () => {
     const half = new Uint8Array(1000);
     for (let k = 0; k < 500; k++) half[k] = 1; // the cells whose field is below 0.5
-    expect(cappedThreshold(field, half, 0.1, 0.64)).toBeGreaterThan(0.1);
-    expect(cappedThreshold(field, half, 0.45, 0.64)).toBe(0.45);
-    expect(MAX_TAKEN).toBeLessThanOrEqual(0.66);
+    expect(cappedThreshold(field, half, 0.3)).toBeGreaterThan(0.3);
+    expect(cappedThreshold(field, half, 0.4)).toBe(0.4);
   });
 });
 
@@ -209,7 +243,6 @@ describe("the loose characters", () => {
           last = g;
         }
       }
-      // a run may be longer when the next glyph chosen is the same; the first one is cut short by the start
       for (const r of runs.slice(1)) expect(r).toBeGreaterThanOrEqual(3);
     }
     expect(seen.size).toBe(5);
@@ -224,51 +257,11 @@ describe("the loose characters", () => {
     for (let step = 10; step < 30; step++) expect(changing(step)).toBeLessThan(120);
   });
 
-  it("leave about a third of the taken cells of the logo blank, and about a third of the cells round it", () => {
+  it("leave about a third of the taken cells blank", () => {
     let blank = 0;
-    let around = 0;
     const n = 6000;
-    for (let k = 0; k < n; k++) {
-      if (looseBlank(k % 100, Math.floor(k / 100))) blank++;
-      if (looseAround(k % 100, Math.floor(k / 100))) around++;
-    }
+    for (let k = 0; k < n; k++) if (looseBlank(k % 100, Math.floor(k / 100))) blank++;
     expect(blank / n).toBeGreaterThan(0.28);
     expect(blank / n).toBeLessThan(0.39);
-    expect(around / n).toBeGreaterThan(0.28);
-    expect(around / n).toBeLessThan(0.39);
-  });
-});
-
-describe("edgeFade", () => {
-  it("is 0 at the outer edge, half a cell in, and 1 from two cells in, from every side", () => {
-    const cols = 30;
-    const rows = 12;
-    expect(edgeFade(0, 5, cols, rows)).toBe(0);
-    expect(edgeFade(cols - 1, 5, cols, rows)).toBe(0);
-    expect(edgeFade(5, 0, cols, rows)).toBe(0);
-    expect(edgeFade(5, rows - 1, cols, rows)).toBe(0);
-    expect(edgeFade(1, 5, cols, rows)).toBe(0.5);
-    expect(edgeFade(5, rows - 2, cols, rows)).toBe(0.5);
-    expect(edgeFade(2, 5, cols, rows)).toBe(1);
-    expect(edgeFade(15, 6, cols, rows)).toBe(1);
-  });
-});
-
-describe("the edge band", () => {
-  it("is two or three cells wide where a patch is steep", () => {
-    // at the threshold's calm and peak, the field's rise over EDGE_BAND takes 1.5 to 4 cells where it crosses
-    const widths: number[] = [];
-    for (let t = 6000; t < 60000; t += 3000) {
-      for (let i = 0; i < COLS - 1; i++) {
-        const a = flowAt(i, 10, t, COLS, ROWS);
-        const b = flowAt(i + 1, 10, t, COLS, ROWS);
-        const slope = b - a;
-        if (Math.abs(slope) > 0.015 && a > 0.3 && a < 0.8) widths.push(EDGE_BAND / Math.abs(slope));
-      }
-    }
-    widths.sort((x, y) => x - y);
-    const median = widths[Math.floor(widths.length / 2)];
-    expect(median).toBeGreaterThan(1.5);
-    expect(median).toBeLessThan(4.5);
   });
 });
