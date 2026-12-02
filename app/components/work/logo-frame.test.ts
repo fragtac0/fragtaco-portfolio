@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RAMP } from "./engines/logo-chars";
-import { bandX, hash, holdIndex, logoCells, logoMetrics, updateHold } from "./logo-frame";
+import { bandX, hash, holdIndex, logoCells, logoMetrics } from "./logo-frame";
 
 describe("logoMetrics", () => {
   it("makes cells about 5 by 9 pixels at the widest logo", () => {
@@ -102,63 +102,5 @@ describe("holdIndex", () => {
     for (let k = 0; k < n; k++) if (holdIndex(5, k % 100, (k / 100) | 0, 3, 10, -1e9, false) !== 5) moved++;
     expect(moved / n).toBeGreaterThan(0.005);
     expect(moved / n).toBeLessThan(0.02);
-  });
-});
-
-describe("updateHold", () => {
-  const cols = 6;
-  const rows = 4;
-  const coverage = new Float32Array(cols * rows).fill(0.6);
-  coverage[0] = 0; // one blank cell
-  const cells = logoCells(coverage, cols);
-  const cw = 10;
-  const rest = () => Uint8Array.from(cells.idx);
-  // a step on which none of these cells shimmers on its own
-  let quiet = 0;
-  const shimmers = (step: number) => cells.idx.some((_, k) => hash(k % cols, Math.floor(k / cols), step) % 100 === 0);
-  while (shimmers(quiet)) quiet++;
-
-  it("lists nothing, so nothing is drawn, when the band is away and no cell shimmers", () => {
-    const shown = rest();
-    expect(updateHold(cells, shown, cols, cw, 0, quiet, -1e9, false)).toEqual([]);
-    expect(Array.from(shown)).toEqual(Array.from(cells.idx));
-  });
-
-  it("lists nothing under reduced motion at any step", () => {
-    const shown = rest();
-    for (let step = 0; step < 300; step++) expect(updateHold(cells, shown, cols, cw, 0, step, 30, true)).toEqual([]);
-  });
-
-  it("lists only the cells in the band, one step brighter, and never the blank cell", () => {
-    const shown = rest();
-    // the band over x = 25: cells whose centre (5, 15, 25, 35, 45, 55) is within 30
-    const changed = updateHold(cells, shown, cols, cw, 0, quiet, 25, false);
-    expect(changed.length).toBeGreaterThan(0);
-    expect(changed).not.toContain(0);
-    for (const k of changed) {
-      const i = k % cols;
-      expect(Math.abs((i + 0.5) * cw - 25)).toBeLessThan(30);
-      expect(shown[k]).toBe(cells.idx[k] + 1);
-    }
-    // the cells at x = 55 are outside
-    expect(changed.every((k) => k % cols < 5)).toBe(true);
-  });
-
-  it("brings the cells back to rest, and lists them, once the band has gone", () => {
-    const shown = rest();
-    const inBand = updateHold(cells, shown, cols, cw, 0, quiet, 25, false);
-    const back = updateHold(cells, shown, cols, cw, 0, quiet, -1e9, false);
-    expect(back.sort()).toEqual([...inBand].sort());
-    expect(Array.from(shown)).toEqual(Array.from(cells.idx));
-  });
-
-  it("does not list a cell twice in a row for the same band", () => {
-    const shown = rest();
-    updateHold(cells, shown, cols, cw, 0, quiet, 25, false);
-    expect(updateHold(cells, shown, cols, cw, 0, quiet, 25, false)).toEqual([]);
-  });
-
-  it("copes with no columns", () => {
-    expect(updateHold(cells, rest(), 0, cw, 0, 0, 0, false)).toEqual([]);
   });
 });

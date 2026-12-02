@@ -1,20 +1,26 @@
 import type { ReactNode } from "react";
 import { RAMP, sampleCoverage } from "./engines/logo-chars";
-import { bandX, logoCells, logoMetrics, updateHold, type LogoCells, type LogoMetrics } from "./logo-frame";
+import { flowEase } from "./engines/logo-flow";
+import { ALPHA_STEPS, driftStep, makeDriftGrid, restState, spillBox, spillMargin, type DriftGrid, type DriftState } from "./logo-drift";
+import { bandX, logoCells, logoMetrics, type LogoMetrics } from "./logo-frame";
 import { logoAlpha } from "./logo-raster";
 
-/** At rest the characters are checked 12 times a second (and drawn only where they changed). */
+/** The characters are checked 12 times a second (and drawn only where they changed). */
 export const HOLD_FRAME_MS = 1000 / 12;
 /** The cell's coverage is read from the drawing at this many pixels a cell. */
 const SAMPLE_W = 6;
 const SAMPLE_H = 10;
 const CREAM = "#fdfce6"; // --cream in app/styles/tokens.css
 
-/** The logo's characters on one canvas: made once for a box, built (and rebuilt at a new size), and ticked while it shimmers. */
+/**
+ * The logo's characters on one canvas: made once for a box, built (and rebuilt at a new size), and ticked while the flow drifts
+ * over it. The canvas is larger than the logo's box (a margin of cells all round, logo-drift.ts `spillMargin`) so that loose
+ * characters flow through the space round the logo too; it is placed with a negative inset and takes no part in the layout.
+ */
 export interface LogoScene {
   /** True once the characters have been drawn. */
   readonly ready: boolean;
-  /** The size (CSS pixels) the characters were last drawn for; 0 before the first draw. */
+  /** The size (CSS pixels) of the logo's box the characters were last drawn for; 0 before the first draw. */
   readonly width: number;
   readonly height: number;
   /**
@@ -22,9 +28,12 @@ export interface LogoScene {
    * canvas could not be had, or nothing came out. Throws if the browser will not let the picture be read.
    */
   build(): boolean;
-  /** One tick of the shimmer and the band: only the cells that changed are drawn again. */
+  /**
+   * One tick of the flow, the shimmer and the band: only the cells that changed are drawn again. The first tick begins the flow,
+   * which eases in over about a second.
+   */
   tick(now: number): void;
-  /** Every cell back at its rest character. */
+  /** The complete settled logo again, and the flow starts over (it eases in again at the next tick). */
   settle(): void;
 }
 
@@ -32,10 +41,11 @@ export function createScene(host: HTMLElement, art: HTMLCanvasElement, ctx: Canv
   let width = 0;
   let height = 0;
   let ratio = 1;
-  let metrics: LogoMetrics | null = null;
-  let cells: LogoCells | null = null;
-  // the ramp position each cell shows on the canvas now, and the ten glyphs drawn once
-  let shown = new Uint8Array(0);
+  // the grid of cells (margin included), what each shows on the canvas now, and when the flow began
+  let grid: DriftGrid | null = null;
+  let shown: DriftState | null = null;
+  let flowStart: number | null = null;
+  // the ten glyphs, drawn once
   let atlas: HTMLCanvasElement | null = null;
   let glyphW = 1;
   let glyphH = 1;
@@ -65,16 +75,18 @@ export function createScene(host: HTMLElement, art: HTMLCanvasElement, ctx: Canv
     return sheet;
   };
 
+  /** The whole canvas, settled: the logo complete and nothing round it. The flow starts over. */
   const drawSettled = () => {
-    if (!metrics || !cells || width === 0) return;
+    if (!grid || width === 0) return;
+    shown = restState(grid);
+    flowStart = null;
+    const { metrics } = grid;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-    const { cols } = metrics;
-    for (let k = 0; k < cells.idx.length; k++) {
-      if (cells.idx[k] > 0) put(metrics, k % cols, Math.floor(k / cols), cells.idx[k], cells.alpha[k]);
+    ctx.clearRect(0, 0, art.width / ratio, art.height / ratio);
+    for (let k = 0; k < shown.idx.length; k++) {
+      if (shown.idx[k] > 0) put(metrics, k % metrics.cols, Math.floor(k / metrics.cols), shown.idx[k], shown.alpha[k] / ALPHA_STEPS);
     }
     ctx.globalAlpha = 1;
-    shown = Uint8Array.from(cells.idx);
   };
 
   return {
@@ -100,32 +112,41 @@ export function createScene(host: HTMLElement, art: HTMLCanvasElement, ctx: Canv
       // everything is made before the canvas is touched, so a failure leaves the last drawing as it was
       const alpha = logoAlpha(nodes, pw, ph);
       if (!alpha) return false;
-      const next = logoCells(sampleCoverage(alpha, pw, ph, m.cols, m.rows), m.cols);
-      if (!next.idx.some((idx) => idx > 0)) return false;
+      const cells = logoCells(sampleCoverage(alpha, pw, ph, m.cols, m.rows), m.cols);
+      if (!cells.idx.some((idx) => idx > 0)) return false;
+      const spill = makeDriftGrid(m, cells, spillMargin(w));
       const sheet = makeAtlas(m, scale);
       if (!sheet) return false;
       width = w;
       height = h;
       ratio = scale;
-      metrics = m;
-      cells = next;
+      grid = spill;
       atlas = sheet;
-      art.width = Math.round(w * ratio);
-      art.height = Math.round(h * ratio);
+      // the canvas is the logo's box and the margin round it, placed by a negative inset
+      const box = spillBox(m, spillMargin(w), w, h);
+      art.style.left = `${box.left}px`;
+      art.style.top = `${box.top}px`;
+      art.style.width = `${box.width}px`;
+      art.style.height = `${box.height}px`;
+      art.width = Math.round(box.width * ratio);
+      art.height = Math.round(box.height * ratio);
       drawSettled();
       ready = true;
       return true;
     },
     tick(now) {
-      if (!ready || !metrics || !cells || width === 0) return;
-      const changed = updateHold(cells, shown, metrics.cols, metrics.cw, metrics.ox, Math.floor(now / HOLD_FRAME_MS), bandX(now, width), false);
+      if (!ready || !grid || !shown || width === 0) return;
+      if (flowStart === null) flowStart = now;
+      const flowMs = now - flowStart;
+      const changed = driftStep(grid, shown, { step: Math.floor(now / HOLD_FRAME_MS), band: bandX(now, width), flowMs, ease: flowEase(flowMs) });
       if (changed.length === 0) return;
+      const { metrics } = grid;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       for (const k of changed) {
         const i = k % metrics.cols;
         const j = Math.floor(k / metrics.cols);
         ctx.clearRect(metrics.ox + i * metrics.cw, metrics.oy + j * metrics.ch, metrics.cw, metrics.ch);
-        put(metrics, i, j, shown[k], cells.alpha[k]);
+        put(metrics, i, j, shown.idx[k], shown.alpha[k] / ALPHA_STEPS);
       }
       ctx.globalAlpha = 1;
     },

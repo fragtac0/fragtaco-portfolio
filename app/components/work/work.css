@@ -205,6 +205,10 @@
 .work-logo svg {
   fill: var(--cream);
 }
+/* the canvas is larger than the box by a margin of cells all round (logo-scene.ts sets its inset and size): loose characters flow through the space round the logo; it takes no part in the layout and no pointer */
+.work-logo canvas {
+  pointer-events: none;
+}
 
 .work-plate {
   display: inline-block;
