@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { heroNav, type NavInput, type NavState } from "./hero-nav";
+import { arrivedByChange } from "../../../lib/dock-start";
+import { heroNav, initialNav, type NavInput, type NavState } from "./hero-nav";
 
 const ok = { heroVisible: true, layerOpen: false };
 const key = (k: "ArrowLeft" | "ArrowRight" | "Escape"): NavInput => ({ kind: "key", key: k });
@@ -80,5 +81,18 @@ describe("heroNav go and toggle", () => {
     expect(heroNav("left", { kind: "toggle", side: "right" }, ok)).toBe("right");
     expect(heroNav("hero", { kind: "toggle", side: "left" }, ok)).toBe("left");
     expect(heroNav("left", { kind: "toggle", side: "left" }, ok)).toBe("hero");
+  });
+});
+
+describe("initialNav (where the hero's navigation starts)", () => {
+  it("is hidden on the document's first page: the cards come in from outside when the hero is ready", () => {
+    expect(initialNav(false)).toBe("hidden");
+    expect(initialNav(arrivedByChange(0))).toBe("hidden"); // none committed yet: the server render and its hydration
+  });
+
+  it("is hero on a page reached by a page change: the cards are at rest from the first frame, and the hero's ready signal changes nothing", () => {
+    expect(initialNav(true)).toBe("hero");
+    expect(initialNav(arrivedByChange(1))).toBe("hero");
+    expect(heroNav(initialNav(true), { kind: "show" }, ok)).toBe("hero");
   });
 });

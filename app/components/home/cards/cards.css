@@ -77,6 +77,11 @@ html.cards-open {
 .home-hero .card[data-dragging] {
   transition: none;
 }
+/* a page that arrives by a page change puts its cards in place with no slide (placeAllSettled, use-card-poses.ts) */
+.home-hero .card[data-arrive],
+.home-hero .card[data-arrive] .rail span {
+  transition: none;
+}
 .home-hero .card.hot {
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--accent) 75%, transparent),

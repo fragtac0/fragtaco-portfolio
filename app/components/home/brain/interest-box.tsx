@@ -4,6 +4,7 @@ import type { SiteBook, SiteVideo } from "../../../types";
 import type { LayerKind } from "../layer/layer-state";
 import { pileBars } from "./box-pictures";
 import { BLOCK_ID } from "./block-ids";
+import { isIntent, type IntentEvent } from "./intent";
 import WallReel from "./wall-reel";
 
 type InterestBoxProps = {
@@ -12,6 +13,8 @@ type InterestBoxProps = {
   videos: readonly SiteVideo[];
   /** A click, Enter or Space on the box: the layer for `kind` opens, from this button (focus comes back to it). */
   onOpen: (kind: LayerKind, from: HTMLElement) => void;
+  /** The visitor shows intent on the box (a pointer on it, keyboard focus, a press: intent.ts): its 3D scene is prepared now, and not before. */
+  onIntent: (kind: LayerKind) => void;
   buttonRef?: Ref<HTMLButtonElement>;
 };
 
@@ -24,8 +27,11 @@ const PILE_ROOM = 160;
  * glides while the pointer is over the box). It is a real button (its id, `blkRead` or `blkWatch`, and `data-xp` are what the layer and the
  * deep links find it by), so it is whole with no JavaScript but opens nothing until the page has hydrated. No scene runs in it.
  */
-export default function InterestBox({ kind, books, videos, onOpen, buttonRef }: InterestBoxProps) {
+export default function InterestBox({ kind, books, videos, onOpen, onIntent, buttonRef }: InterestBoxProps) {
   const reading = kind === "reading";
+  const intent = (e: IntentEvent) => {
+    if (isIntent(e)) onIntent(kind);
+  };
   return (
     <button
       ref={buttonRef}
@@ -33,6 +39,9 @@ export default function InterestBox({ kind, books, videos, onOpen, buttonRef }: 
       className="box"
       id={BLOCK_ID[kind]}
       data-xp={kind}
+      onPointerEnter={(e) => intent({ type: "pointerenter", pointerType: e.pointerType })}
+      onPointerDown={(e) => intent({ type: "pointerdown", pointerType: e.pointerType })}
+      onFocus={() => intent({ type: "focus" })}
       onClick={(e) => onOpen(kind, e.currentTarget)}
     >
       <span className="info">

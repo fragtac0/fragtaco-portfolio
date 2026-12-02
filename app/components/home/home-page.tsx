@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { getHomePageContent } from "../../content/loaders.server";
+import { commitCount } from "../../lib/change-state";
+import { arrivedByChange } from "../../lib/dock-start";
 import SiteNav from "../site-nav";
 import BrainSection from "./brain/brain-section";
 import HeroCards from "./cards/hero-cards";
-import { heroNav, type NavContext, type NavInput, type NavState } from "./cards/hero-nav";
+import { heroNav, initialNav, type NavContext, type NavInput, type NavState } from "./cards/hero-nav";
 import Hero, { type HeroHandle } from "./hero/hero";
 import InterestLayer from "./layer/interest-layer";
 import { LayerControlContext } from "./layer/layer-context";
@@ -42,7 +44,9 @@ export default function HomePage({
   // show this order, so it is the same on every visit and on the server
   const videos = useMemo(() => wallOrder(playlist), [playlist]);
   const heroRef = useRef<HeroHandle>(null);
-  const [nav, dispatchNav] = useReducer(navReducer, "hidden");
+  // The cards come in from outside once the hero is ready, on the document's first page only. A home page reached by a page change starts with them in
+  // their resting place and nothing moves (cards/hero-nav.ts `initialNav`; the dock follows the same rule, lib/dock-start.ts).
+  const [nav, dispatchNav] = useReducer(navReducer, undefined, () => initialNav(arrivedByChange(commitCount())));
   // The gesture gate: the cards hook keeps heroVisible current; `setLayerOpen` (the layer's history hook) sets layerOpen.
   const navCtx = useRef<NavContext>({ heroVisible: true, layerOpen: false });
   const dispatch = useCallback(
@@ -96,11 +100,17 @@ export default function HomePage({
     scrollToTop();
   }, [layerActive, scrollToTop]);
 
-  // The shelf and wall engines, and what a box coming near warms up in them (nothing is drawn: the boxes are flat pictures).
-  const { shelf, wall, wallPicks, onBlockNear } = useSceneEngines(books, videos);
+  // The shelf and wall engines: nothing of the 3D is loaded or built until the visitor shows intent on a box or opens a layer (use-scene-engines.ts).
+  const { shelf, wall, wallPicks, prepare } = useSceneEngines(books, videos);
   // what the open layer's scene reports: drawn its first frame, plain for good, or gave up for this opening (use-layer-scene.ts)
   const scene = useLayerScene(layer);
   const { onDrawn, onPlain } = scene;
+  const onDrawnReading = useCallback(() => onDrawn("reading"), [onDrawn]);
+  const onDrawnWatching = useCallback(() => onDrawn("watching"), [onDrawn]);
+  // a layer opened without any intent shown on its box first (a deep link, a click the keyboard or a script made): its scene is prepared now
+  useEffect(() => {
+    if (layer.kind !== null && layer.phase !== "closed") prepare(layer.kind);
+  }, [layer.kind, layer.phase, prepare]);
   const onPlainReading = useCallback(() => onPlain("reading"), [onPlain]);
   const onPlainWatching = useCallback(() => onPlain("watching"), [onPlain]);
   // a click on a box opens its layer, from that box
@@ -166,7 +176,7 @@ export default function HomePage({
           videos={videos}
           brain={home.brain}
           onOpen={onOpenBox}
-          onNear={onBlockNear}
+          onIntent={prepare}
           blocked={open}
           covered={layerActive}
         />
@@ -201,7 +211,7 @@ export default function HomePage({
                 run
                 open={layerOpen}
                 settled={layer.phase === "open"}
-                onDrawn={onDrawn}
+                onDrawn={onDrawnReading}
                 onPlain={onPlainReading}
                 gaveUp={scene.gaveUp.reading}
               />
@@ -212,7 +222,7 @@ export default function HomePage({
                 picks={wallPicks}
                 run
                 open={layerOpen}
-                onDrawn={onDrawn}
+                onDrawn={onDrawnWatching}
                 onPlain={onPlainWatching}
                 gaveUp={scene.gaveUp.watching}
               />

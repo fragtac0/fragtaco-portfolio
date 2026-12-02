@@ -22,8 +22,11 @@ import {
   type CyclePhase,
 } from "./painting-cycle";
 import { dropHome } from "../../../lib/home-data";
+import { isPageSettled } from "../../../lib/page-change";
+import { warmUpAllowedHere } from "../../../lib/warm-up";
 import { prepareBitmap } from "./paint-bitmaps";
 import { recallPainting, rememberPainting } from "./painting-memory";
+import { UNSETTLED_RETRY_MS, preloadWait } from "./preload-timing";
 import type { FoundPainting, OpenPlaceholder, PaintingCycle } from "./painting-cycle-type";
 
 /** The plain crossfade from the blurred placeholder to the sharp painting. */
@@ -96,7 +99,12 @@ export function usePaintingCycle({
     let oi = 0;
     let np = 0;
     let cycleT = 0;
-    let nextImg: Promise<HTMLImageElement | null> = Promise.resolve(null);
+    // The next painting's picture, once its fetch has started (preload-timing.ts says when: a few seconds before it is needed, never in a first visit's
+    // opening seconds); null until then, and the swap fetches it itself if its turn comes first.
+    let nextImg: Promise<HTMLImageElement | null> | null = null;
+    let swapAt = 0;
+    let firstShownAt: number | null = null;
+    let preloadT = 0;
     // set while the hero shows the blurred placeholder and the sharp painting has not replaced it
     let open: OpenPlaceholder | null = null;
     // counts the cycle's moves to another painting, so a late arrival can tell it is out of turn
@@ -147,22 +155,51 @@ export function usePaintingCycle({
       if (phase === "awaiting") stepWords("done");
     };
     const shown = (p: SiteHeroPainting, img: HTMLImageElement) => {
+      firstShownAt ??= performance.now();
       remember(p.id);
       rememberPainting(p.id, img);
     };
+    /** Picks the painting after this one and arms the fetch of its picture; nothing is downloaded yet. */
     const preloadNext = () => {
       np = pickNext(order, oi, readRecentPaintings(), ids);
-      nextImg = loadPainting(srcAt(np));
+      nextImg = null;
+      armPreload();
+    };
+    /** Starts the fetch a few seconds before the change (preload-timing.ts), when the change is scheduled and the first painting has been up long enough. */
+    const armPreload = () => {
+      clear(preloadT);
+      if (nextImg || swapAt === 0 || firstShownAt === null) return;
+      const wait = preloadWait({
+        untilSwap: swapAt - performance.now(),
+        sinceFirstShown: performance.now() - firstShownAt,
+        saveData: !warmUpAllowedHere(),
+      });
+      if (wait === null) return; // data saver: at its turn
+      const start = () => {
+        if (nextImg) return;
+        // never while a page change is running: ask again a moment later
+        if (!isPageSettled()) {
+          preloadT = later(UNSETTLED_RETRY_MS, start);
+          return;
+        }
+        nextImg = loadPainting(srcAt(np));
+      };
+      preloadT = later(wait, start);
     };
     const scheduleNext = (ms = nextDelayMs()) => {
       clear(cycleT);
+      swapAt = performance.now() + ms;
       cycleT = later(ms, () => void nextPainting());
+      armPreload();
     };
     const nextPainting = async () => {
       if (paint.busy()) return scheduleNext(1500);
       const parked = parkedRef.current;
       const view = viewRef.current;
       if (!view.pageVisible || !view.heroOn || parked.layer || parked.card) return scheduleNext(2500);
+      clear(preloadT);
+      // its turn: the picture that was fetched ahead, or fetched now; the painting that is up stays until it is ready
+      nextImg ??= loadPainting(srcAt(np));
       let img = await nextImg;
       if (timers.isDisposed()) return;
       open = null; // the cycle moves on: a sharp painting arriving now would be out of turn

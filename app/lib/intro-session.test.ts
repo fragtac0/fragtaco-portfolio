@@ -133,9 +133,9 @@ describe("INTRO_HEAD_SCRIPT", () => {
   ])("records no start time when %s", (_name, opts) => {
     expect(run(opts).win.__introT0).toBeUndefined();
   });
-  it("schedules a failsafe at 6.3 s (done + the longest reveal wait) that removes the class again", () => {
+  it("schedules a failsafe at 7.9 s (done, the longest reveal wait, the longest ready wait and a poll) that removes the class again", () => {
     const { timers, removed, added } = run({});
-    expect(INTRO_LOCK_MS).toBe(6300);
+    expect(INTRO_LOCK_MS).toBe(7900);
     expect(timers.map((t) => t.ms)).toEqual([INTRO_LOCK_MS]);
     expect(removed).toEqual([]);
     timers[0].fn();

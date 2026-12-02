@@ -26,6 +26,13 @@ describe("page-transition.css (the page change is a plain fade)", () => {
     expect(rules).toMatch(/\[data-dock-glass\]\s*\{\s*view-transition-name:\s*site-dock;\s*\}/);
   });
 
+  it("does not cross-fade the dock: the old dock's picture is not drawn and the new, live dock is whole from the first frame", () => {
+    expect(rules).toMatch(/::view-transition-old\(site-dock\)\s*\{\s*display:\s*none;\s*\}/);
+    expect(rules).toMatch(/::view-transition-new\(site-dock\)\s*\{\s*animation:\s*none;\s*opacity:\s*1;\s*\}/);
+    expect(rules).toMatch(/::view-transition-group\(site-dock\)\s*\{\s*clip-path:/); // the group's clip stays
+    expect(rules).toMatch(/object-fit:\s*none;/); // and the sizing rule
+  });
+
   it("holds nothing and marks no kind: no paused animations, no data-change attributes", () => {
     expect(rules).not.toMatch(/animation-play-state|data-change|data-glass|mask-image|--glass-p/);
   });
