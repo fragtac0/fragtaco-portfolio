@@ -8,10 +8,9 @@
 // 1600 px WebP is over 320 KB, a 2560 px WebP is over 750 KB, or a blur is 2,500 characters or more.
 // A WebP over its cap at the base quality is re-encoded two quality points lower at a time, but never
 // below MIN_WEBP_QUALITY (60); the table notes any painting that needed it. A painting still over
-// its cap at that floor fails the run (exit 1, manifest not written). The one exception is the
-// explicit CAP_OVERRIDES table below (fall-of-the-giants, a fine-line engraving, 1600 px WebP cap
-// 500 KB at the base quality); any other painting that breaks a cap should be looked at, not
-// quietly squeezed.
+// its cap at that floor fails the run (exit 1, manifest not written). The explicit CAP_OVERRIDES
+// table below is the only way to raise a cap (it is empty now); any painting that breaks a cap
+// should be looked at, not quietly squeezed.
 // The originals are never modified. Run with `yarn paintings`.
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -28,12 +27,9 @@ const MAX_WEBP_2560 = 750 * KB;
 const MAX_BLUR_CHARS = 2500;
 const MIN_WEBP_QUALITY = 60;
 
-// Per-painting WebP caps (bytes) that replace the default for one size. Each entry needs a reason.
-// fall-of-the-giants is a fine-line engraving (original 1813 px wide): its 1600 px WebP is 480 KB at
-// the base quality 72 and would need quality 32 to fit 320 KB, which visibly softens the hatching.
-const CAP_OVERRIDES = {
-  "fall-of-the-giants": { 1600: 500 * KB },
-};
+// Per-painting WebP caps (bytes) that replace the default for one size, as { "painting-id": { 1600: bytes } }.
+// Each entry needs a reason written here. None is needed at the moment.
+const CAP_OVERRIDES = {};
 
 const VARIANTS = [
   { size: 1600, webp: 72, jpeg: 70, maxWebp: MAX_WEBP_1600 },
