@@ -21,6 +21,7 @@ import {
   type CycleEvent,
   type CyclePhase,
 } from "./painting-cycle";
+import { dropHome } from "../../../lib/home-data";
 import { prepareBitmap } from "./paint-bitmaps";
 import { recallPainting, rememberPainting } from "./painting-memory";
 import type { FoundPainting, OpenPlaceholder, PaintingCycle } from "./painting-cycle-type";
@@ -197,6 +198,9 @@ export function usePaintingCycle({
       return loadPainting(firstSrc(await whenWebpKnown()));
     };
     const firstLoaded: PaintingCycle["firstLoaded"] = async (first, maxWait, maxTries) => {
+      // the first painting that will not load (its file is gone) says the home content kept for the next arrival is older than the files: it is dropped
+      // so the next arrival asks the server; this arrival moves on to the next painting below (a failed one is skipped, as the cycle skips later ones)
+      if (!memory) void Promise.resolve(first).then((img) => (img ? undefined : dropHome()));
       for (let t = 0, k = nextRevealTry(t, n, maxTries); k !== null; k = nextRevealTry(++t, n, maxTries)) {
         const pending = k === 0 ? first : loadPainting(srcAt(k));
         const img = Number.isFinite(maxWait) ? await atMost(pending, maxWait) : await pending;

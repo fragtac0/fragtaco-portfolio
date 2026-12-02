@@ -4,8 +4,9 @@
  *   yarn make:brain [--scale 0.9] [--crf-mp4 38] [--kbps-webm 450] [--out public/brain]
  *
  * Draws every frame in Node with the pure modules beside it (the seeded particles, the shape, the periodic bubble field and the paint) into
- * raw RGB buffers, no canvas, and pipes them to ffmpeg for `brain-loop.mp4` (H.264) and `brain-loop.webm` (VP9); frame 0 becomes
- * `brain-poster.webp` with sharp. Needs `ffmpeg` on the PATH, with libx264 and libvpx-vp9. Writes only into the output folder. The
+ * raw RGB buffers, no canvas, and pipes them to ffmpeg for `brain-loop-<version>.mp4` (H.264) and `brain-loop-<version>.webm` (VP9); frame 0 becomes
+ * `brain-poster-<version>.webp` with sharp. The files carry the version in their names (app/components/home/brain/brain-files.ts), because
+ * /brain/ is cached for a week: BUMP `BRAIN_VERSION` THERE WHENEVER THE LOOP IS REGENERATED, delete the old files, and the page follows. Needs `ffmpeg` on the PATH, with libx264 and libvpx-vp9. Writes only into the output folder. The
  * committed files in public/brain/ are what this wrote.
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
@@ -17,6 +18,7 @@ import { BRAIN_SEED, LINES, buildParticles, placeParticles } from "./brain-parti
 import { flatten, paintBrain } from "./brain-paint";
 import { BUDGET, FRAMES, FPS, BOX_W, encodeArgs, frameSize, parseOptions, uOf } from "./loop-plan";
 import { bubblesAt, defaultBubbles, emptyField } from "./bubbles";
+import { BRAIN_FILES } from "../../app/components/home/brain/brain-files";
 import { seededRandom } from "./seeded";
 
 function needFfmpeg(): void {
@@ -62,8 +64,8 @@ async function main() {
   console.log(`brain loop: ${size.width} by ${size.height}, ${FRAMES} frames at ${FPS} a second, ${bubbles.length} bubbles`);
 
   const sinks = [
-    startEncoder("mp4", path.join(out, "brain-loop.mp4"), size, { crf: options.crfMp4, kbps: options.kbpsWebm }),
-    startEncoder("webm", path.join(out, "brain-loop.webm"), size, { crf: options.crfMp4, kbps: options.kbpsWebm }),
+    startEncoder("mp4", path.join(out, BRAIN_FILES.mp4), size, { crf: options.crfMp4, kbps: options.kbpsWebm }),
+    startEncoder("webm", path.join(out, BRAIN_FILES.webm), size, { crf: options.crfMp4, kbps: options.kbpsWebm }),
   ];
   let poster: Buffer | null = null;
   for (let i = 0; i < FRAMES; i++) {
@@ -80,10 +82,10 @@ async function main() {
 
   await sharp(poster!, { raw: { width: size.width, height: size.height, channels: 3 } })
     .webp({ quality: 88, effort: 6 })
-    .toFile(path.join(out, "brain-poster.webp"));
+    .toFile(path.join(out, BRAIN_FILES.poster));
 
   let over = false;
-  for (const [name, limit] of [["brain-loop.mp4", BUDGET.mp4], ["brain-loop.webm", BUDGET.webm], ["brain-poster.webp", Infinity]] as const) {
+  for (const [name, limit] of [[BRAIN_FILES.mp4, BUDGET.mp4], [BRAIN_FILES.webm, BUDGET.webm], [BRAIN_FILES.poster, Infinity]] as const) {
     const bytes = statSync(path.join(out, name)).size;
     const flag = bytes > limit ? "  OVER THE BUDGET" : "";
     if (bytes > limit) over = true;

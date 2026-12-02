@@ -55,15 +55,18 @@ describe("the brain section's rules", () => {
     expect(files.filter((f) => /canvas|driver|particles|waves|paint|shape/.test(f))).toEqual([]);
   });
 
-  it("makes the video a muted, looping, inline one that loads nothing until asked, with no controls and no sound, and a poster", () => {
+  it("makes the video a muted, looping, inline one that loads nothing until asked, with no controls and no sound, and its poster as a lazy image under it (not the poster attribute, which every page load would fetch)", () => {
     const src = read("brain-video.tsx");
     expect(src).toMatch(/<video[^>]*\bmuted\b/);
     expect(src).toMatch(/\bloop\b/);
     expect(src).toMatch(/\bplaysInline\b/);
     expect(src).toMatch(/preload="none"/);
-    expect(src).toMatch(/poster="\/brain\/brain-poster\.webp"/);
+    expect(src).not.toMatch(/<video[^>]*\sposter=/);
+    expect(src).toMatch(/<img className="poster"[^>]*width=\{1216\}[^>]*height=\{970\}[^>]*loading="lazy"[^>]*decoding="async"/);
+    expect(src).toMatch(/BRAIN_FILES\.poster/);
+    expect(src).toMatch(/onPlaying/);
     expect(src).not.toMatch(/\bcontrols\b/);
     // the MP4 first: Safari took the WebM when it came first and never played it
-    expect(src.indexOf("brain-loop.mp4")).toBeLessThan(src.indexOf("brain-loop.webm"));
+    expect(src.indexOf("BRAIN_FILES.mp4")).toBeLessThan(src.indexOf("BRAIN_FILES.webm"));
   });
 });

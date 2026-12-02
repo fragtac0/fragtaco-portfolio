@@ -1,20 +1,27 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePageSettled } from "../../../lib/use-page-settled";
+import { warmUpAllowedHere } from "../../../lib/warm-up";
 import { useReducedMotion } from "../../../utils/use-reduced-motion";
+import { BRAIN_FILES, brainUrl } from "./brain-files";
 import { videoPlan } from "./video-rule";
+
+const noSubscription = () => () => {};
 
 type BrainVideoProps = {
   /** A layer covers the page: the video pauses under it. */
   covered: boolean;
 };
 
-/** The section counts as near the screen this far outside it: the video starts loading then. */
-const NEAR_MARGIN = "400px 0px";
+/** The video starts loading when the brain itself begins to show. No head start: the section lies straight under the hero, so any margin
+ * would load the 1.4 MB loop on every visit, scrolled to or not (measured: with 400 px it loaded at once on a 900 px tall screen). */
+const NEAR_MARGIN = "0px 0px";
 
 /**
  * The brain: a pre-made loop of it moving, drawn once by scripts/brain/make-brain-loop.ts, so the browser computes nothing. The poster is the
- * loop's first frame and is the picture the section shows on the server, with no JavaScript, under reduced motion, and wherever the video
- * will not play (it fails, or Low Power Mode refuses it). The video loads when the section is near the screen and plays only while it is
+ * loop's first frame, an ordinary lazy image under the video (not the video's `poster` attribute, which every page load would fetch): it is
+ * the picture the section shows on the server, with no JavaScript, under reduced motion, with Save-Data, and wherever the video will not
+ * play (it fails, or Low Power Mode refuses it), and it is fetched only near the viewport. Once the video is playing the poster is hidden, so
+ * the video's `lighten` blend (brain.css) meets the ground and not the poster's own bright particles; it is shown again if the video fails. The video loads when the section is near the screen and plays only while it is
  * on screen, the tab is visible, no layer covers the page and no page change runs (video-rule.ts). The MP4 comes first: Safari in the
  * iOS simulator picked the WebM when it was first and then never played it, so the WebM is only the fallback for a browser without
  * H.264. Four thin strips fade the ground over its
@@ -30,6 +37,7 @@ export default function BrainVideo({ covered }: BrainVideoProps) {
   const [onScreen, setOnScreen] = useState(false);
   const [tab, setTab] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const el = wrap.current;
@@ -44,6 +52,9 @@ export default function BrainVideo({ covered }: BrainVideoProps) {
     };
   }, []);
 
+  // read once (no subscription): a visitor who asked to save data gets the still picture
+  const saveData = useSyncExternalStore(noSubscription, () => !warmUpAllowedHere(), () => false);
+
   useEffect(() => {
     const on = () => setTab(!document.hidden);
     on();
@@ -51,7 +62,7 @@ export default function BrainVideo({ covered }: BrainVideoProps) {
     return () => document.removeEventListener("visibilitychange", on);
   }, []);
 
-  const plan = videoPlan({ near, onScreen, tab, settled, covered, reduced, failed });
+  const plan = videoPlan({ near, onScreen, tab, settled, covered, reduced, failed, saveData });
   const loaded = useRef(false);
   useEffect(() => {
     const v = video.current;
@@ -73,20 +84,21 @@ export default function BrainVideo({ covered }: BrainVideoProps) {
   }, [plan.load, plan.play]);
 
   return (
-    <div ref={wrap} className="brain-art" role="img" aria-label="A brain drawn in particles">
+    <div ref={wrap} className="brain-art" role="img" aria-label="A brain drawn in particles" data-playing={playing && !failed ? "" : undefined}>
+      <img className="poster" src={brainUrl(BRAIN_FILES.poster)} alt="" width={1216} height={970} loading="lazy" decoding="async" />
       <video
         ref={video}
-        poster="/brain/brain-poster.webp"
         muted
         loop
         playsInline
         preload="none"
         aria-hidden="true"
         tabIndex={-1}
+        onPlaying={() => setPlaying(true)}
         onError={() => setFailed(true)}
       >
-        <source src="/brain/brain-loop.mp4" type="video/mp4" />
-        <source src="/brain/brain-loop.webm" type="video/webm" onError={() => setFailed(true)} />
+        <source src={brainUrl(BRAIN_FILES.mp4)} type="video/mp4" />
+        <source src={brainUrl(BRAIN_FILES.webm)} type="video/webm" onError={() => setFailed(true)} />
       </video>
       <i className="edge top" aria-hidden="true" />
       <i className="edge bottom" aria-hidden="true" />

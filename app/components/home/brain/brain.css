@@ -38,7 +38,7 @@ html.intro .home-brain {
   touch-action: pan-y;
 }
 /* the brain's video (brain-video.tsx): the brain's box and a margin round it, as the loop was drawn (scripts/brain/loop-plan.ts: 24 px round a
-   560 by 437 px brain, as shares of it). The poster is the picture before and without the video. */
+   560 by 437 px brain, as shares of it). The poster image is the picture before and without the video. */
 .home-brain .brain-art {
   position: absolute;
   inset: -5.49% -4.29%;
@@ -47,7 +47,22 @@ html.intro .home-brain {
      video would be blended against nothing */
   background: var(--ground);
 }
+/* the poster: the picture before and without the video, under it in the same box; hidden once the video is playing, so the `lighten` blend meets the
+   ground and not the poster's own particles, and shown again if the video fails (brain-video.tsx) */
+.home-brain .brain-art .poster {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.home-brain .brain-art[data-playing] .poster {
+  visibility: hidden;
+}
 .home-brain .brain-art video {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;

@@ -8,7 +8,7 @@ import { recallPainting } from "../components/home/hero/painting-memory";
 import type { loader } from "../routes/_index";
 import { loadImage, whenWebpKnown } from "../utils/load-image";
 import { createHomeCache } from "./home-cache";
-import { warmHome, warmWhenSettled } from "./warm-up";
+import { warmHome, warmNeeded, warmWhenSettled } from "./warm-up";
 
 export type HomeData = SerializeFrom<typeof loader>;
 
@@ -29,20 +29,30 @@ export async function fetchHomeData(fetcher: typeof fetch = fetch): Promise<Home
 const warmedPictures = new Set<string>();
 
 /**
+ * The first painting of an arrival could not be loaded (a deploy removed its file): the kept list is older than the files. Forgets it, so the next arrival
+ * asks the server, and forgets which pictures were warmed, so the warm-up loads the new pick's.
+ */
+export function dropHome(): void {
+  homeCache.drop();
+  warmedPictures.clear();
+}
+
+/**
  * On a page that is not home: once it has settled and the browser is idle, loads the home content (once per session, a click that comes first joins
  * the request) and starts loading the picture of the first painting the next arrival will show, the very file the hero asks for (`firstPaintingSrc`).
- * Returns the function that cancels it.
+ * Once both are warm a later page's warm-up does nothing (`warmNeeded`). Returns the function that cancels it.
  */
 export function warmHomeInBrowser(): () => void {
+  const remembered = () => recallPainting() !== null;
   return warmWhenSettled(() => {
-    if (homeCache.has() && homeCache.nextPick() === null) return;
+    if (!warmNeeded({ cache: homeCache, remembered, loaded: warmedPictures })) return;
     void warmHome({
       cache: homeCache,
       fetchHome: () => fetchHomeData(),
-      remembered: () => recallPainting() !== null,
+      remembered,
       loaded: warmedPictures,
       loadPicture: (file) =>
-        void whenWebpKnown().then((webp) => loadImage(firstPaintingSrc(file, window.innerWidth, window.devicePixelRatio || 1, webp))),
+        whenWebpKnown().then((webp) => loadImage(firstPaintingSrc(file, window.innerWidth, window.devicePixelRatio || 1, webp))),
     });
   });
 }

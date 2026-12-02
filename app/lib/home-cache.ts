@@ -55,6 +55,8 @@ export function createHomeCache<T extends HomeLike>(deps: HomeCacheDeps = {}) {
   /** The first painting the next arrival will show, once it is known (the warm-up starts loading its picture). */
   let pick: string | null = null;
   let inflight: Promise<T> | null = null;
+  /** Paintings whose picture would not load (a file a deploy removed): never picked again from this copy. */
+  const bad = new Set<string>();
 
   const learn = (data: T) => {
     for (const p of data.heroPaintings) if (p.blur) blurs.set(p.id, p.blur);
@@ -65,6 +67,7 @@ export function createHomeCache<T extends HomeLike>(deps: HomeCacheDeps = {}) {
     learn(data);
     content = data;
     storedAt = now();
+    bad.clear(); // a new copy is a new list
   };
 
   /** The content with the first painting set to `id`, and that painting's placeholder in it (the others are left bare, as the server sends them). */
@@ -75,8 +78,10 @@ export function createHomeCache<T extends HomeLike>(deps: HomeCacheDeps = {}) {
   });
 
   const choose = (data: T) => {
+    const all = data.heroPaintings.map((p) => p.id);
+    const good = all.filter((id) => !bad.has(id));
     pick = pickFirstPainting(
-      data.heroPaintings.map((p) => p.id),
+      good.length > 0 ? good : all,
       recent(),
       random,
       pick ?? data.firstPaintingId,
@@ -145,11 +150,29 @@ export function createHomeCache<T extends HomeLike>(deps: HomeCacheDeps = {}) {
     nextPick,
     fileOf,
     arrive,
+    /**
+     * The picture of the painting decided for the next arrival would not load: forget that pick and never pick that painting from this copy,
+     * so the next arrival shows another one.
+     */
+    dropPick(id: string): void {
+      bad.add(id);
+      if (pick === id) pick = null;
+    },
+    /**
+     * Forgets the kept content: the next arrival asks the server again. For when the first painting of an arrival could not be loaded, which says
+     * the list is older than the files (a deploy removed one).
+     */
+    drop(): void {
+      content = null;
+      pick = null;
+      bad.clear();
+    },
     /** For tests: forget everything. */
     reset(): void {
       content = null;
       pick = null;
       inflight = null;
+      bad.clear();
       blurs.clear();
     },
   };

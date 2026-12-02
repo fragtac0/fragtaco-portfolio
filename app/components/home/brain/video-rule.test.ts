@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { videoPlan, type VideoGate } from "./video-rule";
 
-const ready: VideoGate = { near: true, onScreen: true, tab: true, settled: true, covered: false, reduced: false, failed: false };
+const ready: VideoGate = { near: true, onScreen: true, tab: true, settled: true, covered: false, reduced: false, failed: false, saveData: false };
 
 describe("videoPlan", () => {
   it("loads and plays when the section is on screen and nothing hides or busies the page", () => {
@@ -30,9 +30,13 @@ describe("videoPlan", () => {
     expect(videoPlan({ ...ready, failed: true })).toEqual({ load: false, play: false });
   });
 
+  it("with Save-Data on loads and plays nothing: the still picture stays", () => {
+    expect(videoPlan({ ...ready, saveData: true })).toEqual({ load: false, play: false });
+  });
+
   it("never plays what it has not loaded", () => {
-    for (let n = 0; n < 128; n++) {
-      const g: VideoGate = { near: !!(n & 1), onScreen: !!(n & 2), tab: !!(n & 4), settled: !!(n & 8), covered: !!(n & 16), reduced: !!(n & 32), failed: !!(n & 64) };
+    for (let n = 0; n < 256; n++) {
+      const g: VideoGate = { near: !!(n & 1), onScreen: !!(n & 2), tab: !!(n & 4), settled: !!(n & 8), covered: !!(n & 16), reduced: !!(n & 32), failed: !!(n & 64), saveData: !!(n & 128) };
       const plan = videoPlan(g);
       if (plan.play) expect(plan.load).toBe(true);
     }

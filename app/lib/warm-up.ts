@@ -52,18 +52,35 @@ export interface WarmCache {
   fill(serverLoader: () => Promise<HomeLike>): Promise<unknown>;
   nextPick(): string | null;
   fileOf(id: string): string | null;
+  dropPick(id: string): void;
 }
 
 /**
- * Loads the home content once (a click that comes first joins the request: the cache's `fill`), then starts loading the picture of the painting the
- * next arrival will show, once per painting, so it is sharp on arrival. Skipped when the hero already remembers a painting (an arrival shows that one
+ * Pure: is there anything left for a warm-up to do? Not once the content is kept and the picture of the painting the next arrival will show has been
+ * asked for (or the hero remembers a painting, so no picture is wanted): a later page's warm-up then does no work at all.
+ */
+export function warmNeeded(deps: {
+  cache: Pick<WarmCache, "has" | "nextPick">;
+  remembered: () => boolean;
+  loaded: ReadonlySet<string>;
+}): boolean {
+  if (!deps.cache.has()) return true;
+  if (deps.remembered()) return false;
+  const id = deps.cache.nextPick();
+  return id !== null && !deps.loaded.has(id);
+}
+
+/**
+ * Loads the home content once (a click that comes first joins the request: the cache's `fill`), then loads the picture of the painting the
+ * next arrival will show, once per painting, so it is sharp on arrival. A picture that fails to load drops that pick. Skipped when the hero already remembers a painting (an arrival shows that one
  * and not a new pick). Errors are swallowed: it is only a head start, and the arrival fetches by itself.
  */
 export async function warmHome(deps: {
   cache: WarmCache;
   fetchHome: () => Promise<HomeLike>;
   remembered: () => boolean;
-  loadPicture: (file: string) => void;
+  /** Starts loading the picture; resolves with what loaded, or null when it failed (the file is gone). */
+  loadPicture: (file: string) => Promise<unknown> | void;
   loaded?: Set<string>;
 }): Promise<void> {
   const loaded = deps.loaded ?? new Set<string>();
@@ -77,5 +94,10 @@ export async function warmHome(deps: {
   const file = id ? deps.cache.fileOf(id) : null;
   if (!id || !file || loaded.has(id)) return;
   loaded.add(id);
-  deps.loadPicture(file);
+  const picture = await deps.loadPicture(file);
+  // a picture that would not load says the pick is no good: the arrival then picks another, and a later warm-up loads that one
+  if (picture === null) {
+    deps.cache.dropPick(id);
+    loaded.delete(id);
+  }
 }

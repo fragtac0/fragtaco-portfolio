@@ -53,10 +53,11 @@ describe("HomePage: the brain section in the server's render (also the hydration
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     // the brain is a poster and a video that has not started: the wrapper is the picture, the video is hidden from assistive technology
     expect(html).toMatch(/<div[^>]*class="brain-art"[^>]*role="img"[^>]*aria-label="A brain drawn in particles"/);
-    expect(html).toMatch(/<video[^>]*poster="\/brain\/brain-poster\.webp"/);
+    expect(html).toMatch(/<img[^>]*class="poster"[^>]*src="\/brain\/brain-poster-v1\.webp"[^>]*loading="lazy"/);
+    expect(html).not.toMatch(/<video[^>]*poster=/);
     expect(html).toMatch(/<video[^>]*preload="none"/);
-    expect(html).toContain("/brain/brain-loop.webm");
-    expect(html).toContain("/brain/brain-loop.mp4");
+    expect(html).toContain("/brain/brain-loop-v1.webm");
+    expect(html).toContain("/brain/brain-loop-v1.mp4");
     expect(html).not.toContain("<canvas");
   });
 

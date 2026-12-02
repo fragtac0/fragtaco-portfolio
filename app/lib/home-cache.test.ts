@@ -179,6 +179,52 @@ describe("the home cache", () => {
   });
 });
 
+describe("a painting whose file is gone", () => {
+  const make = (recent: string[] = []) => createHomeCache<HomeLike>({ random: () => 0, recent: () => recent });
+  const list = (first = "a"): HomeLike => ({ firstPaintingId: first, heroPaintings: IDS.map((id) => ({ id, file: `${id}.jpg`, blur: "" })) });
+
+  it("dropPick forgets the pick made ahead and never picks that painting again from this copy", async () => {
+    const cache = make();
+    cache.seed(list("a"));
+    expect(cache.nextPick()).toBe("a");
+    cache.dropPick("a");
+    const next = cache.nextPick();
+    expect(next).not.toBeNull();
+    expect(next).not.toBe("a");
+    const arrival = await cache.arrive(() => Promise.reject(new Error("no")));
+    expect(arrival.firstPaintingId).toBe(next);
+    for (let i = 0; i < 20; i++) expect((await cache.arrive(() => Promise.reject(new Error("no")))).firstPaintingId).not.toBe("a");
+  });
+
+  it("a new copy from the server is a new list: a painting dropped before may be picked again", async () => {
+    const cache = make();
+    cache.seed(list("a"));
+    cache.dropPick("a");
+    cache.drop();
+    const arrival = await cache.arrive(() => Promise.resolve(list("a")));
+    expect(arrival.firstPaintingId).toBe("a");
+  });
+
+  it("when every painting has been dropped it still gives one rather than nothing", () => {
+    const cache = make();
+    cache.seed(list("a"));
+    for (const id of IDS) cache.dropPick(id);
+    expect(IDS).toContain(cache.nextPick());
+  });
+
+  it("drop forgets the content: the next arrival asks the server again", async () => {
+    const cache = make();
+    cache.seed(list("a"));
+    cache.drop();
+    expect(cache.has()).toBe(false);
+    expect(cache.nextPick()).toBeNull();
+    const server = vi.fn(() => Promise.resolve(list("b")));
+    const arrival = await cache.arrive(server);
+    expect(server).toHaveBeenCalledTimes(1);
+    expect(arrival.firstPaintingId).toBe("b");
+  });
+});
+
 describe("the home route", () => {
   const route = readFileSync(new URL("../routes/_index.tsx", import.meta.url), "utf8");
 
