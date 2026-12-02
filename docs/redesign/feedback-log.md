@@ -18,7 +18,8 @@ Every round of feedback on the home page redesign, what changed in response, and
    - [Round 7: final status](#round-7-final-status-17-november-2026) (near the end)
    - [The modern web pass: final status](#the-modern-web-pass-final-status-18-november-2026) (near the end)
    - [Release (18 November 2026)](#release-18-november-2026) (at the very end)
-   - [Round 8: the work page, redone as one simple page](#round-8-the-work-page-redone-as-one-simple-page-2026-11-29) (at the very end)
+   - [Round 8: the work page, redone as one simple page](#round-8-the-work-page-redone-as-one-simple-page-2026-11-29)
+   - [The hero's paintings (2 December 2026)](#the-heros-paintings-2-december-2026) (at the very end)
 7. [Decisions so far](#decisions-so-far)
 8. [Open questions](#open-questions)
 9. [Later, not now](#later-not-now)
@@ -1462,3 +1463,37 @@ On his word ("after this deploy on main and send me the link", "directly proceed
 **Next**
 
 A picture of everything the site has gone through, 1920 by 1080, which he asked for after the release. Still to come from him: the showreel, the real shorts, a cut-out of his cat, more sections round the brain, and cut-out photos for the board's stamps. A choice that is his: the site's functions run in a US region, and moving them nearer to India would shorten every first load. The board and the map wait for his changes. The change to the hero paintings waits for his signal.
+
+## The hero's paintings (2 December 2026)
+
+**What he asked on 18 November 2026.** His words: "remove 07 - 08 - 14 - 19. I will provide some images from my end and you see if you can use those. You can go ahead and manage the size for performance later but take a look at all of them and add the proper name later. Don't go for the changes right away, just make a note of this. we do it after the current tasks are done - and after my signal". The change was held until his signal.
+
+**His decisions the same day.** "Use commons for Merson's / For riverie use the cooler one / Cruousity is 1893". So Merson's picture is the Wikimedia Commons file, Rivière's is the cooler version, and the year of Curiosity is 1893.
+
+**His signal on 2 December 2026.** "if you are waiting / do the paintings changes as well and push that to pain as well". The change was made on the branch `content/hero-paintings`.
+
+**What left.** Four works, as numbered in his list: The Fall of Babylon (John Martin), Witches' Sabbath (Goya), The Destruction of Pompeii and Herculaneum (John Martin) and The Fall of the Giants (Giulio Romano). Their entries are out of `content/site/hero-paintings.json`, and the master and every sized copy are out of `public/paintings/`. The size cap exception that `yarn paintings` kept for the Giants engraving is gone with it.
+
+**What joined.** Four works he prepared, public domain on Wikimedia Commons. Their names, artists, years and holding museums are in [credits](credits.md).
+
+- Orpheus Leading Eurydice from the Underworld, Corot, 1861 (the master is 3840 px wide, made from a much larger Commons file).
+- Curiosity, Horatio Henry Couldery, 1893 (2728 px wide).
+- Rest on the Flight into Egypt, Luc-Olivier Merson, 1879 (2752 px wide; the Commons file is a scan of a print).
+- Daniel in the Lions' Den, Briton Rivière, 1872 (the cooler version, 1600 px wide).
+
+They are at the end of the list. The list is still 26 works, 22 with a file, so its own note did not change.
+
+**The sizes made** by `yarn paintings` (WebP and JPEG, in KB):
+
+| Painting | 1600 px wide | 2560 px wide |
+| --- | --- | --- |
+| Orpheus | 211 and 210 | 561 and 563 |
+| Curiosity | 120 and 130 | 309 and 372 |
+| Merson | 95 and 104 | 230 and 291 |
+| Daniel | 123 and 137 | 128 and 147 |
+
+Daniel's master is only 1600 px wide. The script never enlarges a picture, so its 2560 copies are 1600 px wide too and nothing was changed in the script for it. The other three have real 2560 px copies. Every WebP is under its cap at the base quality.
+
+**Still to do.** The focal points are the draft's proposals, made from still crops at 1440 by 900 and 390 by 844 (Orpheus 78% 85%, Curiosity 30% 75%, Merson 12% 50%, Rivière 80% 60%). They have not been looked at in the real hero yet.
+
+The focal points were then looked at as crops at the hero's desktop shape (1440 by 900) and phone shape (390 by 844), with the pictures the site serves. Orpheus, Merson and Daniel keep the draft's points: the figures are in the picture at both shapes. Curiosity moved from 30% to 40% across, so two of the cats' faces are whole on a phone. Not checked: the paintings in the running hero with its lockup and cards over them, and on a real phone.
