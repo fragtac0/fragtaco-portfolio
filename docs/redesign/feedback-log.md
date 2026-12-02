@@ -1451,6 +1451,12 @@ What followed, the same night, each after he had seen the last version on the lo
 
 Checks after R73: typecheck, lint, 2,113 tests and the build pass; the top of the work page was looked at in Chromium at 1440 wide (cream logo, orange designation, no errors). Not checked: Safari, a real phone.
 
+He then asked for a background for the brain section ("this section background feels a little bland / can we have a bit of a texture or a subtle noise gradient dyamically to complement the brain / we will add more sections to the brain to remove teh negative space later"), chose a film grain with a slow warm glow when asked, and a few minutes later called it off: "wait on the brain", "don't do the background", "directly proceed to main and other tasks". Nothing of it was kept; the section's ground is as before. More sections round the brain are his plan for later.
+
+## Round 8: released (2 December 2026)
+
+On his word ("after this deploy on main and send me the link", "directly proceed to main and other tasks") the branch `r8/work-page` (R60 to R73, with the documentation) was merged into `main` and deployed to the public address. What went live: the work page as one page; the brain section on the home page; the plain fade between pages; the home page opening from memory; the documentation for the round. Typecheck, lint, 2,113 tests and the build passed on the merged state.
+
 **Next**
 
-A private preview is deployed for him and its address given to him directly. The release to `main` and the live site waits for his go-ahead; he asked to be told before it happens. Still to come from him: the showreel, the real shorts, a cut-out of his cat, and cut-out photos for the board's stamps. A choice that is his: the site's functions run in a US region, and moving them nearer to India would shorten every first load. The board and the map wait for his changes. The change to the hero paintings waits behind this round.
+A picture of everything the site has gone through, 1920 by 1080, which he asked for after the release. Still to come from him: the showreel, the real shorts, a cut-out of his cat, more sections round the brain, and cut-out photos for the board's stamps. A choice that is his: the site's functions run in a US region, and moving them nearer to India would shorten every first load. The board and the map wait for his changes. The change to the hero paintings waits for his signal.
