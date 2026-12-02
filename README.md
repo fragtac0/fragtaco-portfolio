@@ -1,8 +1,8 @@
 # FragTaco
 
-I'm Aditya Bhoir. Most of the internet knows me as FragTaco. I'm a video editor in Mumbai, and I've spent the last six years cutting footage into stories.
+I'm Aditya Bhoir. Most of the internet knows me as FragTaco. I am a freelance creative strategist from Mumbai. The site brings together who I am, what I have worked on, and how to reach me.
 
-This is my portfolio: **[fragtaco-portfolio.vercel.app](https://fragtaco-portfolio.vercel.app)**
+**[fragtaco-portfolio.vercel.app](https://fragtaco-portfolio.vercel.app)**
 
 ## What I do
 
