@@ -3,6 +3,13 @@ import { watchHistory, type RouterLike } from "./history-change";
 import { changePage, isPageSettled, pageCommitted } from "./page-change";
 import { fakeEnvironment, sleep, tick } from "./page-change-fake";
 
+/** Whether a change is marked on <html> (its fade's length is on it while it runs, and nothing else ever is). */
+const marked = (w: { props: Map<string, string>; html: { dataset: Record<string, string> } }) => {
+  expect(w.html.dataset).toEqual({});
+  expect(w.props.size === 0 || [...w.props.keys()].join() === "--change-ms").toBe(true);
+  return w.props.has("--change-ms");
+};
+
 describe("watchHistory", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -48,7 +55,7 @@ describe("watchHistory", () => {
     const w = setup();
     w.pop("/");
     // opened at the popstate: marked, unsettled, and rendering is not held (no transition yet)
-    expect(w.html.dataset.changeKind).toBe("radial");
+    expect(marked(w)).toBe(true);
     expect(isPageSettled()).toBe(false);
     expect(w.transitions).toHaveLength(0);
     w.dataArrives("/", { currentLocation: {}, nextLocation: {} });
@@ -58,11 +65,11 @@ describe("watchHistory", () => {
     await tick();
     // the commit inside the router's transition does not end the change; its finish does
     expect(isPageSettled()).toBe(false);
-    expect(w.html.dataset.changeKind).toBe("radial");
+    expect(marked(w)).toBe(true);
     w.transitions[0].finish();
     await tick();
     expect(isPageSettled()).toBe(true);
-    expect(w.html.dataset.changeKind).toBeUndefined();
+    expect(marked(w)).toBe(false);
     w.stop();
   });
 
@@ -82,7 +89,7 @@ describe("watchHistory", () => {
   it("ignores a state at another address", () => {
     const w = setup();
     w.pop("/work"); // same path as the committed page
-    expect(w.html.dataset.changeKind).toBeUndefined();
+    expect(marked(w)).toBe(false);
     w.pop("/");
     w.dataArrives("/work"); // a different address: not this navigation
     expect(w.transitions).toHaveLength(0);
@@ -96,7 +103,7 @@ describe("watchHistory", () => {
     w.pop("/");
     w.dataArrives("/", { currentLocation: {} }, "loading");
     expect(w.transitions).toHaveLength(0);
-    expect(w.html.dataset.changeKind).toBe("radial");
+    expect(marked(w)).toBe(true);
     w.dataArrives("/", undefined, "idle");
     expect(w.transitions).toHaveLength(1);
     w.transitions[0].finish();
@@ -110,45 +117,45 @@ describe("watchHistory", () => {
     expect(isPageSettled()).toBe(false);
     w.pop("/work"); // Forward again, before the router has the data for "/"
     expect(isPageSettled()).toBe(true);
-    expect(w.html.dataset.changeKind).toBeUndefined();
+    expect(marked(w)).toBe(false);
     w.stop();
   });
 
-  it("R59: a Back while a change shows its pictures ends it at once and runs no second reveal", async () => {
+  it("R59: a Back while a change shows its pictures ends it at once and runs no second fade", async () => {
     const w = setup();
     w.pop("/"); // Back to home: the change opens
     w.dataArrives("/", { currentLocation: {}, nextLocation: {} });
     w.routerStartsTransition();
     await tick();
     expect(w.transitions).toHaveLength(1);
-    expect(w.html.dataset.changeKind).toBe("radial");
+    expect(marked(w)).toBe(true);
     w.pop("/experience"); // another Back, while the pictures show
     expect(w.transitions[0].skipped).toBe(true);
-    expect(w.html.dataset.changeKind).toBeUndefined();
+    expect(marked(w)).toBe(false);
     expect(isPageSettled()).toBe(true);
     // the router starts its own transition for this move: it is skipped, never adopted, no marks come back
     w.dataArrives("/experience", { currentLocation: {}, nextLocation: {} });
     w.routerStartsTransition();
     expect(w.transitions).toHaveLength(2);
     expect(w.transitions[1].skipped).toBe(true);
-    expect(w.html.dataset.changeKind).toBeUndefined();
+    expect(marked(w)).toBe(false);
     expect(isPageSettled()).toBe(true);
     w.stop();
   });
 
-  it("R59: a Forward while a click's change is still loading its data ends that change with no second reveal", async () => {
+  it("R59: a Forward while a click's change is still loading its data ends that change with no second fade", async () => {
     const w = setup();
     const r = w.router("/timeline");
     void changePage(r.navigate, "/timeline"); // the data has not arrived
-    expect(w.html.dataset.changeKind).toBe("radial");
+    expect(marked(w)).toBe(true);
     w.pop("/experience");
-    expect(w.html.dataset.changeKind).toBeUndefined();
+    expect(marked(w)).toBe(false);
     expect(isPageSettled()).toBe(true);
     // the router has its data for the history target, with a transition of its own: skipped
     w.dataArrives("/experience", { currentLocation: {}, nextLocation: {} });
     w.routerStartsTransition();
     expect(w.transitions.at(-1)?.skipped).toBe(true);
-    expect(w.html.dataset.changeKind).toBeUndefined();
+    expect(marked(w)).toBe(false);
     await tick();
     expect(isPageSettled()).toBe(true);
     w.stop();
@@ -164,16 +171,16 @@ describe("watchHistory", () => {
     w.dataArrives("/experience", { currentLocation: {}, nextLocation: {} });
     w.routerStartsTransition();
     expect(w.transitions.at(-1)?.skipped).toBe(true);
-    expect(w.html.dataset.changeKind).toBeUndefined();
+    expect(marked(w)).toBe(false);
     await tick();
     expect(isPageSettled()).toBe(true);
     w.stop();
   });
 
-  it("a popstate with no change running keeps the radial change", () => {
+  it("a popstate with no change running opens the fade", () => {
     const w = setup();
     w.pop("/");
-    expect(w.html.dataset.changeKind).toBe("radial");
+    expect(marked(w)).toBe(true);
     expect(isPageSettled()).toBe(false);
     w.stop();
   });
@@ -182,7 +189,7 @@ describe("watchHistory", () => {
     const w = setup();
     const original = w.doc.startViewTransition;
     w.pop("/work"); // same page: a hash or a view
-    expect(w.html.dataset.changeKind).toBeUndefined();
+    expect(marked(w)).toBe(false);
     w.routerStartsTransition();
     expect(w.transitions).toHaveLength(1);
     expect(w.transitions[0].skipped).toBe(true);

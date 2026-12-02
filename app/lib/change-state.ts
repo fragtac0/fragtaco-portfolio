@@ -1,6 +1,6 @@
 /**
- * The shared state under page-change.ts: whether a change is running (`usePageSettled` reads it),
- * the commits the root layout reports, and the capture of the transition the router starts.
+ * The shared state under page-change.ts: whether a change is running (`usePageSettled` reads it), where its fade is
+ * (`getReveal`), the commits the root layout reports, and the capture of the transition the router starts.
  */
 
 // ---- settled: false from the start of a change until it is over
@@ -18,17 +18,17 @@ export const subscribeSettled = (listener: () => void) => {
 };
 export const isPageSettled = () => !busy;
 
-// ---- the reveal: where the running change's reveal is, for a page that times its own arrival to it (my experience's entrance, round 7 second look spec 8)
+// ---- the reveal: where the running change's fade is, for a page that times its own arrival to it (my experience's entrance)
 
-/** "idle": no change; "hold": a change runs and its reveal has not started (the arriving page is being finished behind it); "run": the reveal is on; "over": the change ended. */
-export type RevealPhase = "idle" | "hold" | "run" | "over";
+/** "idle": no change; "wait": a change runs and the fade has not begun (the data is loading, or the pictures are not up yet); "run": the fade is on; "over": the change ended. */
+export type RevealPhase = "idle" | "wait" | "run" | "over";
 export interface Reveal {
   phase: RevealPhase;
-  /** `performance.now()` when the reveal started (the hold ended and the glass began); null before it. */
+  /** `performance.now()` when the fade started (the browser had the two pictures up); null before it. */
   at: number | null;
-  /** The reveal's length in ms (2250, or the reduced-motion fade's 120). */
+  /** The fade's length in ms (500, or the reduced-motion fade's 120). */
   ms: number;
-  /** The change was ended early (a press, Back, a newer link) or never revealed: a page that was waiting for the reveal should show itself at once. */
+  /** The change was ended early (Back, a newer link) or never faded: a page that was waiting for the fade should show itself at once. */
   skipped: boolean;
 }
 
@@ -44,17 +44,17 @@ export const subscribeReveal = (listener: () => void) => {
   revealListeners.add(listener);
   return () => void revealListeners.delete(listener);
 };
-/** A change opens (page-change.ts `open`): its reveal waits for the arriving page. */
-export const beginReveal = (ms: number) => setReveal({ phase: "hold", at: null, ms, skipped: false });
-/** The hold is over and the glass starts. */
+/** A change opens (page-change.ts `open`): its fade has not begun. */
+export const beginReveal = (ms: number) => setReveal({ phase: "wait", at: null, ms, skipped: false });
+/** The browser has the two pictures up and the fade starts. */
 export const startReveal = (at: number) => {
-  if (reveal.phase === "hold") setReveal({ ...reveal, phase: "run", at });
+  if (reveal.phase === "wait") setReveal({ ...reveal, phase: "run", at });
 };
-/** The change is being cut short (a press, Back, a newer change): the reveal does not run its length. */
+/** The change is being cut short (Back, a newer change): the fade does not run its length. */
 export const skipReveal = () => {
-  if (reveal.phase === "hold" || reveal.phase === "run") reveal = { ...reveal, skipped: true };
+  if (reveal.phase === "wait" || reveal.phase === "run") reveal = { ...reveal, skipped: true };
 };
-/** The change is over. A reveal that ran less than nine tenths of its length, or never started, was cut short. */
+/** The change is over. A fade that ran less than nine tenths of its length, or never started, was cut short. */
 export const endReveal = (now: number) => {
   if (reveal.phase === "idle" || reveal.phase === "over") return;
 

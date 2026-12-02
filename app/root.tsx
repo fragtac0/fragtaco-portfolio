@@ -18,13 +18,10 @@ import { preloadImage } from "./components/home/hero/painting-cycle";
 import { recallPainting } from "./components/home/hero/painting-memory";
 import { INTRO_HEAD_SCRIPT, keepIntroScript } from "./lib/intro-session";
 import { useNonce } from "./lib/nonce";
-import GlassFilter from "./components/page-change/glass-filter";
-import { prepareGlassWhenIdle } from "./components/page-change/glass-prepare";
-import { watchPresses } from "./lib/change-finish";
 import { warmCharacterFontInBrowser } from "./lib/character-font";
+import { watchPresses } from "./lib/change-press";
 import { watchHistory } from "./lib/history-change";
-import { changePage, finishChange, isPageSettled, pageCommitted } from "./lib/page-change";
-import glassHref from "./components/page-change/glass.css?url";
+import { changePage, isPageSettled, pageCommitted } from "./lib/page-change";
 import pageTransitionHref from "./components/page-transition.css?url";
 import { FONT_PRELOADS, INTERFACE_FONT_SHEETS } from "./styles/fonts";
 import appStylesHref from "./styles/tailwind.css?url";
@@ -42,7 +39,6 @@ export const links: LinksFunction = () => [
   { rel: "stylesheet", href: appStylesHref },
   { rel: "stylesheet", href: tokensHref },
   { rel: "stylesheet", href: pageTransitionHref },
-  { rel: "stylesheet", href: glassHref },
 ];
 
 export const meta: MetaFunction = () => [
@@ -112,11 +108,8 @@ export default function App() {
   useLayoutEffect(() => pageCommitted(pathname), [key, pathname]);
   // Back and Forward get the same change as a click.
   useEffect(() => watchHistory(), []);
-  // The first press or key press during a change finishes it (change-finish.ts).
+  // A press on the dock during the fade is lost by the browser (the dock is captured under its own name): give it back (change-press.ts).
   useEffect(() => watchPresses(), []);
-  // The glass front's pictures (tiles for its edge, glow and shade, and the bend's): made in idle time once the first page is up,
-  // and not at all under reduced motion or without View Transitions.
-  useEffect(() => prepareGlassWhenIdle(), []);
   // The work page's logo is drawn with Space Mono Bold, which a canvas needs loaded: asked for in an idle moment on every page (lib/character-font.ts).
   useEffect(() => warmCharacterFontInBrowser(), []);
   // A test hook for the audit scripts (set sessionStorage "ft:debug-change" to "1"): runs a page change.
@@ -130,25 +123,18 @@ export default function App() {
     const w = window as {
       __ftChange?: (to: string) => Promise<void>;
       __ftSettled?: () => boolean;
-      __ftFinish?: () => void;
     };
     // only this site's own paths
     w.__ftChange = (to) => (to.startsWith("/") && !to.startsWith("//") ? changePage(navigate, to) : Promise.resolve());
     w.__ftSettled = isPageSettled;
-    w.__ftFinish = finishChange;
     return () => {
       delete w.__ftChange;
       delete w.__ftSettled;
-      delete w.__ftFinish;
     };
   }, [navigate]);
 
   return (
     <>
-      {/* first in the page, so the change's glow and shade sit below the dock (the shade over the glow); see page-change/glass.css */}
-      <div data-glass-glow aria-hidden="true" />
-      <div data-glass-shade aria-hidden="true" />
-      <GlassFilter />
       <PageViewTracker />
       <Outlet />
     </>

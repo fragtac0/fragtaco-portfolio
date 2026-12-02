@@ -1,6 +1,7 @@
 /**
  * Back and Forward. Split out of page-change.ts; it uses the change machinery from there (`open`, the
- * transition captures, `planNow`) and the commit state from change-state.ts.
+ * transition captures, `planNow`) and the commit state from change-state.ts. A Back or Forward gets the same plain fade as a click,
+ * except while a change is running: that change ends at once and the history target is landed on with no second fade.
  */
 import { committedPathname, captureNextTransition, onCommit } from "./change-state";
 import { focusAfterFinish } from "./dock-focus";
@@ -48,7 +49,7 @@ function skipRouterTransition(path: string) {
 
 /**
  * The Back or Forward landed on `path` and the page it left (and the element that had focus on it) went away: once that page is
- * committed, focus on <body> is put on the new page's <main>, as at the end of a pressed change (`focusAfterFinish`), so Tab carries on from
+ * committed, focus on <body> is put on the new page's <main> (`focusAfterFinish`), so Tab carries on from
  * the page and not from the top of the document. Nothing happens if the new page put focus somewhere on purpose.
  */
 function focusWhenCommitted(path: string) {
@@ -72,10 +73,10 @@ function focusWhenCommitted(path: string) {
  * view transition itself, which it does on a POP when the same pair of pages was changed with a
  * transition before (`viewTransitionOpts`; then this takes that transition, the same as for a click),
  * or it does not, and then this starts one whose update step holds only the commit. The same
- * reveal as a click. A move inside one page (the work view, a hash) gets no change, and a
+ * fade as a click. A move inside one page (the work view, a hash) gets no change, and a
  * transition the router would start for it is skipped. A Back or Forward while a change is running
- * (showing its pictures, or still waiting for data) ends that change at once and lands on the history
- * target with no second reveal (R59): the router's own transition for it is skipped, like an in-page move.
+ * (fading, or still waiting for data) ends that change at once and lands on the history
+ * target with no second fade (R59): the router's own transition for it is skipped, like an in-page move.
  * Returns the function that stops watching.
  */
 export function watchHistory(): () => void {
@@ -99,7 +100,7 @@ export function watchHistory(): () => void {
     stopWaiting();
     const path = window.location.pathname;
     const router = (window as { __remixRouter?: RouterLike }).__remixRouter;
-    // A change is running: it is over now, with no second reveal (R59). Or the Back lands on the page that is shown (an
+    // A change is running: it is over now, with no second fade (R59). Or the Back lands on the page that is shown (an
     // in-page move, or a Back that undoes a Back still loading): no change either. Either way the router's own
     // transition for this move, if it makes one, is skipped.
     const ended = endChange();
@@ -110,7 +111,7 @@ export function watchHistory(): () => void {
       if (ended) focusWhenCommitted(path);
       return;
     }
-    const plan = planNow(committedPathname() ?? "", path);
+    const plan = planNow();
     if (plan.kind === "none") return;
     const c = open(plan);
     // the change is over (it ran its course, or a newer one replaced it): focus that fell to <body> with the old page goes to the new one

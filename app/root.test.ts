@@ -19,7 +19,7 @@ describe("the root route's links", () => {
       expect(l).toMatchObject({ as: "font", type: "font/woff2", crossOrigin: "anonymous" });
       expect(String(l.href)).toMatch(/^\/.*\.woff2/);
     }
-    expect(all().filter((l) => l.rel === "stylesheet").length).toBeGreaterThanOrEqual(5); // the interface fonts' sheet, tailwind, tokens, page transition, glass
+    expect(all().filter((l) => l.rel === "stylesheet").length).toBeGreaterThanOrEqual(4); // the interface fonts' sheet, tailwind, tokens, page transition
   });
 
   it("names no Google font origin anywhere", () => {

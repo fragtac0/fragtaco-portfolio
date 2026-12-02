@@ -1,13 +1,16 @@
 /**
- * The page's side of the arrival hold (arrival.ts): what a page that mounts during a change says it is waiting for
- * when that is pictures, and how a picture that comes after the cap fades in. Browser only (it reads images and
- * the screen); call it from a layout effect, never while rendering.
+ * The page's side of an arrival: how a picture that is not there yet when a page is made during a change comes in. Nothing waits
+ * for the arriving page (the fade begins as soon as the pictures are up: page-change.ts), so a picture that comes after the page
+ * is on screen fades in by itself over `LATE_FADE_MS`, opacity only, and never pops. Browser only (it reads images); call it from a layout
+ * effect, never while rendering.
  */
-import { holdFor, LATE_FADE_MS, type Hold } from "./arrival";
+
+/** How long a picture that comes after the page is made takes to fade in. */
+export const LATE_FADE_MS = 200;
 
 /**
  * Resolves when the picture is in and decoded (so it paints with no work left), or when it has failed (a picture that did
- * not come must not hold the page: the page shows what it shows for a failed one). Never rejects.
+ * not come must not keep the page from showing what it shows for a failed one). Never rejects.
  */
 export function imageReady(img: HTMLImageElement): Promise<void> {
   const decoded = () => img.decode().then(
@@ -25,14 +28,11 @@ const FADE_FRAMES = [{ opacity: 0 }, { opacity: 1 }];
 const FADE_TIMING = { duration: LATE_FADE_MS, easing: "ease-out" } as const;
 
 /**
- * Fades an element in over `LATE_FADE_MS`, with nothing else moving (opacity only). For a part that came after the cap. This is the only fade a
- * late part has: `data-late` switches off an opacity transition the part's own CSS has (a picture that fades in once it is ready, say), so
- * the two never run together and the element never dips back when this one ends. With a `veil` (see `veilPicture`) it plays that one, which has held
- * the picture at opacity 0 since before it came, so the picture is never painted whole in the frames before its fade starts.
+ * Fades an element in over `LATE_FADE_MS`, with nothing else moving (opacity only). With a `veil` (see `veilPicture`) it plays that
+ * one, which has held the picture at opacity 0 since before it came, so the picture is never painted whole in the frames before its fade starts.
  */
 export function fadeLate(el: Element, veil?: Animation | null): void {
   if (typeof el.animate !== "function") return;
-  (el as HTMLElement).dataset.late = "";
   if (veil) {
     veil.onfinish = () => veil.cancel(); // the element is at its own opacity again (1)
     veil.play();
@@ -40,8 +40,8 @@ export function fadeLate(el: Element, veil?: Animation | null): void {
 }
 
 /**
- * Holds a picture that is still on its way at opacity 0 (a paused animation at its first frame) until `fadeLate` plays it or the page cancels it (the picture
- * came in time). A picture that comes after the reveal is painted by the browser as soon as it is decoded, which can be a frame or two before the page hears of
+ * Holds a picture that is still on its way at opacity 0 (a paused animation at its first frame) until `fadeLate` plays it. A picture that
+ * comes after the page is up is painted by the browser as soon as it is decoded, which can be a frame or two before the page hears of
  * it; without this it would show whole for those frames and then fade from 0.
  */
 export function veilPicture(img: HTMLImageElement): Animation | null {
@@ -52,26 +52,13 @@ export function veilPicture(img: HTMLImageElement): Animation | null {
 }
 
 /**
- * Holds the reveal for these pictures (arrival.ts `holdFor`), and fades in each that comes after the reveal began (`fadeLate`):
- * the hold says whether it missed the reveal (`Hold.late`), so one that comes after the change has ended fades too. Does nothing
- * when no change is waiting for this page. Returns the hold.
+ * Fades in each of these pictures that is still on its way, once it is in and decoded, however long after the page is made it comes
+ * (it is veiled at opacity 0 meanwhile). A picture that is already in is left alone: it is simply there.
  */
-export function holdImages(label: string, images: Iterable<HTMLImageElement>): Hold | null {
-  const list = [...images];
-  const ready = list.map(imageReady);
-  const hold = holdFor(label, Promise.all(ready));
-  if (!hold) return null;
-  list.forEach((img, i) => {
-    const veil = img.complete ? null : veilPicture(img); // still on its way: held at opacity 0 until it is known whether it is late
-    void ready[i].then(() => (hold.late ? fadeLate(img, veil) : veil?.cancel()));
-  });
-  return hold;
-}
-
-/** Resolves `n` animation frames from now (the page's own effects have run and painted by then). */
-export function afterFrames(n: number): Promise<void> {
-  return new Promise((resolve) => {
-    const tick = () => (n-- <= 0 ? resolve() : requestAnimationFrame(tick));
-    requestAnimationFrame(tick);
-  });
+export function fadeInWhenReady(images: Iterable<HTMLImageElement>): void {
+  for (const img of images) {
+    if (img.complete) continue;
+    const veil = veilPicture(img);
+    void imageReady(img).then(() => fadeLate(img, veil));
+  }
 }

@@ -62,8 +62,8 @@ export default function ExperiencePage({ experience }: { experience: SiteExperie
   }, []);
   const failHeights = useCallback(() => setFailed((f) => f ?? "heights"), []);
   const arrived = usePageArrived(1);
-  // Read once, when the page is made: a page made while a change runs has its map drawn before the reveal (round 7 change-arrival spec 5.1: the picture,
-  // the words and the frame are all there when the change uncovers it); only the heights, which draw nothing in the overview, wait for the change to be over.
+  // Read once, when the page is made: a page made while a change runs draws its map at once (the engine runs from the first commit, and the words time
+  // themselves to the start of the fade); only the heights, which draw nothing in the overview, wait for the change to be over.
   const [byChange] = useState(isChangeRunning);
   const reduced = useReducedMotion();
   const pageRef = useRef<HTMLElement>(null);

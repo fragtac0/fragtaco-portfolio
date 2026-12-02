@@ -1,21 +1,35 @@
 /* The page change's shared rules. app/lib/page-change.ts owns every change: the router starts the view
  * transition itself once the destination's data is loaded (`viewTransition` on the navigation; on Back
- * and Forward too, or this module starts one), and the module puts `data-change-kind` and the origin on
- * <html> while the change runs (--change-x, --change-y, --change-r, --change-ms).
- * The liquid-glass reveal (the one radial kind, 2.25 s) is in page-change/glass.css. Here: the plain fade
- * (reduced motion, 120 ms) and what any change not marked (a transition the router starts on its own)
- * falls back to, a 200 ms crossfade with no blur. Browsers without the API change pages instantly.
+ * and Forward too, or this module starts one), and the module puts the fade's length on <html> while the
+ * change runs (--change-ms: 500 ms, or 120 ms under reduced motion; the one place it is written is lib/change-plan.ts).
  *
- * The dock keeps its own name so it stays still while the page behind it changes. The name sits on the
+ * Every change is one plain crossfade: the browser's own animations on the pictures of the two pages (the old one fades out as the
+ * new one fades in), with only their length and easing set here. It begins as soon as the pictures are up, and the easing is the
+ * site's own (--ease-panel, the painting's ease in and out). A transition the router starts on its own, which nothing has marked,
+ * falls back to a 200 ms crossfade. Browsers without the API change pages instantly.
+ *
+ * The pictures take no pointer events, so during the fade a click reaches the live page under them (a second click on the dock
+ * starts the next change at once; nothing is held back).
+ *
+ * The dock keeps its own name so it stands still while the page behind it fades. The name sits on the
  * glass pill, not on the header: an element with a view-transition-name is a backdrop root, and the
  * pill's backdrop-blur would then blur only the header's own (empty) content instead of the page behind it. */
-::view-transition-group(root) { animation-duration: 200ms; }
-html[data-change-kind="fade"]::view-transition-group(*) { animation-duration: var(--change-ms); }
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--change-ms, 200ms);
+  animation-timing-function: var(--ease-panel, ease);
+}
+html::view-transition { pointer-events: none; }
+html::view-transition-group(*),
+html::view-transition-image-pair(*),
+html::view-transition-old(*),
+html::view-transition-new(*) { pointer-events: none; }
 [data-dock-glass] { view-transition-name: site-dock; }
 /* the dock's view-transition group is a rectangle, and the glass's backdrop blur is drawn over all of it: over a bright page (the
  * Mars map) a square-cornered box showed round the pill for the whole change. Clip the group (and with it both pictures) to the dock's
  * own corners: 1.75rem, which on the dock's one row, about 58 px high, is a pill (a radius larger than half the box is scaled down).
- * The group morphs from the old dock's box to the new one's, during the reveal. */
+ * The group morphs from the old dock's box to the new one's, during the fade. */
 ::view-transition-group(site-dock) { clip-path: inset(0 round 1.75rem); }
 /* The UA's default morph stretches both pictures to the group's box, so for a moment the labels of the two docks (their tabs differ from page
  * to page) could lay over each other when the boxes differ. Keep both pictures unscaled and bottom-aligned while the group's box still morphs. */
@@ -26,15 +40,7 @@ html[data-change-kind="fade"]::view-transition-group(*) { animation-duration: va
   object-position: 50% 100%;
 }
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*) { animation-duration: 120ms; }
-}
-
-/* The hold (round 7 change-arrival spec 5.1, app/lib/page-change.ts): from the moment the pictures are up until the arriving page has
- * said it is finished (or 500 ms have passed), every animation of the change stands at its first frame. The screen shows the page being
- * left, held still; the new page is live under it, so what it waits for (pictures, the wall, the ground) loads and decodes meanwhile.
- * `!important`: the rules that name the animations (glass.css, the UA's own) set `animation-play-state` through the shorthand. */
-html[data-change-hold]::view-transition-group(*),
-html[data-change-hold]::view-transition-old(*),
-html[data-change-hold]::view-transition-new(*) {
-  animation-play-state: paused !important;
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation-duration: 120ms; }
 }

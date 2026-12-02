@@ -50,7 +50,8 @@ describe("contentPolicy", () => {
     expect(IMG_ORIGINS).toEqual(["https://i.ytimg.com", "https://covers.openlibrary.org", "https://archive.org", "https://*.archive.org"]);
     expect(CONNECT_ORIGINS).toEqual([]);
     const { enforced } = contentPolicy("n", { reportOnlyTrustedTypes: false });
-    expect(enforced).toContain(`img-src 'self' data: blob: ${IMG_ORIGINS.join(" ")}`);
+    expect(enforced).toContain(`img-src 'self' data: ${IMG_ORIGINS.join(" ")}`);
+    expect(enforced).not.toContain("blob:"); // nothing makes a picture from a blob any more (the page change is a plain fade)
     expect(enforced).toContain("connect-src 'self'");
     expect(enforced).toMatch(/connect-src 'self';/);
     expect(enforced).toContain("style-src 'self' 'unsafe-inline'");
