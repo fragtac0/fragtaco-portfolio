@@ -22,7 +22,8 @@ interface View {
 const viewOf = (word: string): View => ({ art: article(word), word });
 
 /**
- * "Hey I am Aditya, a video editor." in Doto capitals. The words after "a" change through the designations about every
+ * "I am a video editor." in Doto capitals (the owner, 2 December: no "Hey", no name, "just keep the designations and I am
+ * prefix"). The words after "a" change through the designations about every
  * 2.8 seconds by decoding: 700ms of scrambled glyphs settling from left to right. The server renders the first
  * designation and the change starts only after hydration. The animated text is hidden from assistive technology,
  * which reads one sentence that lists every designation. Under reduced motion the word changes every 4 seconds with
@@ -84,19 +85,16 @@ export default function HeyLine({ designations }: HeyLineProps) {
     };
   }, [list, reduced]);
 
+  // with no designation there is nothing to say
+  if (first === "") return null;
   return (
     <p className="work-hey">
       <span className="work-plate">
         <span aria-hidden="true">
-          <span className="work-hey-fx">{first === "" ? "Hey I am Aditya." : "Hey I am Aditya,"}</span>
-          {first === "" ? null : (
-            <>
-              {" "}
-              <span className="work-hey-word">
-                <span className="work-hey-art">{view.art}</span> <span className="work-hey-chg">{view.word}</span>
-              </span>
-            </>
-          )}
+          <span className="work-hey-fx">I am</span>{" "}
+          <span className="work-hey-word">
+            <span className="work-hey-art">{view.art}</span> <span className="work-hey-chg">{view.word}</span>
+          </span>
         </span>
         <span className="work-sr">{designationSentence(designations)}</span>
       </span>

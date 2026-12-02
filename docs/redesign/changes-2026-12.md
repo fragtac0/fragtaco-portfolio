@@ -1,6 +1,6 @@
 # Changes, December 2026 (round 8)
 
-What round 8 added, changed and removed, by area, in the format of [changes-2026-11.md](changes-2026-11.md). Round 8 ran from 29 November to 2 December 2026, after the release of 18 November. It is the commits R60 to R73 on the branch `r8/work-page` (`git log bb7198a..HEAD`, where `bb7198a` is the release merge). The record of what he asked for, with his words, is the last part of [the feedback log](feedback-log.md), from the heading "Round 8: the work page, redone as one simple page". The story is in [the case study](../case-study.md#round-8-one-simple-work-page-the-brain-and-a-plain-fade-29-november-to-2-december).
+What round 8 added, changed and removed, by area, in the format of [changes-2026-11.md](changes-2026-11.md). Round 8 ran from 29 November to 2 December 2026, after the release of 18 November. It is the commits R60 to R74 on the branch `r8/work-page` (`git log bb7198a..HEAD`, where `bb7198a` is the release merge). The record of what he asked for, with his words, is the last part of [the feedback log](feedback-log.md), from the heading "Round 8: the work page, redone as one simple page". The story is in [the case study](../case-study.md#round-8-one-simple-work-page-the-brain-and-a-plain-fade-29-november-to-2-december).
 
 Each row starts with what kind of change it is: Added, Changed or Removed. The Commit column is the label in the commit's subject. The counts of tests are the log's, taken after the part named.
 
@@ -45,6 +45,7 @@ The patches of R69 to R70 and the orange logo of R72 were each built, shown to h
 | Orange patches | Changed: the patches are smaller and more numerous. They merge where they meet, and inside one the logo's own characters keep their place and turn orange. Nothing dissolves and nothing is drawn outside the logo. The light sweep stays. | same | R70 |
 | Patches removed | Removed: the patches and all their code, at his word ("remove the patches thing completly / keep the original one here but change the color to #fc4c00"). Changed: the logo is the settled characters with their shimmer and light sweep, drawn in the accent. A richer, slower version that followed was built and not kept. | `app/components/work/` | R72 |
 | Original logo | Changed: the logo is the original again, cream characters with their shimmer and the light sweep, as before any patches ("this looks worse / let's go back to the original"). Changed: the designation that keeps changing in "Hey I am Aditya, a ..." is in the accent at full strength. The accent is now in five small places: the plus marks, the comment markers, the changing designation, and a long form cell's channel tag on hover and on focus. | `app/components/work/` (`logo-scene.ts`, `work.css`) | R73 |
+| The top line | Changed: "Hey I am Aditya, a ..." became "I am a ..." with the designation still changing ("remove \"Hey\" \"aditya,\" / just keep the designations and I am prefix"). | `app/components/work/hey-line.tsx`, `work-grid.ts` | R74 |
 
 ## The home page
 

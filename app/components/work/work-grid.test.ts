@@ -173,12 +173,12 @@ describe("fillerCount", () => {
 describe("designationSentence", () => {
   it("lists every designation for a screen reader", () => {
     expect(designationSentence(["Video Editor", "Social Media Manager", "Creator"])).toBe(
-      "Hey I am Aditya: a video editor, social media manager and creator.",
+      "I am a video editor, social media manager and creator.",
     );
   });
   it("handles one and none", () => {
-    expect(designationSentence(["Video Editor"])).toBe("Hey I am Aditya: a video editor.");
-    expect(designationSentence([])).toBe("Hey I am Aditya.");
+    expect(designationSentence(["Video Editor"])).toBe("I am a video editor.");
+    expect(designationSentence([])).toBe("");
   });
 });
 

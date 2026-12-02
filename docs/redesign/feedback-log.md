@@ -1453,9 +1453,11 @@ Checks after R73: typecheck, lint, 2,113 tests and the build pass; the top of th
 
 He then asked for a background for the brain section ("this section background feels a little bland / can we have a bit of a texture or a subtle noise gradient dyamically to complement the brain / we will add more sections to the brain to remove teh negative space later"), chose a film grain with a slow warm glow when asked, and a few minutes later called it off: "wait on the brain", "don't do the background", "directly proceed to main and other tasks". Nothing of it was kept; the section's ground is as before. More sections round the brain are his plan for later.
 
+Last, before the release: "and remove \"Hey\" \"aditya,\" / just keep the designations and I am prefix". R74: the top line reads "I am a ..." with the designation changing in the accent; the sentence for assistive technology says the same. Checks: typecheck, lint, 2,113 tests and the build pass; looked at in Chromium at 1440 and 390 wide.
+
 ## Round 8: released (2 December 2026)
 
-On his word ("after this deploy on main and send me the link", "directly proceed to main and other tasks") the branch `r8/work-page` (R60 to R73, with the documentation) was merged into `main` and deployed to the public address. What went live: the work page as one page; the brain section on the home page; the plain fade between pages; the home page opening from memory; the documentation for the round. Typecheck, lint, 2,113 tests and the build passed on the merged state.
+On his word ("after this deploy on main and send me the link", "directly proceed to main and other tasks") the branch `r8/work-page` (R60 to R74, with the documentation) was merged into `main` and deployed to the public address. What went live: the work page as one page; the brain section on the home page; the plain fade between pages; the home page opening from memory; the documentation for the round. Typecheck, lint, 2,113 tests and the build passed on the merged state.
 
 **Next**
 

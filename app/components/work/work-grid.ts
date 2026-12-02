@@ -54,12 +54,12 @@ export function fillerCount(items: number, columns: number, reel: boolean): numb
   return rows * columns - (items + 4);
 }
 
-/** The sentence a screen reader gets in place of the changing word: "Hey I am Aditya: a video editor, ... and creator." */
+/** The sentence a screen reader gets in place of the changing word: "I am a video editor, ... and creator." */
 export function designationSentence(designations: readonly string[]): string {
   const lower = designations.map((d) => d.toLowerCase());
-  if (lower.length === 0) return "Hey I am Aditya.";
-  if (lower.length === 1) return `Hey I am Aditya: a ${lower[0]}.`;
-  return `Hey I am Aditya: a ${lower.slice(0, -1).join(", ")} and ${lower[lower.length - 1]}.`;
+  if (lower.length === 0) return "";
+  if (lower.length === 1) return `I am a ${lower[0]}.`;
+  return `I am a ${lower.slice(0, -1).join(", ")} and ${lower[lower.length - 1]}.`;
 }
 
 /**

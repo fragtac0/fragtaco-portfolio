@@ -20,7 +20,7 @@ interface WorkPageProps {
 
 /**
  * The work page (`/work`): one scrolling page in a framed column with hairlines. The top section has the breadcrumb
- * and a link to My experience, the FragTaco logo in characters, and the line "Hey I am Aditya, a video editor." with
+ * and a link to My experience, the FragTaco logo in characters, and the line "I am a video editor." with
  * its changing word. Under it the featured work: a grid of long videos led by the showreel, a grid of shorts, each
  * with "Show all", and a closing row of the clients and a way to reach out. The abelian sandpile is the background,
  * a canvas as tall as the page that scrolls with it. The server renders everything but the canvases' drawings: every

@@ -256,7 +256,7 @@ His instruction on 17 November set the order: complete all tasks, then the addit
 
 Sources: [feedback log, round 8](redesign/feedback-log.md#round-8-the-work-page-redone-as-one-simple-page-2026-11-29) (it runs to the end of the file), [spec](superpowers/specs/2026-12-02-round8-work-page-design.md), [plan](superpowers/plans/2026-12-02-round8-work-page.md), [the changes list for December](redesign/changes-2026-12.md) and the previews in [round8-preview/](redesign/round8-preview/index.html).
 
-Round 8 came after the release. It was built on one branch, `r8/work-page`, with commits numbered R60 to R73. At the time of writing, the last entry of the log says he asked for it to go to `main` after the last change. The log records the release when it happens, and until then the live site shows the 18 November release.
+Round 8 came after the release. It was built on one branch, `r8/work-page`, with commits numbered R60 to R74. At the time of writing, the last entry of the log says he asked for it to go to `main` after the last change. The log records the release when it happens, and until then the live site shows the 18 November release.
 
 ### What he asked for (29 November)
 
@@ -408,7 +408,7 @@ The same three pages, as the code has them on `r8/work-page`. The routes are in 
 ### Work (`/work`)
 
 - **One page, no sub pages.** `/work/long-form`, `/work/short-form` and the older `?view=` links redirect to it. The rings, the two walls, the dock's second row and the Eclipse ground are gone.
-- **The top.** A breadcrumb and a "My experience" link; the FragTaco logo drawn in cream characters (they shimmer a little, and a soft band of light crosses them now and then); the line "Hey I am Aditya, a ..." whose last words decode through six designations, in the accent; one comment line.
+- **The top.** A breadcrumb and a "My experience" link; the FragTaco logo drawn in cream characters (they shimmer a little, and a soft band of light crosses them now and then); the line "I am a ..." (it began as "I am a ..."; he cut the greeting and the name on the day of the release) whose last words decode through six designations, in the accent; one comment line.
 - **Featured work.** Long form: a grid of 4, 3 or 2 columns, the showreel first as a placeholder frame, the eight most viewed videos (or the ones marked `featured`), each with its channel, title and live view count, and "Show all 21". Short form: 9, 6 or 4 columns, the first 18 of 35 placeholders and "Show all".
 - **The end.** A "Worked with" list of fourteen names with links, and "Reach out".
 - **Behind it.** The abelian sandpile on one canvas as tall as the page, scrolling with it. It follows the pointer, drips where the pointer stops, and draws only what is on screen.
@@ -434,7 +434,7 @@ Every change between pages is one crossfade of 500 ms (120 ms under reduced moti
 | Views on the 21 long form videos (their sum on 2 December) | about 2.17 million | `content/site/work.json`, `views` |
 | Names on the "Worked with" list / designations in the top line | 14 / 6 | `content/site/work.json` |
 | Layout previews of the work page | 12 (A to L), then N | [round8-preview/](redesign/round8-preview/index.html) |
-| Commits of round 8 | 30, R60 to R73 | `git log` |
+| Commits of round 8 | 30, R60 to R74 | `git log` |
 | The brain's loop | 8 seconds, 1.4 MB (MP4) and 1.0 MB (WebM) | `public/brain/` |
 | Books on the shelf | 14 | `content/site/books.json` |
 | Milestones on My experience | 9 | `content/site/experience.json` |
@@ -450,7 +450,7 @@ Sources: [the handover](superpowers/plans/2026-11-11-handover.md), the specs and
 
 **Three roles.** The work was split by model. One model analysed the site, asked the questions, wrote the design documents and the plans (Fable: the log's round 6 section says "Fable analyses, asks and plans; Sonnet builds; Opus oversees"). Another built (Sonnet at high effort, one task per fresh agent, test first). A third reviewed (Opus 5.5, after each task, and again after each fix). A controller session dispatched the tasks one at a time, ran the browser checks, kept the ledger, pushed branches and opened pull requests, and wrote no product code.
 
-**One pull request per part.** Each part (R24 to R59) is its own branch and pull request, stacked on the one before, so each could be read alone. There were 34 in all, #1 to #34. Round 8 (R60 to R73) was built on one branch, `r8/work-page`, as a series of commits.
+**One pull request per part.** Each part (R24 to R59) is its own branch and pull request, stacked on the one before, so each could be read alone. There were 34 in all, #1 to #34. Round 8 (R60 to R74) was built on one branch, `r8/work-page`, as a series of commits.
 
 **Specs and plans in git.** Every round has a design document and a build plan in `docs/superpowers/`: nine of each, from the home redesign's design and plan of 2 November to the web pass and the edge look of 17 November, plus the handover. Round 8 adds a tenth, of 2 December, for the work page. The brain, the fade and the faster home page were built from briefs given to the builders, which are not kept in the repository; the feedback log describes what they asked for. Each plan lists its tasks with files, interfaces and the checks that decide if the task is done.
 
@@ -528,7 +528,7 @@ These are taken from the final-status sections of [the log](redesign/feedback-lo
 
 - [feedback-log.md](redesign/feedback-log.md): every round, rulings, final statuses.
 - [changes-2026-11.md](redesign/changes-2026-11.md): one row per audit finding fixed.
-- [changes-2026-12.md](redesign/changes-2026-12.md): what round 8 added, changed and removed, by area, with the commit labels R60 to R73.
+- [changes-2026-12.md](redesign/changes-2026-12.md): what round 8 added, changed and removed, by area, with the commit labels R60 to R74.
 - [round8-preview/](redesign/round8-preview/index.html): the work page previews and the brain mockup (serve them from `docs/redesign`, see the docs index).
 - [audit-2026-11-11.md](redesign/audit-2026-11-11.md): the round 5 audit.
 - [security-audit-2026-11.md](redesign/security-audit-2026-11.md), [performance-2026-11.md](redesign/performance-2026-11.md), [modernize-2026-11.md](redesign/modernize-2026-11.md): the modern web pass.
