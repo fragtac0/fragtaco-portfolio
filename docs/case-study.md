@@ -1,10 +1,10 @@
 # Case study: redesigning the FragTaco portfolio
 
-This is the story of how the personal site of Aditya Bhoir (FragTaco), a creative editor in Mumbai, went from an older Remix site to the redesigned one that went live on 18 November 2026. It is written for someone who was not there: what Aditya asked for in each round, what was built in response, what was tried and taken out, and how the site changed along the way.
+This is the story of how the personal site of Aditya Bhoir (FragTaco), a video editor in Mumbai, went from an older Remix site to the redesigned one that went live on 18 November 2026, and how round 8 (29 November to 2 December) then redid the work page, the home page's two blocks and the page change. It is written for someone who was not there: what Aditya asked for in each round, what was built in response, what was tried and taken out, and how the site changed along the way.
 
-The site is live at https://fragtaco-portfolio.vercel.app. The code is a Remix and React app; [the README](../README.md) says how to run it.
+The site is live at https://fragtaco-portfolio.vercel.app. The code is a Remix and React app; [the README](../README.md) says how to run it. The 18 November release is the story's first ending. Round 8 is built and is not part of that release: it sits on the branch `r8/work-page`, and [the log](redesign/feedback-log.md) records when it reaches the live site. Where a section below describes the site "as released", it means 18 November.
 
-Every number below comes from a file in this repository, and each section says which. Where two files disagree, the later one is used and the text says so. The full record is [the feedback log](redesign/feedback-log.md) (about 1,000 lines, one section per round). This page is the short version of it. [The docs index](redesign/README.md) lists everything else.
+Every number below comes from a file in this repository, and each section says which. Where two files disagree, the later one is used and the text says so. The full record is [the feedback log](redesign/feedback-log.md) (about 1,450 lines, one section per round). This page is the short version of it. [The docs index](redesign/README.md) lists everything else.
 
 ## Contents
 
@@ -18,24 +18,26 @@ Every number below comes from a file in this repository, and each section says w
 8. [Round 7: previews, build and four follow-ups (12 to 17 November)](#round-7-previews-build-and-four-follow-ups-12-to-17-november)
 9. [The modern web pass (16 to 18 November)](#the-modern-web-pass-16-to-18-november)
 10. [The release (18 November)](#the-release-18-november)
-11. [How the work was run](#how-the-work-was-run)
-12. [Tried and taken out](#tried-and-taken-out)
-13. [What is left for the owner](#what-is-left-for-the-owner)
+11. [Round 8: one simple work page, the brain and a plain fade (29 November to 2 December)](#round-8-one-simple-work-page-the-brain-and-a-plain-fade-29-november-to-2-december)
+12. [The three pages, as released (18 November)](#the-three-pages-as-released-18-november) and [the pages after round 8](#the-pages-after-round-8)
+13. [How the work was run](#how-the-work-was-run)
+14. [Tried and taken out](#tried-and-taken-out)
+15. [What is left for the owner](#what-is-left-for-the-owner)
 
 ## The site at a glance, then and now
 
-| | Round 4 (5 November, the first public review link) | Released (18 November) |
-| --- | --- | --- |
-| Pages | The redesigned home page, and the work page from the older site | The home page, `/work` (My portfolio), `/work/long-form`, `/work/short-form` and `/experience` (My experience) |
-| Home | Painting hero, two cards, two blocks, a 3D shelf and a video wall that opened as layers | The same scene, rebuilt: the two blocks hold the live shelf and wall, drawn small, and opening is one move |
-| Work | The older work page, still as it was before the redesign | Four rings turning around a short intro, and two flat walls of videos |
-| Experience | Not built | A map of Olympus Mons on Mars with a trail of nine milestones |
-| Moving between pages | A plain page load | One slow radial reveal from the centre of the screen, with the hero painting's liquid at the edge |
-| Fonts | Google's font servers | Eleven families served from the site itself |
-| Security headers | None | A full set, with an enforced content policy |
-| Tests | Not counted in the log | 2,561 tests in 187 files |
+| | Round 4 (5 November, the first public review link) | Released (18 November) | After round 8 (2 December) |
+| --- | --- | --- | --- |
+| Pages | The redesigned home page, and the work page from the older site | The home page, `/work` (My portfolio), `/work/long-form`, `/work/short-form` and `/experience` (My experience) | The home page, `/work` (one page) and `/experience`. The two old work addresses redirect to `/work` |
+| Home | Painting hero, two cards, two blocks, a 3D shelf and a video wall that opened as layers | The same scene, rebuilt: the two blocks hold the live shelf and wall, drawn small, and opening is one move | The hero is the same. Under it, "Inside my head": a looping video of a particle brain with four branches. The boxes hold flat pictures, and the shelf and the wall open by sliding up |
+| Work | The older work page, still as it was before the redesign | Four rings turning around a short intro, and two flat walls of videos | One page: the logo in characters, a decoding line, featured long and short form with view counts, a "Worked with" list, and a sandpile behind it |
+| Experience | Not built | A map of Olympus Mons on Mars with a trail of nine milestones | The same map, reached from a link at the top of the work page |
+| Moving between pages | A plain page load | One slow radial reveal from the centre of the screen, with the hero painting's liquid at the edge | A plain crossfade of 500 ms |
+| Fonts | Google's font servers | Eleven families served from the site itself | The same |
+| Security headers | None | A full set, with an enforced content policy | The same, unchanged by round 8 |
+| Tests | Not counted in the log | 2,561 tests in 187 files | About 2,100 (2,113 at the last log entry). The tests of the removed rings, walls and glass left with them |
 
-The tests row is from the end of the web pass ([the log's final status](redesign/feedback-log.md#the-modern-web-pass-final-status-18-november-2026)). Round 7 ended at 2,476 tests in 174 files.
+The tests row is from the end of the web pass ([the log's final status](redesign/feedback-log.md#the-modern-web-pass-final-status-18-november-2026)). Round 7 ended at 2,476 tests in 174 files. The round 8 figure is the last count in [the log](redesign/feedback-log.md).
 
 ![The released home page at 1440 by 900: the Consummation of Empire by Thomas Cole behind the FragTaco logo, with the credits and about tabs at the sides and the dock at the bottom](redesign/compare/round7/r7-tabs-rest-1440.jpg)
 
@@ -250,9 +252,122 @@ Facts from the git history and the release notes in [the log](redesign/feedback-
 
 His instruction on 17 November set the order: complete all tasks, then the additional ones, then the modern web pass, then push to main and get the public link ready, then, in his words, "cleanup git so that it doesn't look unprofessional and build a proper documentation of all the changes". This page and the rewritten README are the last of those.
 
-## The three pages, as released
+## Round 8: one simple work page, the brain and a plain fade (29 November to 2 December)
 
-Where the sections above follow time, this one follows the pages. The routes are listed in [the README](../README.md#routes).
+Sources: [feedback log, round 8](redesign/feedback-log.md#round-8-the-work-page-redone-as-one-simple-page-2026-11-29) (it runs to the end of the file), [spec](superpowers/specs/2026-12-02-round8-work-page-design.md), [plan](superpowers/plans/2026-12-02-round8-work-page.md), [the changes list for December](redesign/changes-2026-12.md) and the previews in [round8-preview/](redesign/round8-preview/index.html).
+
+Round 8 came after the release. It was built on one branch, `r8/work-page`, with commits numbered R60 to R73. At the time of writing, the last entry of the log says he asked for it to go to `main` after the last change. The log records the release when it happens, and until then the live site shows the 18 November release.
+
+### What he asked for (29 November)
+
+The brief was about the work page only. His words, with his spelling kept:
+
+- "We have to redo the whole work page. We need to make it into a linear one page with all the necessary links in a nice designed fashion so that it's easier for anyone to click and view the video."
+- "I will also add a 1 min Work Show reel so that becomes a major highlight"
+- "For all YT videos, I want to take out views as well for that video."
+- "The current website, lags heavily with glichtes on webkit so need to avoid that but work page needs to become nice and simple with a hevaier focus on good layout, typography and design."
+- "You can keep the my experience tab as it is but remove the LF SF and my experience sub section on the nav bar."
+- "We kepe the home page as a great one and the work page a simple no braine"
+
+The two requests that mattered most for what followed were "without any heavy animations" and the WebKit lag. Both came back later, on the home page and the page change.
+
+### The previews: five passes before one was chosen
+
+As in round 7, the direction was chosen by looking. The first three sets held eleven previews, A to K. A fourth set reworked two of them and added a twelfth, L, and a fifth made N. All stay in `docs/redesign/round8-preview/` as the record. His rule from round 7 got stronger. After the third set he wrote: "Ask questions again. I am asking you again and again to ask questions to make sure we have a right direction before we proceed ahead." From then on a question round came before each build, and the answers are in the log.
+
+| Set | What was shown | His verdict, in his words |
+| --- | --- | --- |
+| First (29 November): A Index, B Channels, C Programme, D Gallery | Four layouts with everything else held equal (the site's dark ground, no blur, canvas or scroll motion), every long video listed, grouped by channel in B | "the 4th layout should be soethinglike this / the first 3 are not good." On B: "I don't want to show them by channels / They are more liek those works which are my best and well run not everything I ahve / SO long form short form can be the two categories / but I liekt he layout in the video more". And: "COme up with somethjing else as well I hate all 4 you made. / It should be simple but with good typography" |
+| Second (30 November): E Corridor, F Titles, G Split | The layout of a reference site he recorded (frames on the walls of a corridor), a page that is almost only type, and a split page; a selection of videos in two categories, one type family, light and dark | "I hate all of them - the thumbnails are too big, it feels too much in your face." And: "I want you to ideate properly before understadning the job." He also asked for the fonts and colours to match the home page everywhere and rejected everything before this set: "I want 3-4 more layouts, I reject everything before this." |
+| Third (30 November): H Stamps, I Collage, J Map, K Cut | His ideas as pages: three stamps, a collage on a grid, a mind map, and (the builder's own) a page laid out as a video edit | "I like I and J". But on J: "Mind Map needs to be more dense / It starts out with titles / Showreel middle / What I do - is not eneded and the five words are very unprofessional - need to use proper words / LF / SF / Clients" |
+| Fourth (30 November, night): I and J reworked, L Threads new | The collage opened into three stages without changing page, the map zoomed into long form, short form and clients, and a page of orange threads running to a figure | No verdict on L is recorded. On 2 December L, H and K were put away and I and J stayed as the board and the map: "Shelf all other but keep the mind map and the board one for now (chnages to come)." He then asked for something new |
+| Fifth (2 December): N Grid | A grid page after another reference site, with his name at the top, a decoding line and featured work in ruled cells | Chosen: "WE do N2 but there needs to be a good animation as both home page adn work page have the logos" |
+
+The first two rejections taught different things. After the first, the page was no longer an archive of everything: a selection, two categories and no channel groups. After the second, the problem was scale and noise: pictures were too large and the page too loud. So the third set used the home page's own fonts and colours exactly, kept every picture under about 200 px on a 1440 px screen, greyed them until pointed at, and left more than half of the first screen empty.
+
+He also gave a line about himself that the third set had to carry: "I want to highlight the fact that I am not just an editor but more of a swiss knife kinda guy who can shoot, edit, write, ideate, from concept to publish (worsding dhould be better)". The previews tried four wordings. The page that was built ended with one: "Concept to publish, one person".
+
+The questions asked before the fourth set show how the direction came about. Asked whether the five role words on the map should stay, he answered: "Role Words but they should look exactly like branches / Branches are only for LF SF and Clients / My expreince is seaprate and reach out is also seaprate again no branches". Asked what the collage's "brand" meant, he said the same as clients. Asked how many videos should open, he said everything. Asked what a client shows, he said the name and a link to the channel.
+
+### What he chose: N, and a sandpile that follows the page
+
+N came from his brief of 2 December: "I want something of an ASCII art now. / Something like this but it follows the cursor of the person without being too distracitve / We replicate conways's game of life on a macro scale so that the liens which form are very thin but creative." On top of that background he asked for the top section and the featured work of a reference site, in the dark theme, with "3-4 in a row with thumbnails" for long form and "8-9 in a row" for short form, his name at the top, and the changing line of designations. The builder asked first, and his answers fixed the top line ("Hey I am Aditya, a ..."), a "Show all" control, thin cream cells with a hint of orange, and the pattern behind the whole page.
+
+After N was chosen he asked for background options, and the answer to "are there any other mathematical patterns which we can use?" was ten, of which he picked six: "Do 1,2,6,8,9,10". With C1 (the game of life) and C10 on the table he cut it down: "Keep c1 and c10 / Make c1 pattern smaller in scale at least 75% more smalerer / Add some motion to c10 after it / is there a name for c10". C10 is the abelian sandpile (the Bak, Tang and Wiesenfeld sandpile), and he chose that grains keep dripping where the pointer last rested. The final call came with the work page's go-ahead: "Do C10 but make them follow the scroll". So the page's piles are drawn on a canvas as tall as the page and scroll with it.
+
+### The work page as built
+
+Built from the spec and plan of 2 December, by Sonnet in three tasks: the data (view counts read by `yarn sync:work`, six designations, a showreel entry, the clients), three tested modules ported from the previews (the sandpile, the character logo, the decoder), and the page itself. `/work` is one route. `/work/long-form`, `/work/short-form` and the old `?view=` links redirect to it, and the rings, the two walls, the dock's second row and the moving Eclipse ground are removed with their tests.
+
+One review by Opus found nothing critical and six important points, all fixed: the sand stretched for a moment when "Show all" changed the page's height; the page-tall canvas repainted in full all the time; the logo redrew every character twelve times a second at rest; an empty character picture would have hidden the solid logo; and a later sync would have wiped featured marks and could drop a view count.
+
+The showreel does not exist yet, so its cell is a frame that reads "Showreel, coming soon". The 35 shorts are still placeholders. Every video links straight to YouTube in a new tab.
+
+### The brain
+
+Mid-way through, on 2 December, he turned to the home page: "I want to change the shelves on the main page, they look out of place and random on the home page. / I want a brain (metaphor for my brain) out of which multiple branchesare comin out. / Two main oones are the shelfs, you might have to change the container box and sizes for those. / Others are / Ascendant 1 Rank holder in valorant / Cat dad with a cutout of my cat's face". He sent a reference for the brain and a video of bunching white particles, and said: "Build a proper preview of the home page so that I can view this".
+
+The mockup (`home.html`) went through three passes, each with his verdict:
+
+- "make the brain denser and brighter with our orange but not too much / the waves should be like the video / also the shelf opening animations are bad / we can do something simpler". He chose a slide up for the opening.
+- "make the wave edges softer like the video / the waves should only happen when curosr is passed through it / make the brain lines 20% thicker / start the build after thi".
+- On how to build: "execute with sonnet 5.5 not fable / build it and review only once with OPUS".
+
+The first build drew the brain live, with soft waves where the pointer passed. It replaced the two shelf blocks under the hero, and the shelf and the wall slid up over the page. The two boxes held flat pictures made from his real books and videos, because he chose those over the live 3D scenes, and no scene ran inside them. The section had four branches: the reading shelf, the watching wall, "Ascendant 1" with Riot's badge (his call, with Riot's notice in the credits), and "Cat dad" with an outline of a cat's face until the cut-out arrives.
+
+Then, on a private preview: "remove the cursor wave effect from the brain, that feels too heavy on the browser / We can animate the brain like the video we had sent". Asked how, he chose a pre-made video loop. The result (R68) is `yarn make:brain`, which draws the brain once in Node and encodes an 8 second seamless loop (an MP4 of 1.4 MB and a WebM of 1.0 MB), and a page that computes nothing for it. He also asked for the boxes to be reworked: the text in the middle of the left of each box, books as a stack at the right, thumbnails as a tall wall that fades at the top and bottom and moves only on hover. A second review by Opus found nothing critical.
+
+Found on the way: the video's ground decoded three levels darker than the page in Chromium and showed as a rectangle (a `lighten` blend over the page's own ground fixed it exactly), and Safari in the iPhone simulator would not play the loop with the WebM listed first, so the MP4 comes first.
+
+### The page change: what the frame by frame recordings found
+
+His first plan for the page change was to keep the glass: "Also we have a liquid refraction animation between those pages so we can skip the logoalignment thing and only do the proper refraction animation which you have to check if it works properly on all browsers." He then tried the built page and wrote: "the transiton in webkit is not working. once I click on home or work - the next page loads for a few frames and glitches back to the 1st oage and then the animation starts. There are major performance issues on chromium as well / Check what is causing the main performance issue, if it's the page transitions we can change that to something simpler / on the nav bar, I have to click twice or thrice to come back to home or work, once I click on home there is a bounce as well which I really hate".
+
+Before anything was changed, the glitch was reproduced in real WebKit (Safari in the iPhone simulator, iOS 27) and recorded frame by frame. What it showed:
+
+- **The glitch.** From work to home, the home page shows for one or two frames, the work page comes back, and only then does the circle start. Two more recordings narrowed it down. With the glass off and the browser's own crossfade in its place, the change was clean. With the glass on and its hold at the first frame switched off, the flash stayed. So the cause was the glass reveal itself: the arriving page's picture was opaque and hidden only by a mask worked out from an animated custom property, and WebKit paints the first frames before that mask takes hold.
+- **The two or three clicks.** By design, a press made while a change showed its pictures only finished the change and was swallowed, and a change lasted 2.25 seconds plus a hold of up to half a second.
+- **The bounce.** The home page put the dock down on every arrival and raised it again with the hero's cards. That is right on the first load with the intro, and wrong on an arrival from another page.
+- **The logo's switch.** The work page's characters waited for the change to end, for the fonts and for a picture to decode, and the solid logo stood in until then.
+- **Chromium.** The main thread held 60 frames a second through a change. What the glass cost was on the graphics card (two full-screen pictures bent by a displacement filter, and sheets of tiles). The log notes that the built-in browser draws small at a pixel ratio of 1, so it does not measure his screen.
+
+He was offered a quick fade, a plain soft circle, or keeping the glass and repairing it. His answer was "Fade but not too quick". So R64 removed the liquid glass entirely: every change is the browser's own crossfade over 500 ms (120 ms under reduced motion), and a press on the dock during the fade ends it and is delivered to the tab under it. R63 put the logo in characters from the first frame, and on an arrival at home from another page the dock now stays up, where it used to go down and rise again (the first load with the intro is unchanged). Recorded in Safari in the iPhone simulator, the fade is clean both ways, with no flash of the old page. This reverses the liquid glass page change that rounds 6 and 7 had built and tuned.
+
+### The half second delay on the home page
+
+Just before the release he wrote: "there is still some delay when I click on home / we need to find a way around that / When i am at work and I click at home, I get a slight delay before the page loads".
+
+The cause, measured: the home route's loader answers `no-store`, because it picks a painting per visit. So every move to the home page waited for a request to the server before the page could change, and nothing fetched ahead could be reused. Against the live site that request took 0.36 to 0.59 seconds from his city, and 2 seconds on a cold start. The site's functions run in a US region. The work route's data may be kept for fifteen minutes, which is why the work page opened at once.
+
+R67 fixed it by keeping the page's content in the browser. The home route has a `clientLoader`: the first copy comes from the document, from a background warm-up once another page has settled, or from the router's first fetch, and each later arrival gets it from memory with a first painting picked in the browser by the server's rule (never one shown lately while others remain). The dock's tab lights the moment it is pressed. Measured on the production build in Chromium: 65 ms from the press to the home page, with no data request at the press. Moving the functions nearer to India would shorten every first load, and that choice is his.
+
+### The logo's field: built, shown and removed in one day
+
+His words on 2 December: "the frag taco on work / needs to have a flowing ascii animation meaning I don't want it to be 100% visible at all times / a pattern flows of ascii bits flow through randomly / basivally the logo is static but the pattern is above it changing constantly / like how Nina's top half had / it will dive a slightly more dyammic look / keep the lighsweep though / make". He chose that the pattern comes and goes, and that it spills around the logo.
+
+R69 built that: large soft patches drifted over the logo, thinning it into loose characters, and the same patches showed as faint characters in the space around the logo and between its letters. How much of the logo they took swung widely over a 12 second cycle.
+
+He watched a clip and said: "too big patch / don't let it spill out stay in the logo / keep the patch small and there can be 3-4 patches like that". R69.1 made them small, kept the characters inside the logo, and left the name readable all the time.
+
+His next word came in the final round before the release: "make the patches smaller  and more in numbers around the logo (they intersect if they come together) and they reveal the orange logo behind". R70 made the patches smaller and more numerous. They merged where they met, and inside one the logo's own characters turned orange and kept their places. The same message added: "add the orange color somwhere / maybe on the lines / Not sure myself but take an objective call but don't overdo the color too / remove the years from all videos / just keep the title". R71 took the years off every video and put the accent in four small places.
+
+Each version was built, seen on the local build and then judged the same night. After seeing the orange patches he wrote: "remove the patches thing completly / keep the original one here but change the color to #fc4c00". R72 removed the patches and their code, and drew the settled logo in the accent. Then: "make the ascii pattern hapoening slower and slightly bigger / it should feel nice and smooth / also it feels dull / the color doesn't look rich enough". A richer, slower version was built (bigger characters, the letters filled with the densest ones, a faint flat orange behind, changes held for over a second and cross-faded, a wider and slower sweep) and was not kept, because his answer was: "this looks worse / let's go back to the original / only change the color of the designation which keep on changing / keep it bright and proper".
+
+R73 is the end of it. The logo is the original again: cream characters, with their shimmer and the light sweep, as before any patches. There is no patch code left. The designation that keeps changing in "Hey I am Aditya, a ..." is in the accent at full strength. The accent is now in five small places on the work page: the plus marks where the hairlines cross, the comment markers, the changing designation, and a long form cell's channel tag on hover and on focus. The patches, the all-orange logo and the richer version are in the log and the git history only.
+
+### Checks, and what was not checked
+
+The numbers come from the log: typecheck, lint, the tests and the build passed at each step (2,027, 2,092, 2,105, 2,135, 2,132, 2,140 and 2,113 tests at R65, R68, R68.2, R69, R69.1, R71 and R73). Browser checks were made in Chromium at 1440 by 900 and 375 or 390 wide, with no console errors and no sideways scroll, and the page change and the brain's section were recorded in Safari in the iPhone simulator.
+
+What the log says was not checked: Safari on his own Mac, a real iPhone, Firefox, reduced motion on a real device, Low Power Mode, Back and Forward through several pages by hand, a slow network, the wall's glide by a real pointer, and tablet width and 1920 for the work page. Every number measured in the built-in browser is flagged in the log as not trustworthy for his screen.
+
+### Who built, who reviewed
+
+As he asked ("execute with sonnet 5.5 not fable / build it and review only once with OPUS"), the log records that Sonnet 5.5 built each part and Opus 5.5 reviewed each round once, with one round of fixes. The review of the work page and the review of the brain and the fade each found nothing critical. A later review of R66 to R68, made because the round was headed for the live site, ended with "safe to release".
+
+## The three pages, as released (18 November)
+
+Where the sections above follow time, this one follows the pages. The routes are listed in [the README](../README.md#routes). **This is the site as released on 18 November.** Round 8 replaced the work page and the two blocks of the home page, and removed the page change described here. The section after this one says what is there now.
 
 ### Home (`/`)
 
@@ -278,6 +393,35 @@ Where the sections above follow time, this one follows the pages. The routes are
 - **The words.** Every visible word is in `content/site/experience.json`, so a later edit touches only that file. On a wide screen the title stands left of the mountain and the mountain's block on the right, and they come in as the page change completes. Then the trail traces itself from the first milestone to now.
 - **Sources.** The facts carry the addresses of the USGS Gazetteer of Planetary Nomenclature or NASA; the picture is NASA's Viking mosaic.
 
+## The pages after round 8
+
+The same three pages, as the code has them on `r8/work-page`. The routes are in [the README](../README.md#routes).
+
+### Home (`/`)
+
+- **The hero** is as released: the painting every 10 seconds, the logo, the About and Credits cards. The first load still plays the intro once per session.
+- **Inside my head.** Under the hero, a looping video of a brain drawn in particles, with four branches. A thin line ties each to the brain on a wide screen. Under 900 px the section is a column.
+- **The boxes.** "What I'm reading" holds a pile of his real books lying flat. "What I'm watching" holds a tall wall of video thumbnails that fades at the top and bottom and glides only while the box is hovered or focused. Each is a real button. Pressing it slides the 3D shelf or the wall up over the page (450 ms up, 350 ms down). Nothing below the hero runs WebGL until a box is opened. `/#reading` and `/#watching` still open them directly.
+- **The facts.** "Ascendant 1" with Riot's badge, and "Cat dad" with an outline of a cat's face until the cut-out arrives. Riot's trademark notice is in the Credits card.
+- **Arriving from another page.** The route keeps its content in the browser, so a move to home needs no request.
+
+### Work (`/work`)
+
+- **One page, no sub pages.** `/work/long-form`, `/work/short-form` and the older `?view=` links redirect to it. The rings, the two walls, the dock's second row and the Eclipse ground are gone.
+- **The top.** A breadcrumb and a "My experience" link; the FragTaco logo drawn in cream characters (they shimmer a little, and a soft band of light crosses them now and then); the line "Hey I am Aditya, a ..." whose last words decode through six designations, in the accent; one comment line.
+- **Featured work.** Long form: a grid of 4, 3 or 2 columns, the showreel first as a placeholder frame, the eight most viewed videos (or the ones marked `featured`), each with its channel, title and live view count, and "Show all 21". Short form: 9, 6 or 4 columns, the first 18 of 35 placeholders and "Show all".
+- **The end.** A "Worked with" list of fourteen names with links, and "Reach out".
+- **Behind it.** The abelian sandpile on one canvas as tall as the page, scrolling with it. It follows the pointer, drips where the pointer stops, and draws only what is on screen.
+- **Accent.** Orange in five small places only: the plus marks where hairlines cross, the comment markers, the changing designation, and a long form cell's channel tag on hover and on focus. No video shows a year. Fonts and colours are the home page's.
+
+### My experience (`/experience`)
+
+The same map as released. Its entrance code was adjusted to the plain fade. The dock's second row is gone, the work tab stays lit on this page, and the page is reached from the work page's "My experience" link.
+
+### The page change
+
+Every change between pages is one crossfade of 500 ms (120 ms under reduced motion), made with the browser's View Transitions API. Where a browser lacks it, the page changes at once. A press on the dock during the fade ends it and is delivered to the tab under it.
+
 ### What the numbers add up to
 
 | What | Number | Where it comes from |
@@ -287,12 +431,18 @@ Where the sections above follow time, this one follows the pages. The routes are
 | Deferred review notes, all closed | 116 at the audit, 119 in the end | [deferred-review-notes.md](redesign/deferred-review-notes.md) |
 | Videos on the YouTube wall | 109 | `content/site/videos.json` |
 | Long form videos / short form placeholders | 21 / 35 | `content/site/work.json` |
+| Views on the 21 long form videos (their sum on 2 December) | about 2.17 million | `content/site/work.json`, `views` |
+| Names on the "Worked with" list / designations in the top line | 14 / 6 | `content/site/work.json` |
+| Layout previews of the work page | 12 (A to L), then N | [round8-preview/](redesign/round8-preview/index.html) |
+| Commits of round 8 | 30, R60 to R73 | `git log` |
+| The brain's loop | 8 seconds, 1.4 MB (MP4) and 1.0 MB (WebM) | `public/brain/` |
 | Books on the shelf | 14 | `content/site/books.json` |
 | Milestones on My experience | 9 | `content/site/experience.json` |
 | Font families served from the site | 11 | [the log](redesign/feedback-log.md#the-modern-web-pass-final-status-18-november-2026) |
 | Advisory paths before and after the dependency patches | 274 to 60 | [the security audit](redesign/security-audit-2026-11.md#after-the-upgrade) |
 | Header checks the old build fails in the security proof | 107 | [the security audit](redesign/security-audit-2026-11.md#the-proof) |
-| Tests | 2,561 in 187 files | [the log](redesign/feedback-log.md#the-modern-web-pass-final-status-18-november-2026) |
+| Tests at the release | 2,561 in 187 files | [the log](redesign/feedback-log.md#the-modern-web-pass-final-status-18-november-2026) |
+| Tests after round 8 | about 2,100 (2,113 at R73) | [the log](redesign/feedback-log.md) |
 
 ## How the work was run
 
@@ -300,19 +450,19 @@ Sources: [the handover](superpowers/plans/2026-11-11-handover.md), the specs and
 
 **Three roles.** The work was split by model. One model analysed the site, asked the questions, wrote the design documents and the plans (Fable: the log's round 6 section says "Fable analyses, asks and plans; Sonnet builds; Opus oversees"). Another built (Sonnet at high effort, one task per fresh agent, test first). A third reviewed (Opus 5.5, after each task, and again after each fix). A controller session dispatched the tasks one at a time, ran the browser checks, kept the ledger, pushed branches and opened pull requests, and wrote no product code.
 
-**One pull request per part.** Each part (R24 to R59) is its own branch and pull request, stacked on the one before, so each could be read alone. There were 34 in all, #1 to #34.
+**One pull request per part.** Each part (R24 to R59) is its own branch and pull request, stacked on the one before, so each could be read alone. There were 34 in all, #1 to #34. Round 8 (R60 to R73) was built on one branch, `r8/work-page`, as a series of commits.
 
-**Specs and plans in git.** Every round has a design document and a build plan in `docs/superpowers/`: nine of each, from the home redesign's design and plan of 2 November to the web pass and the edge look of 17 November, plus the handover. Each plan lists its tasks with files, interfaces and the checks that decide if the task is done.
+**Specs and plans in git.** Every round has a design document and a build plan in `docs/superpowers/`: nine of each, from the home redesign's design and plan of 2 November to the web pass and the edge look of 17 November, plus the handover. Round 8 adds a tenth, of 2 December, for the work page. The brain, the fade and the faster home page were built from briefs given to the builders, which are not kept in the repository; the feedback log describes what they asked for. Each plan lists its tasks with files, interfaces and the checks that decide if the task is done.
 
 **The feedback log as the record.** Every round of his feedback was written up and committed as it arrived, with what changed in response. On 14 November he asked for a Markdown case study of what every round did, to be written once the site is final; this page is built from that log, the changes list, the audits and the specs.
 
 **Rulings.** When a build met a conflict (a spec and a brief disagreeing, a gate missed by a hair, a taste call), the controller made a ruling, numbered it (up to R152 across the project, plus RB1 to RB12 for the live boxes) and wrote its cost if wrong. Every ruling is his to overrule.
 
-**Measuring, not guessing.** The audit tools in [`scripts/audit/`](../scripts/audit/README.md) drive headless Chrome over the DevTools protocol for screenshots, frame timing and load numbers. They exist because the in-app browser does not animate while its window is hidden. Gates (no frame over 34 ms in a page change, a compositor-time limit, dropped-frame rules, an arrival check) were run on the production build and their records are committed under `docs/redesign/compare/`. A gate that missed was recorded and ruled, not hidden.
+**Measuring, not guessing.** The audit tools in [`scripts/audit/`](../scripts/audit/README.md) drive headless Chrome over the DevTools protocol for screenshots, frame timing and load numbers. They exist because the in-app browser does not animate while its window is hidden. Gates (no frame over 34 ms in a page change, a compositor-time limit, dropped-frame rules, an arrival check) were run on the production build and their records are committed under `docs/redesign/compare/`. A gate that missed was recorded and ruled, not hidden. Round 8 did not re-run them, and many are stale now that the glass, the rings, the walls and the live home boxes are gone; [the README](../README.md#audit-and-performance-tools) says which. Round 8's own checks were made in Chromium and in Safari in the iPhone simulator, recorded frame by frame where a glitch was in question.
 
 **Rules that were easy to break.** The home page must still look like itself; never commit a picture that shows YouTube thumbnails or book covers (those stay in a git-ignored local folder); never put his email address in a file; no em or en dashes in copy; never push to `main` or deploy to production until the release. The log says where each rule was made.
 
-**Limits.** From 16 November there was one review and one fix round per task (ruling RB7), not a second review. Network outages, session restarts and a weekly usage limit cut builders off without a report on several tasks (listed in the round 7 final status).
+**Limits.** From 16 November there was one review and one fix round per task (ruling RB7), not a second review. In round 8 he set the same rule himself: "build it and review only once with OPUS". Network outages, session restarts and a weekly usage limit cut builders off without a report on several tasks (listed in the round 7 final status).
 
 ## Tried and taken out
 
@@ -322,7 +472,7 @@ A short list of things that were built or measured and then removed, with the re
 | --- | --- |
 | The old fisheye lens on the video wall (round 2) | It bent the videos too much. A flat, sharp tile reads as "in focus". |
 | Wall depth planes and the lean against the pointer (round 5) | Replaced by one flat plane in round 6. |
-| Clients on the work page (round 6) | He asked to hide them everywhere; they stay in the content file and nothing reads them. |
+| Clients on the work page (round 6) | He asked to hide them everywhere. They came back in round 8 as the "Worked with" list, fourteen names with links. |
 | The round 6 tile map and the Places view | Replaced by the round 7 map; Places went. |
 | A loop of the trail round the mountain (preview 3) | He rejected it and the camera glitched. |
 | The "Mountain" view and a line-map idea | Hidden then dropped at his request; rejected. |
@@ -335,6 +485,16 @@ A short list of things that were built or measured and then removed, with the re
 | The counter's idle request | No gain outside the noise. |
 | `Promise.withResolvers()` | Would have shown the error page to older browsers. |
 | Enforced Trusted Types | Blanked the page when an extension added an element. Report-only instead. |
+| The liquid glass page change and the hero painting's liquid at its edge (rounds 6 and 7) | Recorded frame by frame in Safari, its reveal flashed the old page, a press during it was swallowed and it cost the graphics card. He chose "Fade but not too quick": a 500 ms crossfade. |
+| The work page's rings, the two walls, the dock's second row and the Eclipse ground (rounds 6 and 7) | Replaced by one simple page. The old addresses redirect. |
+| The ObsidianUI gallery port for the walls | It went with the walls. The untouched reference copy stays in `vendor/obsidianui/`. |
+| The live 3D shelf and wall drawn small in the home boxes (round 7) | Round 8 made the boxes flat pictures. The scenes run only once a box is opened, and the opening is a slide up. |
+| The brain drawn live, with waves under the cursor (R65) | "that feels too heavy on the browser". Replaced by a pre-made video loop (R68). |
+| The mockup's particle burst when a box opened | He found the opening animations bad and chose a slide up. |
+| Twelve work page previews, A to L | N was chosen. A to G were rejected, H, K and L shelved, and I (the board) and J (the map) wait for his changes. All stay in `round8-preview/`. |
+| The game of life and eight other background patterns | He kept two, C1 and C10, and chose C10 alone, the sandpile. |
+| The logo's flowing field of patches (R69, R69.1, R70) and the logo in solid orange (R72) | Built, shown and judged the same day: "too big patch / don't let it spill out stay in the logo", then smaller patches, then "remove the patches thing completly". A richer, slower version was dropped too ("this looks worse / let's go back to the original"). R73 restored the original logo. |
+| The year on each video (R71) | "remove the years from all videos / just keep the title" |
 
 ## What is left for the owner
 
@@ -351,21 +511,25 @@ These are taken from the final-status sections of [the log](redesign/feedback-lo
 8. A deployment-protection bypass token was made in the project while a preview was checked. Revoke it.
 
 **Checks on real devices.**
-- Safari, Firefox and an iPhone have never been seen running the page change, the map, the live boxes or the walls. Only headless Chrome (a Chromium on one Mac) was used.
-- A 120 Hz display (the page change was measured at 60 Hz), a slower phone (the first arrival of each home box), and the first page change after a load.
+- Round 8 was recorded in Safari in the iPhone simulator (the fade, the brain section, the shelf opening) and measured in Chromium. Safari on his Mac, a real iPhone and Firefox have not been used, and the map and the work page have not been seen in any WebKit.
+- The brain video under the production headers. The `Permissions-Policy` header switches off `autoplay`, and the video is muted and started by script. On a local production build with the real headers it started and played in Chromium, and in Safari in the iOS simulator it played on the development server. Not checked: Safari with the production headers, a real iPhone, and Low Power Mode.
+- A 120 Hz display and a slower phone, and how the slide and the fade feel on them. Low Power Mode and reduced motion on a real device.
 - Back on the home in a real browser, since headless Chrome sometimes flushes the back/forward cache.
-- The 1920 by 1080 cost gate again on a quiet machine.
 
-**Content that is still placeholder.** The 35 short form videos, clients, and photographs for the book spines (the designed spines stand in), the wording and dates of the moments on My experience (`content/site/experience.json`), and real publish dates.
+**Content that is still placeholder.** The showreel (its cell reads "Showreel, coming soon"), the 35 short form videos, his cat's cut-out (an outline stands in), cut-out photos for the board's stamps, and photographs for the book spines (the designed spines stand in), the wording and dates of the moments on My experience (`content/site/experience.json`), and real publish dates.
 
-**Taste calls to confirm or overrule.** The intro plays only on a direct landing on `/`; the About and Credits cards keep an orange rail when open; the dock's tint and no drop shadow on every page; the portfolio's coverage of 0.279; the map caption's "tallest mountain" and the 27 km height, which the round 6 status says need his word; the words' entrance and the trail's trace on My experience (the spec left their timings open).
+**Taste calls to confirm or overrule.** The intro plays only on a direct landing on `/`; the About and Credits cards keep an orange rail when open; the dock's tint and no drop shadow on every page; the portfolio's coverage of 0.279; the fade's length (one constant, `FADE_MS`), where the orange accent appears on the work page, the comment line "Concept to publish, one person", the map caption's "tallest mountain" and the 27 km height, which the round 6 status says need his word; the words' entrance and the trail's trace on My experience (the spec left their timings open).
 
-**Next.** A change to the list of hero paintings, waiting for his signal.
+**His choices.** The site's functions run in a US region, and moving them nearer to India would shorten every first load.
+
+**Next.** A change to the list of hero paintings, waiting for his signal. The board and the map (previews I and J) wait for his changes.
 
 ## Source files
 
 - [feedback-log.md](redesign/feedback-log.md): every round, rulings, final statuses.
 - [changes-2026-11.md](redesign/changes-2026-11.md): one row per audit finding fixed.
+- [changes-2026-12.md](redesign/changes-2026-12.md): what round 8 added, changed and removed, by area, with the commit labels R60 to R73.
+- [round8-preview/](redesign/round8-preview/index.html): the work page previews and the brain mockup (serve them from `docs/redesign`, see the docs index).
 - [audit-2026-11-11.md](redesign/audit-2026-11-11.md): the round 5 audit.
 - [security-audit-2026-11.md](redesign/security-audit-2026-11.md), [performance-2026-11.md](redesign/performance-2026-11.md), [modernize-2026-11.md](redesign/modernize-2026-11.md): the modern web pass.
 - [docs/superpowers/](superpowers/): the specs and plans.
