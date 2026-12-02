@@ -202,7 +202,7 @@
   display: block;
 }
 .work-logo svg {
-  fill: var(--accent);
+  fill: var(--cream);
 }
 
 .work-plate {
@@ -224,8 +224,9 @@
 .work-hey-art {
   color: var(--ink-2);
 }
+/* the designation that keeps changing is the one word in the accent, at full strength (the owner, 2 December) */
 .work-hey-chg {
-  color: var(--cream);
+  color: var(--accent);
 }
 /* the comment markers are the accent; the words beside them stay in their ink */
 .work-mark {

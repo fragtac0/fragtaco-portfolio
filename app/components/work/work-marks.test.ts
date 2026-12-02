@@ -64,12 +64,12 @@ describe("the accent in the stylesheet", () => {
   const css = readFileSync(new URL("./work.css", import.meta.url), "utf8");
   const uses = [...css.matchAll(/var\(--accent\)/g)].length;
 
-  it("is used in exactly five places: the stand-in logo, the plus marks, the comment markers, and the channel tag on hover and on focus", () => {
+  it("is used in exactly five places: the plus marks, the changing designation, the comment markers, and the channel tag on hover and on focus", () => {
     expect(uses).toBe(5);
     const rules = [...css.matchAll(/([^{}]+)\{([^{}]*var\(--accent\)[^{}]*)\}/g)].map((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, "").trim());
     expect(rules).toEqual([
       ".work-x::before,\n.work-x::after",
-      ".work-logo svg",
+      ".work-hey-chg",
       ".work-mark",
       ".work-page a.work-vid:not(.work-reel):focus-visible .work-tags",
       ".work-page a.work-vid:not(.work-reel):hover .work-tags",

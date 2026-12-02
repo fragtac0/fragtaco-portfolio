@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 import { RAMP, sampleCoverage } from "./engines/logo-chars";
 import { bandX, logoCells, logoMetrics, updateHold, type LogoCells, type LogoMetrics } from "./logo-frame";
 import { logoAlpha } from "./logo-raster";
-import { ACCENT } from "../../styles/tokens";
 
 /** At rest the characters are checked 12 times a second (and drawn only where they changed). */
 export const HOLD_FRAME_MS = 1000 / 12;
 /** The cell's coverage is read from the drawing at this many pixels a cell. */
 const SAMPLE_W = 6;
 const SAMPLE_H = 10;
+const CREAM = "#fdfce6"; // --cream in app/styles/tokens.css
 
 /** The logo's characters on one canvas: made once for a box, built (and rebuilt at a new size), and ticked while it shimmers. */
 export interface LogoScene {
@@ -60,7 +60,7 @@ export function createScene(host: HTMLElement, art: HTMLCanvasElement, ctx: Canv
     sctx.font = `700 ${(m.fontSize * scale).toFixed(2)}px "Space Mono", monospace`;
     sctx.textAlign = "center";
     sctx.textBaseline = "middle";
-    sctx.fillStyle = ACCENT; // the logo on this page is drawn in the accent (the owner, 2 December: "change the color to #fc4c00")
+    sctx.fillStyle = CREAM;
     for (let idx = 1; idx < RAMP.length; idx++) sctx.fillText(RAMP.charAt(idx), idx * glyphW + glyphW / 2, glyphH / 2 + 0.5 * scale);
     return sheet;
   };
