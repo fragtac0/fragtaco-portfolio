@@ -16,6 +16,17 @@ export function warmUpAllowedHere(): boolean {
   return typeof navigator === "undefined" ? false : warmUpAllowed((navigator as { connection?: { saveData?: boolean } }).connection);
 }
 
+/** The pages whose code and data the loader warms while it covers the page (the dock's other tab). */
+export const LOADER_WARM_PAGES: readonly string[] = ["/work"];
+
+/**
+ * Pure: whether to warm the next click's page while the first-visit loader is up and the main thread is otherwise idle: only when the loader is
+ * playing (a visit that skips it has the dock's own warm-up, once the page has settled) and never on a data-saver connection.
+ */
+export function warmDuringLoader(s: { introPlaying: boolean; allowed: boolean }): boolean {
+  return s.introPlaying && s.allowed;
+}
+
 /** How long the browser may take to be idle before the work is done anyway (ms), and the wait where there is no idle callback. */
 export const IDLE_TIMEOUT_MS = 4000;
 export const NO_IDLE_WAIT_MS = 1500;

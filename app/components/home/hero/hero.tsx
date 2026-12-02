@@ -11,6 +11,7 @@ import { firstPaintingSrc } from "./painting-cycle";
 import { recallPainting, rememberPainting } from "./painting-memory";
 import type { PaintEngine } from "./paint-engine";
 import Lockup from "./lockup";
+import LoaderWarm from "./loader-warm";
 import { useLoader } from "./use-loader";
 import { usePaintEngine } from "./use-paint-engine";
 import { usePaintingCycle } from "./use-painting-cycle";
@@ -70,6 +71,7 @@ const Hero = forwardRef<HeroHandle, HeroProps>(function Hero(
   const parkedRef = useRef({ card: false, layer: false });
   const onReadyRef = useRef(onReady);
   const dataRef = useRef({ name, paintings, firstPaintingId });
+  const drawnRef = useRef(false);
 
   useEffect(() => {
     onReadyRef.current = onReady;
@@ -128,7 +130,7 @@ const Hero = forwardRef<HeroHandle, HeroProps>(function Hero(
   // The caption is up in the page's first frame, with the words of the painting that is showing: it does not fade in after the change.
   const captionUp = byChange && still !== null;
 
-  const runtime = { rootRef, engineRef, parkedRef, dataRef };
+  const runtime = { rootRef, engineRef, parkedRef, dataRef, drawnRef };
   useIsoLayoutEffect(() => {
     const root = rootRef.current;
     if (!byChange || !still || !root) return;
@@ -213,6 +215,7 @@ const Hero = forwardRef<HeroHandle, HeroProps>(function Hero(
       </div>
       <div className="edge-glow l" aria-hidden="true" />
       <div className="edge-glow r" aria-hidden="true" />
+      <LoaderWarm />
       {children}
     </section>
   );

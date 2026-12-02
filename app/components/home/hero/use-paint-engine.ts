@@ -5,7 +5,7 @@ import { prefersReducedMotion, type HeroRuntime, type HeroView } from "./hero-ru
 import { paintStep } from "./paint-gate";
 import { createPaint, type PaintEngine } from "./paint-engine";
 
-type Options = Pick<HeroRuntime, "rootRef" | "engineRef" | "parkedRef"> & {
+type Options = Pick<HeroRuntime, "rootRef" | "engineRef" | "parkedRef" | "drawnRef"> & {
   hostRef: RefObject<HTMLDivElement>;
   /** The blur to apply as soon as the engine exists (a card may be open already). */
   blurRef: MutableRefObject<0 | 1>;
@@ -19,7 +19,7 @@ type Options = Pick<HeroRuntime, "rootRef" | "engineRef" | "parkedRef"> & {
  * blur is the tint. The loop draws only when something moves (see paint-gate). Returns the page
  * visibility the painting cycle reads.
  */
-export function usePaintEngine({ rootRef, hostRef, engineRef, parkedRef, blurRef, settled }: Options) {
+export function usePaintEngine({ rootRef, hostRef, engineRef, parkedRef, drawnRef, blurRef, settled }: Options) {
   const viewRef = useRef<HeroView>({ pageVisible: true, heroOn: true });
 
   useEffect(() => {
@@ -50,6 +50,7 @@ export function usePaintEngine({ rootRef, hostRef, engineRef, parkedRef, blurRef
     }
     const paint: PaintEngine = engine;
     engineRef.current = paint;
+    drawnRef.current = false;
     if (blurRef.current) paint.setBlur(blurRef.current);
 
     const view = viewRef.current;
@@ -86,6 +87,7 @@ export function usePaintEngine({ rootRef, hostRef, engineRef, parkedRef, blurRef
       if (step === "wait") return;
       lastDraw = now;
       paint.draw(now);
+      drawnRef.current = true; // the loader may lift once the graphics have drawn
       // the painting is on the canvas: show it, and the still frame it replaces can go a frame later (hidden,
       // not removed: React owns it)
       if (stillUp() && paint.hasPicture()) {
@@ -103,7 +105,7 @@ export function usePaintEngine({ rootRef, hostRef, engineRef, parkedRef, blurRef
       canvas.remove();
       engineRef.current = null;
     };
-  }, [rootRef, hostRef, engineRef, parkedRef, blurRef, settled]);
+  }, [rootRef, hostRef, engineRef, parkedRef, drawnRef, blurRef, settled]);
 
   return viewRef;
 }

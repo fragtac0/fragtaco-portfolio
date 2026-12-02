@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { IDLE_TIMEOUT_MS, NO_IDLE_WAIT_MS, warmHome, warmNeeded, warmUpAllowed, whenIdle, type WarmCache } from "./warm-up";
+import { IDLE_TIMEOUT_MS, NO_IDLE_WAIT_MS, warmHome, warmDuringLoader, warmNeeded, warmUpAllowed, whenIdle, LOADER_WARM_PAGES, type WarmCache } from "./warm-up";
 import { createHomeCache, type HomeLike } from "./home-cache";
 
 describe("warmUpAllowed (the save-data rule)", () => {
@@ -131,5 +131,18 @@ describe("warmHome", () => {
   it("works with the minimal cache the type asks for", () => {
     const cache: WarmCache = createHomeCache<HomeLike>();
     expect(cache.has()).toBe(false);
+  });
+});
+
+describe("warmDuringLoader (warming under the first-visit loader)", () => {
+  it("warms only while the loader plays and the connection allows it", () => {
+    expect(warmDuringLoader({ introPlaying: true, allowed: true })).toBe(true);
+    expect(warmDuringLoader({ introPlaying: false, allowed: true })).toBe(false);
+    expect(warmDuringLoader({ introPlaying: true, allowed: false })).toBe(false);
+    expect(warmDuringLoader({ introPlaying: false, allowed: false })).toBe(false);
+  });
+
+  it("warms the work page and nothing else", () => {
+    expect([...LOADER_WARM_PAGES]).toEqual(["/work"]);
   });
 });

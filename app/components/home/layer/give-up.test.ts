@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SCENE_GIVE_UP_MS, givingUp, isGaveUp } from "./give-up";
+import { SCENE_GIVE_UP_COLD_MS, SCENE_GIVE_UP_MS, giveUpMs, givingUp, isGaveUp } from "./give-up";
 
 describe("givingUp (the timer that falls back to the plain grid)", () => {
   it("runs only on an open layer whose scene has not drawn and has not gone plain", () => {
@@ -14,8 +14,15 @@ describe("givingUp (the timer that falls back to the plain grid)", () => {
     }
   });
 
-  it("waits one and a half seconds", () => {
+  it("waits one and a half seconds for a warm opening", () => {
     expect(SCENE_GIVE_UP_MS).toBe(1500);
+  });
+
+  it("waits three seconds for a cold one (the scene's first opening this visit, which loads its 3D) and 1.5 s for a warm one", () => {
+    expect(SCENE_GIVE_UP_COLD_MS).toBe(3000);
+    expect(giveUpMs(true)).toBe(3000);
+    expect(giveUpMs(false)).toBe(1500);
+    expect(giveUpMs(true)).toBeGreaterThan(giveUpMs(false));
   });
 });
 

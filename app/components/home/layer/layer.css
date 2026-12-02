@@ -268,3 +268,30 @@ html.locked body {
 .home-layer .fb-item:hover .fb-title {
   color: var(--accent);
 }
+
+/* while the scene has not drawn (a cold opening loads its 3D first): the layer is already whole, with its heading and Close from the first frame of
+   the slide, and shows one quiet line in the label style, after a beat so a quick scene never flashes it. It goes when the scene has drawn. */
+.home-layer .layer-wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  pointer-events: none;
+  font: 400 var(--t-meta) / 1.3 "Space Mono", monospace;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  opacity: 0;
+  animation: layer-wait-in 400ms var(--ease-panel) 450ms both;
+}
+@keyframes layer-wait-in {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-layer .layer-wait {
+    animation: none;
+    opacity: 1;
+  }
+}

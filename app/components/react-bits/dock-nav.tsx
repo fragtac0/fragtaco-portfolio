@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent
 import { FaClapperboard, FaHouse } from "react-icons/fa6";
 import type { SiteNavigationItem } from "../../types";
 import { tabCurrent } from "../../utils/nav";
+import { decidePill, SLIDE_EASE, slideKeyframes } from "../../lib/dock-slide";
 import PageLink from "../page-link";
 import "./dock-nav.css";
 
@@ -85,29 +86,35 @@ function DockNavItem({ item, isActive, isCurrent, pathname, onClick }: DockNavIt
   );
 }
 
-/** The tab that was lit when the last dock was on screen. The dock is rebuilt with each page (the home page and the
- * work pages each render their own), so a tab change across pages has no pill to slide from unless it is remembered here. */
-let lastLit: number | null = null;
-
 /** A layout effect in the browser, a plain effect on the server (React warns about a layout effect there and it does nothing). */
 const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
 
-/** The pill that marks the active tab. It sits behind the tabs, the width of one column of the tabs' grid, and its place is
- * the tab's index (`--dock-lit`), moved by a transform on one ease (dock-nav.css): it slides, never overshoots, and is
- * measured against the dock itself, not the screen, so the dock rising or sinking under it does not disturb it (the shared
- * layout animation it replaces measured in screen coordinates and sprang up and down while the home dock rose). */
+/** One tab's step in px: the pill's width plus the grid's gap (the pill is one column wide). */
+function stepOf(pill: HTMLElement): number {
+  const gap = pill.parentElement ? parseFloat(getComputedStyle(pill.parentElement).columnGap) : 0;
+  return pill.getBoundingClientRect().width + (Number.isFinite(gap) ? gap : 0);
+}
+
+/** The pill that marks the active tab. It sits behind the tabs, the width of one column of the tabs' grid, and its place is the tab's index
+ * (`--dock-lit`, dock-nav.css), measured against the dock itself, not the screen, so the dock rising or sinking under it does not disturb it. It is simply at
+ * its tab; a change of tab is a slide made with the Web Animations API on the pill's transform, on a clock kept outside the component (lib/dock-slide.ts), so
+ * the dock of the page that arrives, a new element, carries on the slide the old one began at the press, from where it had got to: one movement. */
 function DockPill({ lit }: { lit: number }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const running = useRef<Animation | null>(null);
   useIsomorphicLayoutEffect(() => {
     const pill = ref.current;
-    const from = lastLit;
-    lastLit = lit;
-    if (!pill || from === null || from === lit) return;
-    // A dock built after a page change starts where the last one's pill was, then slides to its own tab.
-    pill.style.setProperty("--dock-lit", String(from));
-    void pill.offsetWidth;
-    pill.style.setProperty("--dock-lit", String(lit));
+    if (!pill) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const plan = decidePill(lit, reduced);
+    running.current?.cancel();
+    running.current = null;
+    if (plan.kind !== "slide" || typeof pill.animate !== "function") return;
+    const animation = pill.animate(slideKeyframes(plan.slide, stepOf(pill)), { duration: plan.slide.duration, easing: SLIDE_EASE });
+    animation.currentTime = plan.elapsed;
+    running.current = animation;
   }, [lit]);
+  useEffect(() => () => running.current?.cancel(), []);
   return <span ref={ref} aria-hidden="true" data-dock-pill className="dock-pill" style={{ "--dock-lit": lit } as CSSProperties} />;
 }
 

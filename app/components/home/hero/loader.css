@@ -210,7 +210,7 @@ html.intro .home-hero .name-big span {
 }
 
 /*
- * Unlocked before the script joined. The head script's failsafe removes html.intro at 6.3 s and adds
+ * Unlocked before the script joined. The head script's failsafe removes html.intro at 7.9 s (the loader's longest length, 7.8 s, and a poll) and adds
  * html.intro-timeout; if the bundle has not run by then (the hero has no data-js yet) the page must
  * not be black: the final lockup shows (it rises and fades in with the usual transitions) over the
  * first painting's blurred placeholder, set by hero.tsx as --hero-blur. The hero's script sets

@@ -164,6 +164,12 @@ export default function InterestLayer({
           <div className="tex" />
           {children}
         </div>
+        {/* until the scene has drawn (a cold opening loads its 3D first) the layer shows a quiet line, after a short beat so a quick scene never flashes it */}
+        {!shown && (
+          <p className="layer-wait" role="status">
+            {kind === "watching" ? "Opening the wall" : "Opening the shelf"}
+          </p>
+        )}
         <header
           className={`xp-head${kind === "watching" ? " xp-head--wall" : ""}${
             headerHidden ? " hidden" : ""

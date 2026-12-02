@@ -19,14 +19,20 @@ export const LOADER = {
   done: 4800,
   /** How long past its cue the reveal waits for the painting before it opens on the placeholder. */
   revealMaxWait: 1500,
+  /** How long past its end the loader waits for the page behind it to be ready (the first painting decoded, the fonts loaded, the hero's graphics drawn) before it lifts regardless. */
+  readyMaxWait: 1500,
 } as const;
+
+/** While the loader waits to lift, it asks again this often (ms). */
+export const LIFT_POLL_MS = 100;
 
 /**
  * The longest the page may stay scroll-locked, on the head script's clock: the nominal end of the
- * loader plus the longest the reveal can be held. The head script's failsafe removes html.intro
- * here, so a slow or failed bundle can only ever delay the visuals, never the page.
+ * loader (4.8 s) plus the longest the reveal can be held (1.5 s) plus the longest the lift can wait for the page behind it (1.5 s),
+ * which is the loader's longest length, 7.8 s, and one poll more so the hero's own lift always comes first. The head script's failsafe
+ * removes html.intro here, so a slow or failed bundle can only ever delay the visuals, never the page.
  */
-export const INTRO_LOCK_MS = LOADER.done + LOADER.revealMaxWait;
+export const INTRO_LOCK_MS = LOADER.done + LOADER.revealMaxWait + LOADER.readyMaxWait + LIFT_POLL_MS;
 
 /** The steps JavaScript performs, in order (CSS owns the name and the logo letters). */
 export type LoaderStepName = "logo" | "reveal" | "nameSmall" | "roles" | "done";
@@ -75,4 +81,26 @@ export function revealPlan(s: {
   }
   if (s.now < cutoff) return { action: "wait", at: cutoff };
   return { action: "placeholder", at: Math.max(s.now, cutoff) };
+}
+
+/** What the page behind the loader needs before the loader lifts. */
+export type LiftReady = {
+  /** The first painting is decoded and ready to draw (or has failed for good: there is nothing more to wait for). */
+  painting: boolean;
+  /** The interface fonts are loaded (`document.fonts.ready`). */
+  fonts: boolean;
+  /** The hero's graphics have drawn their first frame. */
+  graphics: boolean;
+};
+
+/**
+ * Whether the loader may lift (remove html.intro, show the caption and the cue, give the page back). `now` is the loader's clock, `normalAt` when
+ * it would lift today (its nominal end, moved by however long the reveal was held). It never lifts before `normalAt`; from then it lifts as soon as
+ * all three things are ready, and at `normalAt + readyMaxWait` it lifts regardless. So it lifts at its normal time or when everything is ready,
+ * whichever is later, and at most `readyMaxWait` later than it would have.
+ */
+export function liftPlan(s: { now: number; normalAt: number; ready: LiftReady }): "lift" | "wait" {
+  if (s.now < s.normalAt) return "wait";
+  if (s.now >= s.normalAt + LOADER.readyMaxWait) return "lift";
+  return s.ready.painting && s.ready.fonts && s.ready.graphics ? "lift" : "wait";
 }

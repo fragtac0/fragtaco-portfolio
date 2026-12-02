@@ -6,11 +6,9 @@
     --site-nav-height: 61px;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
+  /* No `scroll-behavior: smooth` on the page: it also animated the router's own jump to the top on a page change, so leaving the home
+     page from its brain section showed a scroll up before the new page (the owner, 2 December). Every scroll that should glide asks
+     for it itself (`behavior: "smooth"` in the hero and the home page). */
 
   body {
     min-width: 320px;

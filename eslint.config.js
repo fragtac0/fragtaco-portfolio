@@ -26,6 +26,7 @@ export default tseslint.config(
       "docs/redesign/round7-preview-9/**",
       "docs/redesign/round7-preview-10/**",
       "docs/redesign/round8-preview/**",
+      "docs/redesign/journey/**",
     ],
   },
   js.configs.recommended,

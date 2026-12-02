@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LOADER, loaderSchedule, revealPlan } from "./loader-timeline";
+import { INTRO_LOCK_MS, LIFT_POLL_MS, LOADER, liftPlan, loaderSchedule, revealPlan } from "./loader-timeline";
 
 describe("loaderSchedule", () => {
   const s = loaderSchedule("Aditya Bhoir");
@@ -102,5 +102,56 @@ describe("revealPlan", () => {
   it("the loader is at most 1.5 s longer than nominal", () => {
     const worst = revealPlan({ paintingReadyAt: null, now: revealAt + LOADER.revealMaxWait, revealAt });
     expect(worst.at - revealAt + LOADER.done).toBe(4800 + 1500);
+  });
+});
+
+describe("liftPlan (the loader lifts at its normal time or when the page behind it is ready, whichever is later)", () => {
+  const all = { painting: true, fonts: true, graphics: true };
+  const normalAt = 4800;
+
+  it("never lifts before its normal time, whatever is ready", () => {
+    for (const now of [0, 2000, 4799]) expect(liftPlan({ now, normalAt, ready: all })).toBe("wait");
+  });
+
+  it("lifts at its normal time when everything is ready", () => {
+    expect(liftPlan({ now: normalAt, normalAt, ready: all })).toBe("lift");
+    expect(liftPlan({ now: normalAt + 300, normalAt, ready: all })).toBe("lift");
+  });
+
+  it("waits past its normal time while any of the three is not ready", () => {
+    for (const missing of ["painting", "fonts", "graphics"] as const) {
+      expect(liftPlan({ now: normalAt + 200, normalAt, ready: { ...all, [missing]: false } }), missing).toBe("wait");
+    }
+  });
+
+  it("lifts the moment the last one is ready", () => {
+    expect(liftPlan({ now: normalAt + 700, normalAt, ready: { painting: true, fonts: true, graphics: false } })).toBe("wait");
+    expect(liftPlan({ now: normalAt + 750, normalAt, ready: all })).toBe("lift");
+  });
+
+  it("lifts regardless 1.5 s past its normal time (the cap)", () => {
+    const none = { painting: false, fonts: false, graphics: false };
+    expect(LOADER.readyMaxWait).toBe(1500);
+    expect(liftPlan({ now: normalAt + 1499, normalAt, ready: none })).toBe("wait");
+    expect(liftPlan({ now: normalAt + 1500, normalAt, ready: none })).toBe("lift");
+  });
+
+  it("follows a normal time that the reveal moved later", () => {
+    const moved = 4800 + 900;
+    expect(liftPlan({ now: 4800, normalAt: moved, ready: all })).toBe("wait");
+    expect(liftPlan({ now: moved, normalAt: moved, ready: all })).toBe("lift");
+  });
+});
+
+describe("the loader's longest length", () => {
+  it("is 4.8 s normally and 7.8 s at the worst (the reveal held 1.5 s and the lift held 1.5 s), and the failsafe is one poll after that", () => {
+    expect(LOADER.done).toBe(4800);
+    expect(LOADER.done + LOADER.revealMaxWait + LOADER.readyMaxWait).toBe(7800);
+    expect(INTRO_LOCK_MS).toBe(7800 + LIFT_POLL_MS);
+    expect(INTRO_LOCK_MS).toBeGreaterThan(LOADER.done + LOADER.revealMaxWait + LOADER.readyMaxWait);
+  });
+
+  it("is never shorter than today's: the lift never comes before the nominal end", () => {
+    expect(liftPlan({ now: LOADER.done - 1, normalAt: LOADER.done, ready: { painting: true, fonts: true, graphics: true } })).toBe("wait");
   });
 });

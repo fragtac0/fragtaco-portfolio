@@ -39,6 +39,11 @@ html::view-transition-new(*) { pointer-events: none; }
   object-fit: none;
   object-position: 50% 100%;
 }
+/* The dock is not cross-faded: its two pictures sit in the same place, and a fade between two docks would show the old pill frozen part way and the new one
+ * starting again. The old dock's picture is not drawn and the new, live dock is whole from the first frame, so the pill's slide, which one clock carries across
+ * the page change (lib/dock-slide.ts), is the only thing seen to move. The group's clip and the sizing above stay. */
+::view-transition-old(site-dock) { display: none; }
+::view-transition-new(site-dock) { animation: none; opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),

@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   type Dispatch,
   type MutableRefObject,
@@ -65,6 +66,21 @@ export function placeAll(els: Els, nav: NavState, hot: HotState, slide = true) {
   }
 }
 
+/**
+ * Writes both cards' poses with no transition at all, for a home page that arrives by a page change: the cards are in their resting place in the page's first
+ * frame, and nothing slides from the off-screen place the stylesheet starts them at (cards.css), nor does the rail label's scale (card-tab.css). `data-arrive` switches every
+ * transition off for the write, the style is flushed with the cards in place, and the mark comes off again, so later moves are as ever.
+ */
+export function placeAllSettled(els: Els, nav: NavState, hot: HotState) {
+  for (const side of SIDES) els[side].dataset.arrive = "";
+  placeAll(els, nav, hot, false);
+  for (const side of SIDES) void els[side].offsetWidth; // the style with the cards in place is settled while no transition applies
+  for (const side of SIDES) delete els[side].dataset.arrive;
+}
+
+/** A layout effect in the browser, a plain effect on the server (React warns about a layout effect there and it does nothing). */
+const useIsoLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
+
 type Options = {
   leftRef: RefObject<HTMLElement>;
   rightRef: RefObject<HTMLElement>;
@@ -93,6 +109,13 @@ export function useCardPoses({
   const dispatchRef = useRef(dispatch);
   const draggingRef = useRef(false);
   const prevNavRef = useRef(nav);
+
+  // ---- a page that mounts with its cards already shown (a page change, `initialNav`): in place before the first picture, with nothing moving
+  useIsoLayoutEffect(() => {
+    const left = leftRef.current;
+    const right = rightRef.current;
+    if (nav !== "hidden" && left && right) placeAllSettled({ left, right }, nav, hot);
+  }, []);
 
   // ---- poses: whenever nav or hot changes (a resize is handled below)
   useEffect(() => {

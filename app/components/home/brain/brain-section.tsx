@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useRef } from "react";
+import { memo, useRef } from "react";
 import { inertProps } from "../../../utils/inert";
 import type { SiteBook, SiteBrain, SiteVideo } from "../../../types";
 import type { LayerKind } from "../layer/layer-state";
@@ -8,7 +8,6 @@ import BrainFact from "./brain-fact";
 import BrainLinks from "./brain-links";
 import type { BranchId } from "./brain-branches";
 import InterestBox from "./interest-box";
-import { useNear } from "./use-near";
 
 type BrainSectionProps = {
   books: readonly SiteBook[];
@@ -16,8 +15,8 @@ type BrainSectionProps = {
   brain: SiteBrain;
   /** A click on a box: the layer for that kind opens, from that button. */
   onOpen: (kind: LayerKind, from: HTMLElement) => void;
-  /** Fires once per kind, in idle time, when its box comes within 240 px of the viewport (the scene is prepared; nothing is drawn). */
-  onNear: (kind: LayerKind) => void;
+  /** The visitor shows intent on a box (a pointer on it, keyboard focus, a press): that box's 3D scene is prepared now, and not before (brain/intent.ts). */
+  onIntent: (kind: LayerKind) => void;
   /** A hero card is open over the page: the section is out of the tab order until it closes. */
   blocked?: boolean;
   /** An open layer covers the page: the brain's video pauses under it. */
@@ -31,21 +30,9 @@ type BrainSectionProps = {
  * brain on top and the four items stacked, each hanging from a short stem. The server renders everything but the lines (the brain is its
  * poster until the video plays), so with no JavaScript the section is whole, in a sensible order: the heading, the two boxes, then the two facts.
  */
-function BrainSection({ books, videos, brain, onOpen, onNear, blocked = false, covered = false }: BrainSectionProps) {
+function BrainSection({ books, videos, brain, onOpen, onIntent, blocked = false, covered = false }: BrainSectionProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const brainRef = useRef<HTMLDivElement>(null);
-  const readRef = useRef<HTMLButtonElement>(null);
-  const watchRef = useRef<HTMLButtonElement>(null);
-  const boxes = useMemo(
-    () =>
-      [
-        ["reading", readRef],
-        ["watching", watchRef],
-      ] as const,
-    [],
-  );
-  const near = useCallback((kind: LayerKind) => onNear(kind), [onNear]);
-  useNear(boxes, near);
 
   const branch = (id: BranchId) => ({ "data-branch": id });
   return (
@@ -58,10 +45,10 @@ function BrainSection({ books, videos, brain, onOpen, onNear, blocked = false, c
         <BrainLinks stageRef={stageRef} brainRef={brainRef} />
 
         <div className="node n-read" {...branch("read")}>
-          <InterestBox kind="reading" books={books} videos={videos} onOpen={onOpen} buttonRef={readRef} />
+          <InterestBox kind="reading" books={books} videos={videos} onOpen={onOpen} onIntent={onIntent} />
         </div>
         <div className="node n-watch" {...branch("watch")}>
-          <InterestBox kind="watching" books={books} videos={videos} onOpen={onOpen} buttonRef={watchRef} />
+          <InterestBox kind="watching" books={books} videos={videos} onOpen={onOpen} onIntent={onIntent} />
         </div>
         <div className="node n-rank" {...branch("rank")}>
           <BrainFact fact={brain.rank} standIn="chip" />

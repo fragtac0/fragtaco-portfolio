@@ -1,11 +1,11 @@
 import { useEffect, useRef, type MutableRefObject } from "react";
 import { INTRO_KEY, introMode, joinLoader } from "../../../lib/intro-session";
 import { createTimers, must, prefersReducedMotion, type HeroRuntime } from "./hero-runtime";
-import { LOADER, loaderSchedule, revealPlan, type LoaderStep, type RevealPlan } from "./loader-timeline";
+import { LIFT_POLL_MS, LOADER, liftPlan, loaderSchedule, revealPlan, type LoaderStep, type RevealPlan } from "./loader-timeline";
 import { REVEAL_TRIES } from "./painting-cycle";
 import type { PaintingCycle } from "./use-painting-cycle";
 
-type Options = Pick<HeroRuntime, "rootRef" | "engineRef" | "dataRef"> & {
+type Options = Pick<HeroRuntime, "rootRef" | "engineRef" | "dataRef" | "drawnRef"> & {
   cycleRef: MutableRefObject<PaintingCycle | null>;
   /** Fires once, when the loader finishes (or at once when it is skipped). */
   onReadyRef: MutableRefObject<() => void>;
@@ -32,7 +32,7 @@ let effectRuns = 0;
  * The lock never outlasts INTRO_LOCK_MS on the head clock (the head script's failsafe); a bundle
  * that joins after that takes the skipped form (see joinLoader).
  */
-export function useLoader({ rootRef, engineRef, dataRef, cycleRef, onReadyRef, settled, captionUp = false }: Options) {
+export function useLoader({ rootRef, engineRef, dataRef, drawnRef, cycleRef, onReadyRef, settled, captionUp = false }: Options) {
   // StrictMode runs the effect twice: ready fires once per component lifetime.
   const readyFiredRef = useRef(false);
 
@@ -158,9 +158,27 @@ export function useLoader({ rootRef, engineRef, dataRef, cycleRef, onReadyRef, s
       // with the first of the first two paintings that loads (or null); readyAt is when, on the clock.
       const sharp = cycle.firstLoaded(cycle.firstLoad(), Infinity, REVEAL_TRIES);
       let readyAt: number | null = null;
+      // What the page behind the loader needs before it lifts (liftPlan): the painting decoded (or failed for good), the interface fonts loaded,
+      // and the hero's graphics drawn once (usePaintEngine). The first two are read here; the third is a flag the paint loop sets.
+      const ready = { painting: false, fonts: false };
       void sharp.then((found) => {
         if (found) readyAt = clock();
+        ready.painting = true;
       });
+      void (document.fonts?.ready ?? Promise.resolve()).then(
+        () => {
+          ready.fonts = true;
+        },
+        () => {
+          ready.fonts = true; // a font that cannot load is not worth waiting for
+        },
+      );
+      /** The loader lifts at its normal time or when all three are ready, whichever is later, and at the cap regardless. It holds on the finished lockup meanwhile (the last step before this is the roles line, after which nothing moves). */
+      const lift = (s: LoaderStep, normalAt: number) => {
+        const plan = liftPlan({ now: clock(), normalAt, ready: { ...ready, graphics: drawnRef.current } });
+        if (plan === "lift") act(s);
+        else later(LIFT_POLL_MS, () => lift(s, normalAt));
+      };
 
       const act = (s: LoaderStep) => {
         switch (s.step) {
@@ -237,7 +255,10 @@ export function useLoader({ rootRef, engineRef, dataRef, cycleRef, onReadyRef, s
         }
         if (timers.isDisposed()) return;
         const shift = Math.max(0, at - LOADER.reveal);
-        for (const s of afterReveal) later(Math.max(0, s.at + shift - clock()), () => act(s));
+        for (const s of afterReveal) {
+          const normalAt = s.at + shift;
+          later(Math.max(0, normalAt - clock()), () => (s.step === "done" ? lift(s, normalAt) : act(s)));
+        }
       };
 
       for (const s of upToReveal) later(Math.max(0, s.at - clock()), () => act(s));
@@ -254,5 +275,5 @@ export function useLoader({ rootRef, engineRef, dataRef, cycleRef, onReadyRef, s
         delete window.__introT0;
       }, 0);
     };
-  }, [rootRef, engineRef, dataRef, cycleRef, onReadyRef, settled, captionUp]);
+  }, [rootRef, engineRef, dataRef, drawnRef, cycleRef, onReadyRef, settled, captionUp]);
 }

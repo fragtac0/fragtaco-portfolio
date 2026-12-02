@@ -32,8 +32,8 @@ export function introMode(s: {
  * When the loader will play it also records `window.__introT0` (performance.now()): the moment the
  * name's CSS animation starts, which the hero's JavaScript reads to join the timeline in progress.
  * Failsafe: the class locks scrolling, and the hero removes it at `done`, so a slow or failed bundle
- * would leave the page locked. A timer at INTRO_LOCK_MS (6.3 s: the loader's end plus the longest
- * reveal wait) removes it regardless and adds `intro-timeout`, which loader.css uses to show a
+ * would leave the page locked. A timer at INTRO_LOCK_MS (7.9 s: the loader's longest length, its end plus the longest reveal wait and the longest
+ * wait for the page behind it to be ready, and a poll) removes it regardless and adds `intro-timeout`, which loader.css uses to show a
  * finished hero (final lockup, blurred painting) until the hero's script takes over.
  */
 // The only values interpolated into the script are JSON.stringify of constants (the storage key and
