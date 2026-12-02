@@ -9,7 +9,7 @@ type PageLinkProps = Omit<LinkProps, "to" | "viewTransition"> & {
 
 /**
  * A link to another page that changes the page through `changePage` (the one owner of page changes),
- * with the one reveal from the centre of the screen. It is still an ordinary `<a href>`: without
+ * with the plain fade (lib/change-plan.ts). It is still an ordinary `<a href>`: without
  * JavaScript, or with a modified click (new tab, new window), the browser follows the address. Other
  * pages' code and data are preloaded when the pointer, focus or a finger reaches it, as with Remix's own link.
  * A plain click on a link to the page that is already open does nothing: no navigation, no page change, and

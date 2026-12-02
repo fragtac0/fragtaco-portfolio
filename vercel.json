@@ -45,7 +45,7 @@
       ]
     },
     {
-      "source": "/grounds/(.*)",
+      "source": "/brain/(.*)",
       "headers": [
         {
           "key": "Cross-Origin-Resource-Policy",

@@ -10,12 +10,12 @@ import type { WallEngine } from "./watching/wall-types";
 /**
  * The shelf engine lives as long as the page. Creating it only makes a canvas (no GL, no
  * three.js), so it is made on the client when the state is first set; the server has none.
- * The scene is built in idle time when the reading block comes near, and freed when the page
- * goes away. The free is deferred one tick so StrictMode's simulated unmount (cleanup, then the
+ * The scene is built in idle time when the reading box comes near (nothing is drawn: the box is a flat
+ * picture and the engine runs only inside an open layer), and freed when the page goes away. The free is deferred one tick so StrictMode's simulated unmount (cleanup, then the
  * same effect again) does not kill the engine.
  *
  * The wall engine follows the same lifecycle: made here on the client, prepared (GL context,
- * atlas, thumbnails) when the watching block comes near, freed when the page goes away. A tile
+ * atlas, thumbnails) when the watching box comes near, freed when the page goes away. A tile
  * the wall reports as picked reaches the watching scene through the channel.
  */
 export function useSceneEngines(books: SiteBook[], videos: SiteVideo[]) {
@@ -72,7 +72,7 @@ export function useSceneEngines(books: SiteBook[], videos: SiteVideo[]) {
     };
   }, [shelf, wall]);
 
-  // What a block's words and previews warm up: the scenes hook their prepare() here.
+  // What a box coming near warms up: the scenes' prepare(), and nothing that draws.
   const onBlockNear = useCallback(
     (kind: LayerKind) => {
       // without the context the scene needs, its fallback grid is shown and nothing is prepared

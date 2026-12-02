@@ -1,5 +1,3 @@
-import type { DockOptions, DrawnResult, FrameOptions } from "../layer/frame-box";
-import type { Frame } from "../layer/frame-math";
 import { blockPlan, sizeOfPlan, type BlockPlan } from "./wall-block";
 import type { LayoutTile, TileSize } from "./wall-math";
 
@@ -54,28 +52,6 @@ export type WallEngine = {
   thaw(instant?: boolean): void;
   /** The tile's current rectangle in viewport coordinates, or null when it is not in view. */
   rectOf(key: string): DOMRect | null;
-  /**
-   * Draws the open page's picture for the current window scaled to cover `frame` (CSS pixels in the window), centred, and nothing
-   * outside it; null draws the whole window as before. By default the canvas is placed at the frame (fixed); with
-   * `{ place: false }` the caller owns the canvas's place and size (it sits in its home box and scrolls with the page) and only
-   * the frame's size is used: a move is nothing, a new size is a resize, and switching `place` at the same size changes no
-   * picture. Never rebuilds the wall: a frame asked for while the loop runs is applied by the loop in the frame it draws, so the
-   * canvas's size and picture change together. Called while the loop is stopped it applies at once (the canvas keeps its old
-   * buffer until the next `start()`), so call it on a hidden or running wall. `place: false` while the wall is not docked is not supported (the pointer's place, `st.ox`/`st.oy`, is not kept up to date by a move that the caller makes).
-   */
-  setFrame(frame: Frame | null, opts?: FrameOptions): void;
-  /**
-   * Docked: the wall takes no pointer, wheel or key input (the canvas is out of the tab order and lets the pointer through) and
-   * draws at most 30 times a second, drifting as at rest; only a frame of a new size goes ahead of that (a move of the frame
-   * does not). `maxDpr` caps the drawing buffer's pixel ratio while docked. Not docked: as always.
-   */
-  setDocked(docked: boolean, opts?: DockOptions): void;
-  /**
-   * Resolves "drawn" after the first frame drawn with the current frame (at once if that has happened) and "stopped" when the
-   * wall stops, unmounts, is disposed, fails to draw or loses its context: it never hangs. Call it after `start()`; with no
-   * loop and nothing to draw it answers "stopped" at once.
-   */
-  whenDrawn(): Promise<DrawnResult>;
   /** Move the keyboard focus one tile: (1, 0) right, (0, 1) down. */
   focusNext(dx: number, dy: number): void;
   openFocused(): void;
@@ -157,9 +133,9 @@ export const createWallState = (): WallState => ({
 export type WallCtx = {
   canvas: HTMLCanvasElement;
   st: WallState;
-  /** The loop runs and the wall answers input (not docked). */
+  /** The loop runs and the wall answers input. */
   running: () => boolean;
-  /** The loop runs (docked or not): the window being resized still re-fits the wall. */
+  /** The loop runs: the window being resized still re-fits the wall. */
   live: () => boolean;
   /** How many videos the wall holds (the atlas's cells). */
   count: () => number;

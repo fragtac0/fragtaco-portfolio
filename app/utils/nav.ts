@@ -8,27 +8,33 @@ export function isHomeSectionId(value: string): value is HomeSectionId {
 const underPath = (pathname: string, base: string) =>
   pathname === base || pathname.startsWith(base + "/");
 
-/** Which dock tab a page belongs to: home on `/`, work on `/work`, under it (the two walls) and on `/experience`. */
+/** Which dock tab a page belongs to: home on `/`, work on `/work`, under it and on `/experience` (reached from the work page). */
 export function activeNavKey(pathname: string): NavigationKey | null {
   if (pathname === "/") return "home";
   if (underPath(pathname, "/work") || underPath(pathname, "/experience")) return "work";
   return null;
 }
 
+/**
+ * The tab the dock lights: the one of the page the router is moving to (`pendingPathname`: its pending location, null when nothing is pending), at once
+ * when a tab is pressed, so even a slow first load answers the press; the committed page's own tab otherwise, and when the pending page belongs to no tab.
+ * Only the light moves: `aria-current` stays on the committed page's tab (`tabCurrent`).
+ */
+export function litNavKey(pendingPathname: string | null, committed: NavigationKey | null): NavigationKey | null {
+  return pendingPathname === null ? committed : (activeNavKey(pendingPathname) ?? committed);
+}
+
 /** A tab's `aria-current`: "page" when the page is the tab's own address, "true" when the page only
- * belongs to the tab (the work tab on a wall or on /experience), nothing otherwise. */
+ * belongs to the tab (the work tab on /experience), nothing otherwise. */
 export function tabCurrent(href: string, pathname: string, isActive: boolean): "page" | "true" | undefined {
   if (pathname === href) return "page";
   return isActive ? "true" : undefined;
 }
 
-/** Round 5 linked the views as `/work?view=long`, `short` and `clients`: where each goes now (null: not a round 5 link). */
+/** Round 5 linked the views as `/work?view=long`, `short` and `clients`: since round 8 the work page is one page, so each goes to it (null: not a round 5 link). */
 export function legacyViewTarget(search: string): string | null {
   const view = new URLSearchParams(search).get("view");
-  if (view === "long") return "/work/long-form";
-  if (view === "short") return "/work/short-form";
-  if (view === "clients") return "/work";
-  return null;
+  return view === "long" || view === "short" || view === "clients" ? "/work" : null;
 }
 
 /** A path without its trailing slashes (the root stays `/`). */

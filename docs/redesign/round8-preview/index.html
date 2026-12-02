@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0e0d">
+<title>Work page previews, round 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@100..900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --ground: #0e0e0d;
+  --surface-1: #171716;
+  --line: rgba(253, 252, 230, 0.1);
+  --cream: #fdfce6;
+  --ink-1: rgba(253, 252, 230, 0.92);
+  --ink-2: rgba(253, 252, 230, 0.72);
+  --ink-3: rgba(253, 252, 230, 0.62);
+  --g: clamp(24px, 6.5vw, 96px);
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ground); }
+body { color: var(--ink-1); font: 400 15px/1.6 "IBM Plex Mono", monospace; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+main { max-width: 880px; padding: clamp(56px, 9vw, 112px) var(--g) 96px; }
+h1 { font: 900 clamp(46px, 4vw, 80px)/0.84 Doto, monospace; text-transform: uppercase; color: var(--ink-1); }
+.lead { margin-top: 24px; max-width: 52ch; color: var(--ink-2); }
+h2 { margin-top: 56px; font: 400 13px/1.4 "Space Mono", monospace; color: var(--ink-3); }
+.list { margin-top: 12px; border-top: 1px solid var(--line); }
+.list li { border-bottom: 1px solid var(--line); }
+.list a { display: grid; grid-template-columns: 2.5rem minmax(0, 11rem) minmax(0, 1fr); gap: 16px; align-items: baseline; min-height: 56px; padding: 16px 8px; transition: background-color 150ms ease-out; }
+.list b { font: 800 22px/1 Doto, monospace; }
+.list .name { color: var(--ink-1); }
+.list .what { color: var(--ink-2); font-size: 13px; }
+@media (hover: hover) { .list a:hover { background-color: var(--surface-1); } }
+.old a { min-height: 44px; padding: 10px 8px; }
+.old .name, .old b { color: var(--ink-3); }
+@media (max-width: 640px) { .list a { grid-template-columns: 2.5rem minmax(0, 1fr); } .list .what { grid-column: 2; } }
+@media (prefers-reduced-motion: reduce) { .list a { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Work page</h1>
+  <p class="lead">Round 8 previews. N, I and J are the current ones. Everything else was rejected or set aside and stays here as the record.</p>
+
+  <h2>Current, 2 December</h2>
+  <ul class="list">
+    <li><a href="home.html"><b>H</b><span class="name">Home, the brain</span><span class="what">A mockup of the home page's new section: a particle brain with branches to the shelf, the wall and two facts.</span></a></li>
+    <li><a href="n.html?bg=c1"><b>C1</b><span class="name">Grid, life</span><span class="what">The chosen page with the logo in characters. Background: Conway's game of life as a fine lace of thin marks.</span></a></li>
+    <li><a href="n.html?bg=c10"><b>C10</b><span class="name">Grid, sandpile</span><span class="what">Background: the abelian sandpile. Sand piles under the pointer, topples into diamonds and keeps dripping.</span></a></li>
+    <li><a href="n.html#home"><b>N</b><span class="name">The logo, both ways</span><span class="what">A stand-in home screen with the solid logo. Pick work, then home, in the dock to watch the move.</span></a></li>
+    <li><a href="i.html"><b>I</b><span class="name">Board</span><span class="what">The showreel, photo stamps and designation chips on a grid. Long form or short form shuffles the board, then shows a list.</span></a></li>
+    <li><a href="j.html"><b>J</b><span class="name">Map</span><span class="what">Three branches from the logo: featured work, clients, the showreel. Featured work zooms in and its dots grow into pictures.</span></a></li>
+  </ul>
+
+  <h2>Shelved on 2 December</h2>
+  <ul class="list old">
+    <li><a href="l.html?v=reel"><b>L</b><span class="name">Threads</span><span class="what">Orange threads from every card to one point, in three views.</span></a></li>
+    <li><a href="h.html"><b>H</b><span class="name">Stamps</span><span class="what">Three stamps, a camera along a dashed trail.</span></a></li>
+    <li><a href="k.html"><b>K</b><span class="name">Cut</span><span class="what">A small monitor and a timeline of clips.</span></a></li>
+  </ul>
+
+  <h2>Second set, 30 November: rejected</h2>
+  <ul class="list old">
+    <li><a href="e.html"><b>E</b><span class="name">Corridor</span><span class="what">Frames on two walls, the reel on the far wall.</span></a></li>
+    <li><a href="f.html"><b>F</b><span class="name">Titles</span><span class="what">Large condensed titles, one picture on hover.</span></a></li>
+    <li><a href="g.html"><b>G</b><span class="name">Split</span><span class="what">Words still on the left, work scrolling on the right.</span></a></li>
+  </ul>
+
+  <h2>First set, 29 November: rejected</h2>
+  <ul class="list old">
+    <li><a href="a.html"><b>A</b><span class="name">Index</span><span class="what">A list of every video.</span></a></li>
+    <li><a href="b.html"><b>B</b><span class="name">Channels</span><span class="what">Grouped by channel.</span></a></li>
+    <li><a href="c.html"><b>C</b><span class="name">Programme</span><span class="what">A printed programme.</span></a></li>
+    <li><a href="d.html"><b>D</b><span class="name">Gallery</span><span class="what">The reel in the middle, videos at the sides.</span></a></li>
+  </ul>
+</main>
+</body>
+</html>

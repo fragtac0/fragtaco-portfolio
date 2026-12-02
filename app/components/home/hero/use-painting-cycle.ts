@@ -15,11 +15,13 @@ import {
   paintingSrc,
   parseFocal,
   pickNext,
+  readRecentPaintings,
   RECENT_KEY,
   RECENT_LIMIT,
   type CycleEvent,
   type CyclePhase,
 } from "./painting-cycle";
+import { dropHome } from "../../../lib/home-data";
 import { prepareBitmap } from "./paint-bitmaps";
 import { recallPainting, rememberPainting } from "./painting-memory";
 import type { FoundPainting, OpenPlaceholder, PaintingCycle } from "./painting-cycle-type";
@@ -29,19 +31,9 @@ const PLACEHOLDER_FADE_MS = 400;
 /** A painting change: the liquid-glass sweep. */
 const SWAP_MS = 2800;
 
-/** Last painting ids shown this session, newest last. */
-function readRecent(): string[] {
-  try {
-    const parsed: unknown = JSON.parse(sessionStorage.getItem(RECENT_KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
 function remember(id: string) {
   try {
-    const next = [...readRecent().filter((r) => r !== id), id].slice(-RECENT_LIMIT);
+    const next = [...readRecentPaintings().filter((r) => r !== id), id].slice(-RECENT_LIMIT);
     sessionStorage.setItem(RECENT_KEY, JSON.stringify(next));
   } catch {
     /* storage blocked: the pick still applies to this visit */
@@ -159,7 +151,7 @@ export function usePaintingCycle({
       rememberPainting(p.id, img);
     };
     const preloadNext = () => {
-      np = pickNext(order, oi, readRecent(), ids);
+      np = pickNext(order, oi, readRecentPaintings(), ids);
       nextImg = loadPainting(srcAt(np));
     };
     const scheduleNext = (ms = nextDelayMs()) => {
@@ -178,7 +170,7 @@ export function usePaintingCycle({
       oi = np;
       // a painting that fails to load is skipped for the one after it
       for (let t = 0; !img && t < n - 1; t++) {
-        oi = pickNext(order, oi, readRecent(), ids);
+        oi = pickNext(order, oi, readRecentPaintings(), ids);
         img = await loadPainting(srcAt(oi));
         if (timers.isDisposed()) return;
       }
@@ -206,6 +198,9 @@ export function usePaintingCycle({
       return loadPainting(firstSrc(await whenWebpKnown()));
     };
     const firstLoaded: PaintingCycle["firstLoaded"] = async (first, maxWait, maxTries) => {
+      // the first painting that will not load (its file is gone) says the home content kept for the next arrival is older than the files: it is dropped
+      // so the next arrival asks the server; this arrival moves on to the next painting below (a failed one is skipped, as the cycle skips later ones)
+      if (!memory) void Promise.resolve(first).then((img) => (img ? undefined : dropHome()));
       for (let t = 0, k = nextRevealTry(t, n, maxTries); k !== null; k = nextRevealTry(++t, n, maxTries)) {
         const pending = k === 0 ? first : loadPainting(srcAt(k));
         const img = Number.isFinite(maxWait) ? await atMost(pending, maxWait) : await pending;

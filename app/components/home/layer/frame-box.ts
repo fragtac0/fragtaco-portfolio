@@ -37,9 +37,9 @@ export type FrameOptions = {
    * nothing to the canvas's style, takes only the frame's SIZE (the picture is computed from it) and a move of the frame is nothing.
    * Switching between the two at the same size changes the style only, never the picture.
    *
-   * Not supported: an undocked scene with `place: false`. An unplaced frame does not follow where the canvas is: a move of it is nothing,
+   * Not supported: a scene that answers the pointer with `place: false`. An unplaced frame does not follow where the canvas is: a move of it is nothing,
    * and the wall's pointer mapping (`st.ox`, `st.oy`) keeps the frame's corner from the last resize, so a scene that answers the pointer
-   * would map it from a stale place. Use it while docked (no pointer input), and give an undocked scene a placed frame or none.
+   * would map it from a stale place. Give a scene that answers the pointer a placed frame or none.
    */
   place?: boolean;
   /**
@@ -59,12 +59,6 @@ export type FrameOptions = {
    * page (one that does). A move at 0 for the frame's own size is the same as none.
    */
   move?: FrameMove;
-};
-
-/** How a scene is docked (`setDocked`). */
-export type DockOptions = {
-  /** Draw at no more than this many device pixels per CSS pixel while docked (default: today's, the screen's up to 2 for the wall and 1.75 for the shelf). */
-  maxDpr?: number;
 };
 
 export type FrameBox = {

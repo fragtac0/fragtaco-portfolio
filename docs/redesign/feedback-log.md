@@ -2,7 +2,7 @@
 
 Every round of feedback on the home page redesign, what changed in response, and what is still open. Each round lists the requests as given, then what the next mockup did about them. Newest round is at the bottom.
 
-**Status (2026-11-18):** the home page redesign (R24 to R30), the round 5 polish pass and work page (R31 to R39), round 6 (R40 to R46) and round 7 (R47 to R57: assets, bugs, the shared page change and grounds, the portfolio and walls, the shelves, the new My experience map, the wide-edged page change, the live home boxes, the cheaper finished arrival, the second look and the whole-branch fixes) are all built. Round 7 is eleven stacked pull requests (#23 to #33 on top of round 6's #22) and nothing is merged. It runs as a Vercel preview behind sign-in; the public link https://fragtaco-portfolio.vercel.app still shows the old version. Task 32 (the page change's edge look, the hero painting's liquid at 150%, picked from the eleventh preview) is built (R58, PR #33, reviewed and fixed). The modern web pass (R59, Tasks 33 to 36: the fonts from the site itself, security headers and a content policy, cache lifetimes for the pictures, a sweep for old code patterns) is built and measured and goes up as one pull request on top of #33; see [The modern web pass: final status](#the-modern-web-pass-final-status-18-november-2026). Still to come, in the order set on 17 November: main and the public link, the git tidy-up and the case study (the coordinator's); see also [Round 7: final status](#round-7-final-status-17-november-2026). Earlier, round 6's [final status](#round-6-final-status-13-november-2026) and round 5's [audit](audit-2026-11-11.md), [design outline](../superpowers/specs/2026-11-11-polish-and-work-page-design.md) and [build plan](../superpowers/plans/2026-11-11-polish-and-work-page.md) record the work before it.
+**Status (2026-11-18):** released. The home page redesign (R24 to R30), the round 5 polish pass and work page (R31 to R39), round 6 (R40 to R46), round 7 (R47 to R58: assets, bugs, the shared page change and grounds, the portfolio and walls, the shelves, the new My experience map, the wide-edged page change, the live home boxes, the cheaper finished arrival, the second look, the whole-branch fixes and the page change's edge look) and the modern web pass (R59, Tasks 33 to 36) are built, and on 18 November the whole stack of 34 pull requests (#1 to #34) was merged into `main` and the site was deployed to production at https://fragtaco-portfolio.vercel.app; see [Release (18 November 2026)](#release-18-november-2026) at the end. The final-status sections below are snapshots written on their own dates, before the merge: where they say nothing is merged, that the public link still shows the old version, or that a step is still to come, the Release section supersedes them. The story of all the rounds is in [the case study](../case-study.md). Earlier, round 6's [final status](#round-6-final-status-13-november-2026) and round 5's [audit](audit-2026-11-11.md), [design outline](../superpowers/specs/2026-11-11-polish-and-work-page-design.md) and [build plan](../superpowers/plans/2026-11-11-polish-and-work-page.md) record the work before it.
 
 ## Contents
 
@@ -16,7 +16,9 @@ Every round of feedback on the home page redesign, what changed in response, and
    - [Round 6: final status](#round-6-final-status-13-november-2026) (at the end)
    - [Round 7: feedback on the round 6 build](#round-7-feedback-on-the-round-6-build-2026-11-12) (at the end)
    - [Round 7: final status](#round-7-final-status-17-november-2026) (near the end)
-   - [The modern web pass: final status](#the-modern-web-pass-final-status-18-november-2026) (at the very end)
+   - [The modern web pass: final status](#the-modern-web-pass-final-status-18-november-2026) (near the end)
+   - [Release (18 November 2026)](#release-18-november-2026) (at the very end)
+   - [Round 8: the work page, redone as one simple page](#round-8-the-work-page-redone-as-one-simple-page-2026-11-29) (at the very end)
 7. [Decisions so far](#decisions-so-far)
 8. [Open questions](#open-questions)
 9. [Later, not now](#later-not-now)
@@ -822,6 +824,8 @@ The standing rule holds through the pass: polish must not change the look. Every
 
 ## Round 7: final status (17 November 2026)
 
+*Written on 17 November, before the release. Its statements that nothing is merged and that the main branch and the public link are still to come were true then; see [Release (18 November 2026)](#release-18-november-2026).*
+
 Round 7 is built, reviewed and joined into one branch. This section is the summary for someone who has not followed the build. It was written after the whole-branch review and its fix wave (R57.1) and before Task 32 (the page change's edge look that Aditya picked from the eleventh preview) and the modern web pass, so neither is in it; both are built since (Task 32 as R58 and PR #33, see the Build section; the pass in [The modern web pass: final status](#the-modern-web-pass-final-status-18-november-2026) below).
 
 **Where it is**
@@ -990,6 +994,8 @@ When this section was written: Task 32, then the modern web pass, then main and 
 
 ## The modern web pass: final status (18 November 2026)
 
+*Written on 18 November, before the release. Its statements that nothing is merged and that the release is still to come were true then; see [Release (18 November 2026)](#release-18-november-2026).*
+
 This is the summary for someone who has not followed the build. On 16 November he asked for three things, using the Modern Web Guidance skill: modernize legacy code, perform a security audit and suggest improvements, improve performance. On 17 November he answered "All together": the pass is done before the release, in one push, and the security fixes are applied on the coordinator's judgment and reported to him. The pass is built (R59, Tasks 33 to 36, branch `r7/r59-web-pass`) and goes up as one pull request on top of #33 (Task 32's). Nothing is merged and the public link still shows the old site. The look did not change: pictures before and after each task are the same (the home picks its painting at random; Tasks 33 and 34 tracked pictures of the home and My experience only, Tasks 35 and 36 of all five pages at three sizes). On the production build `yarn typecheck`, `yarn lint` and `yarn build` are clean and `yarn test` passes 2,561 tests in 187 files (round 7 ended at 2,476 in 174).
 
 The full write-ups are `security-audit-2026-11.md`, `performance-2026-11.md` and `modernize-2026-11.md` in this folder; the records (every number below) are in `compare/web-pass/`.
@@ -1030,3 +1036,429 @@ The full write-ups are `security-audit-2026-11.md`, `performance-2026-11.md` and
 **Next**
 
 The pass goes up as one pull request on top of #33. After it, in the order he set on 17 November: main and the public link (the release), the git tidy-up and the case study; all three are the coordinator's. The list above is what only he can do.
+
+## Release (18 November 2026)
+
+**What happened**
+
+- The modern web pass (Tasks 33 to 36, pull request #34) finished on 18 November.
+- Before the merge, commit `daac826` (R59.5) replaced the local folder path with `<repo>` in five `vitest.out` record files under `compare/web-pass/` (nothing else changed).
+- All 34 pull requests (the stack from `redesign/home` up to `r7/r59-web-pass`) were retargeted to `main` first, so GitHub shows all 34 as merged. The whole stack was then merged into `main` with one merge commit, `bb7198a`, "Release: the redesigned site (rounds 1 to 7 and the modern web pass)". `main` had one separate commit (`6ece176`, an edit to `README.md` only); the merge takes the stack's `README.md`.
+- The 35 merged branches were deleted on GitHub and locally; `main` is the only branch. No commit history was rewritten and nothing was force-pushed.
+- The site was deployed to production with the Vercel CLI from `main` and is live at https://fragtaco-portfolio.vercel.app.
+
+**Checks on the live site right after the deploy**
+
+- `/`, `/work` and `/experience` answer 200 and an unknown path answers 404.
+- The headers are present: `Content-Security-Policy` with a nonce and `strict-dynamic`, Trusted Types as report-only, `Strict-Transport-Security` for two years with `includeSubDomains` and `preload`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin-allow-popups` and `Reporting-Endpoints`.
+- A painting under `/paintings/` is served with `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`.
+- The page loads no Google Fonts host.
+- The home and the experience page loaded in a real browser with no console errors.
+
+**Settings**
+
+- The Vercel project has no environment variables set, so the page-view counter runs at its baseline (the code handles this: `app/lib/page-views.server.ts`). Setting `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` is the owner's job; the other items only he can do are in [The modern web pass: final status](#the-modern-web-pass-final-status-18-november-2026) and [the security audit](security-audit-2026-11.md).
+- Deploys are made by hand with the Vercel CLI, on the owner's go-ahead; as observed on 18 November 2026 there are no automatic deploys from GitHub.
+
+**Documentation after the release.** The README was rewritten for the released site, [the case study](../case-study.md) was written, and the index of this folder was brought up to date.
+
+**Next**
+
+A change to the list of hero paintings, waiting for the owner's signal.
+
+## Round 8: the work page, redone as one simple page (2026-11-29)
+
+Given on 29 November, after the release. The quotes below keep his spelling. This round redoes the work page only; the home page stays as released.
+
+**Asked for**
+
+- "We have to redo the whole work page. We need to make it into a linear one page with all the necessary links in a nice designed fashion so that it's easier for anyone to click and view the video."
+- "I will also add a 1 min Work Show reel so that becomes a major highlight"
+- "For all YT videos, I want to take out views as well for that video."
+- "I want you to come up with 3 page layouts with some good design without any heavy animations."
+- "The current website, lags heavily with glichtes on webkit so need to avoid that but work page needs to become nice and simple with a hevaier focus on good layout, typography and design."
+- "You can keep the my experience tab as it is but remove the LF SF and my experience sub section on the nav bar."
+- On https://alimdesigner.com/#works: "We can show the show reel in the middle and all other videos on the sides so make this as a 4th layout."
+- "We kepe the home page as a great one and the work page a simple no braine"
+
+**Readings and calls made for the previews**
+
+These are the builder's calls, open to his correction.
+
+- "Take out views" is read as: fetch each video's view count and show it next to the video.
+- The dock's second row (long form, short form, my experience) goes, so the experience link moves into the dock's one remaining row: home, work, experience.
+- The showreel does not exist yet, so its slot shows a stand-in picture (a thumbnail of one of the long videos) with a play button until the reel arrives.
+- Every video links straight to YouTube and opens in a new tab.
+- Shorts stay as the 35 placeholders (12 tiles shown, with the line "35 shorts, links to come").
+- The five real channels from the long form list stand in for the placeholder client list.
+- All view counts are shown, including very low ones (the lowest are 77 and 402). Hiding counts under a threshold is an option if he prefers.
+
+**The data**
+
+Views, lengths and subscriber counts were read from YouTube with yt-dlp on 29 November 2026 and are in `round8-preview/data.js`: 21 long videos with 2,172,291 views in total, across 5 channels.
+
+| Channel | Videos | Views |
+| --- | --- | --- |
+| Roshan Kotla | 4 | 994,167 |
+| SCALER | 3 | 646,601 |
+| Bharat in Germany! | 5 | 440,909 |
+| All Risk is Creative | 7 | 89,846 |
+| Samder Khangarot | 2 | 768 |
+
+**Fixed across the four previews**
+
+So that he compares layout only, everything else is the same in all four.
+
+- The look: the site's dark ground and cream text, orange only on the reel's play button, Space Grotesk for headings and text, Space Mono for numbers and labels, one corner radius, no shadows or glass.
+- The WebKit rules: no `backdrop-filter`, `filter`, blend mode, mask, canvas, scroll listener, scroll-driven or entrance animation. Hover, focus and press feedback only. Thumbnails are loaded from YouTube at view time and never stored in the repo.
+
+**The four layouts**
+
+- **A, Index.** A list led by type. A large "Selected work" heading, the intro and three totals on the left, the reel poster on the right. Then every long video as one row (a small picture, title, channel, year, length, views), most watched first, with shorts, channels and tools below.
+- **B, Channels.** Cards grouped by channel, each group under a channel label that stays in view while its cards scroll past (sticky).
+- **C, Programme.** A full-width reel at the top, then the three most watched with big view numbers, the full list, and a side index that lists the sections.
+- **D, Gallery.** A still version of the reference site: the reel in the middle and six videos on each side, folded back like two wings. Below it, the full list.
+
+**Where they are**
+
+`docs/redesign/round8-preview/`: `index.html` (a chooser), `a.html` to `d.html` and `data.js`. View them with `python3 -m http.server 5190 --directory docs/redesign`, then open `/round8-preview/`. The small A B C D switcher at the top right is review tooling, not part of the design.
+
+**Skills installed**
+
+On 29 November, at his request, and read before use: ui-ux-pro-max, emil-design-eng, web-design-guidelines, and Jakub Krehel's better-typography, better-layout, better-ui, better-interface, better-colors, better-accessibility, better-motion, better-writing, interface-review, variant and explain-interface. The taste skill was already installed.
+
+**The owner's verdict on the first four (30 November)**
+
+His words, again with his spelling kept:
+
+- "the 4th layout should be soethinglike this / the first 3 are not good."
+- "I don't want to show them by channels / They are more liek those works which are my best and well run not everything I ahve / SO long form short form can be the two categories / but I liekt he layout in the video more"
+- "COme up with somethjing else as well I hate all 4 you made. / It should be simple but with good typography"
+
+He sent a screen recording of the reference site. It is a light, nearly empty page. Frames hang on the left and right walls of a corridor and recede to one frame on the far wall. Scrolling walks forward, and clicking a frame steps up to it. A small breadcrumb sits at the top left and a pill nav at the bottom. A copy of the recording is kept only in the git-ignored local folder.
+
+What changed in response (the builder's readings, open to his correction):
+
+- A selection instead of everything: the 8 most viewed long videos and 8 shorts, as stand-ins until he names his picks.
+- Two categories only, "Long form" and "Short form".
+- No channel grouping, no channel stats, no totals row and no tools list. Far less text.
+- One type family, Archivo with its width axis, in place of Space Grotesk with Space Mono.
+- A light and dark switch in the review bar of each preview.
+- `a.html` to `d.html` stay in the folder as the rejected first set.
+
+**The second set (30 November)**
+
+- **E, Corridor.** The layout in his recording. Long form hangs on the left wall, short form on the right wall and the showreel on the far wall. Scrolling walks forward by moving one layer. Clicking a frame turns it to face the reader with its title, views and a "Watch on YouTube" link; Esc or scrolling steps back. A "View as list" switch changes to a flat list, and the flat list is used automatically under 820px and under reduced motion. This is the one preview that moves. It is transform-only on a handful of layers, with no blur, canvas or filter, and it has not been tested in Safari or any WebKit browser yet.
+- **F, Titles.** The page is almost only type: the titles in large condensed capitals, with the views at the left of each row. One picture appears at the bottom right for the row under the pointer; on touch screens and under 1100px each row has its own small picture. The reel is a wide strip on top, and short form is a row of tiles.
+- **G, Split.** "Work" and the two category links stand still on the left (plain CSS sticky), with the reel control at the bottom of that column. The reel and the videos scroll past large on the right: the first two at full column width and the rest two across.
+
+Checks made so far: each of E, F and G loaded in a Chromium browser at 1440 by 900 and at 375 wide with no console errors and no sideways scroll. E's walk and step up were exercised by script. Nothing was checked in Safari or Firefox, at tablet width or at 1920.
+
+**The owner's verdict on the second set (30 November, later)**
+
+His words, with his spelling kept:
+
+- "I hate all of them - the thumbnails are too big, it feels too much in your face."
+- "I want you to ideate properly before understadning the job."
+- "Additionally, I want to highlight the fact that I am not just an editor but more of a swiss knife kinda guy who can shoot, edit, write, ideate, from concept to publish (worsding dhould be better)"
+- "Addint gimages as visual references and one website for another format: https://jackiezhang.co.za/ / Don't copy the website , understand the flow and see if we can do it better."
+- "One website idea I want in terms of stamps. / 3 stamps plus typography / One main stamp for the showreel / And then 2 stamps for lf and sf. / Figure out motion between these."
+- "The collage I have added in the firts 2 photos can have the show reel and all the main info up at first / For that layout, ther eis no scroll / At the center would be all the things / Around it will come the clients I work with (around it horinzontally or certically) and on the other side has the button or something to the experience page. / This is not a layout which is good but just and idea, you can reject it and make something which is better for UX."
+- "Also the color palette, typefaces should not deviate from anithing / IF we are usign a set of fonts for the home page, I want the same everywhere."
+- "https://github.com/jpoindexter/typography-skills / Install this skill to understand typography bettr."
+- "I want 3-4 more layouts, I reject everything before this. / Use a random image for the showreel as palceholder."
+- "1 - Stamp Layout which has motion and camera movements slightly without ha,pering permance with tracing lines etc https://www.francobollimontilessini.com/ / 2. Grid layout like images. / 3. Mind map layout but it should look empty with some particle effects as well. / 4. Your own after idaeting yourself"
+
+He attached four pictures: a poster of large type broken into fragments with small pictures between them; a poster on a visible grid of cells with pictures and type snapped to it; a mind map poster of small pictures joined by thin lines to a centre; and a block of three perforated stamps. Copies are kept only in the git-ignored local folder.
+
+What was looked at before designing:
+
+- The two sites. The first is one long desk: who he is and what he believes, then the work as small tilted cards on a mat, then about, then contact. Everything is a small object and nothing fills the screen. The second is a large surface of stamps; a camera travels from one stamp to the next along a dashed trail, each stamp has two giant words around it, and an "all" view lays every stamp out as a sheet.
+- The live home page: Doto in heavy capitals for display, IBM Plex Mono for running text, Space Mono for labels, cream on a warm charcoal ground with a faint dot screen, and orange only as an accent.
+- The typography skills he named were read before use and installed (21 skills, plain text, no scripts run).
+
+What changed in response (the builder's readings, open to his correction):
+
+- All seven earlier previews are rejected. `a.html` to `g.html` stay in the folder as the record.
+- The home page's fonts and colours exactly, dark only. Archivo and the light theme are gone.
+- Small pictures. No video picture is wider than 200px on a 1440px screen, and the showreel is at most about a third of the width. Pictures are grey and a little dim until pointed at, then full colour, so loud thumbnails stop shouting.
+- More than half of the first screen is empty ground in every layout.
+- His point that he is more than an editor is on every page, with a different wording on each so he can choose: "Idea to upload.", "Not just the edit. The whole video.", "Idea, script, camera, cut, upload. One person." and "Concept to publish." The five steps are always Ideate, Write, Shoot, Edit, Publish.
+- The clients are the five channel names as text, and every layout has a link to the experience page.
+- The showreel's picture is a random photograph, loaded when the page is viewed and never stored.
+
+**The third set (30 November)**
+
+- **H, Stamps.** His idea. The page opens on a block of three stamps beside the headline: long form and short form on top and the showreel as the wide main stamp, with a postmark. The face value printed on each video's stamp is its view count. Scrolling moves a camera over a larger surface along a dashed trail, with a small dot riding the trail: the sheet, a sheet of eight long form stamps, a row of eight short form stamps, and a postcard with the clients as the address lines and a stamp that links to the experience page. Picking the long form or short form stamp travels there.
+- **I, Collage.** His two posters. One screen with no scroll: a visible grid of sixteen by sixteen cells, the sentence "Not just the edit. The whole video." broken across it in two fragments, the showreel in the middle, long videos as small landscape tiles and shorts as small portrait tiles, so the shape tells the two apart. The clients run along one row above the centre and the experience link is an inverted cell on the other side. Pointing at a small tile shows it in the middle frame with its title and views.
+- **J, Map.** His mind map. One screen with no scroll: the showreel at the centre, thin lines to the five things he does, to long form and short form with their eight small nodes each, to the clients and to the experience page. Small orange pulses run along the lines and a few motes drift, drawn on one small canvas at thirty frames a second and stopped when the tab is hidden or reduced motion is asked for.
+- **K, Cut.** The builder's own. The page is an edit: a small monitor and a timeline with three tracks (reel, long form, short form). Each long video is a clip whose length follows its views. Moving along the timeline shows the clip under the playhead in the monitor; clicking it opens the video. Above the tracks, the five steps of a video sit in a row with a long bracket under all five, "what I do", and a short one under Edit alone, "what an editor does".
+
+Checks made on the third set: each of H, I, J and K loaded in a Chromium browser at 1440 by 900, 1280 by 720 and 375 wide with no errors and no sideways scroll, and the pictures all loaded. In H the camera was moved to each of the four stations by script and a stamp was pointed at. In I and K a small tile and a clip were pointed at and the middle frame and the monitor followed. J ran at the screen's full frame rate with its pulses and motes on. Not checked: Safari or any WebKit browser, Firefox, a real phone, tablet width and 1920. H and J are the two that move, so those two need the Safari and iPhone look most.
+
+**The owner's verdict on the third set (30 November, night)**
+
+His words, with his spelling kept:
+
+- "I like I and J"
+- "But Mind Map needs to be more dense / It starts out with titles / Showreel middle / What I do - is not eneded and the five words are very unprofessional - need to use proper words / LF / SF / Clients"
+- "Then when I Click on the last three, then we zoom into long form, short form, clients, and then you display those. In the zoom out version, they should just look like a bunch of particles, blinking or having some kind of a motion around long form. Long form should also get like some sort of a bubble. Then it zooms into that. Then you can see all the long form videos. Then it zooms into short form, and then you can see all the short form videos. All the motion needs to be simple, not too quick, not too long, but like a very simple and easy motion as well."
+- "So fix the mind map which you already made depending on the above feedback. Ask questions again. I am asking you again and again to ask questions to make sure we have a right direction before we proceed ahead. And then make one more with the other effect, like the reference image I have attached."
+- "For the collage one, what I want you to do is we need to start with show reel, long form, clients, brand, and all those things. Show reel can be in the middle, and all these other things can appear as text, and add placeholder images or just use like my editing stack. Then once I click on long form, the page doesn't change. It's just that items rearrange themselves. Like there are text animations, pop-in animations, scale in, fade in, whatever looks good. And then let's say if I click on long form, then the long form videos come up. If I click on short form, then the short form videos come up, and something like that. So we need a one main page, then one main page, and then once I click on it, we need three stages: one for long form, one for short form, and one for clients as well, and one also like a mechanism to come back again. Motion needs to be smoother, easier, without any problems."
+
+He attached one more picture: a poster of small cards scattered over the sheet, with a thin red thread curving from every card to the head of a figure at the lower right, and a very large title across the bottom. A copy is kept only in the git-ignored local folder.
+
+Questions asked before building, and his answers:
+
+- The five words. Asked whether to keep them with craft words, keep them with role words, or remove the branch. His answer: "Role Words but they should look exactly like branches / Branches are only for LF SF and Clients / My expreince is seaprate and reach out is also seaprate again no branches". Asked once more to be sure, he chose: plain text near the showreel with no lines; lines only to long form, short form and clients; "My experience" and "Reach out" as separate buttons with no lines. The words are Creative Director, Writer, Cinematographer, Editor, Publisher.
+- What "brand" means on the collage's first screen. His answer: the same as clients. So there are three stages.
+- Where the threads run to in the thread version (the showreel, a cut-out photo of him, or the big title). His answer: "Do all 3 and make seaprate viewing for this / I want to see all three and again using orange threads as per the wbesite".
+- What a client shows when clients is opened. His answer: the name and a link to the channel.
+- How many videos appear when long form or short form is opened. His answer: everything (all 21 long videos and all 35 shorts). This replaces the earlier reading of 8 picks each.
+
+What changes in response:
+
+- H (stamps) and K (cut) are not taken further. They stay in the folder as the record.
+- **J, Map, reworked.** The first screen is titles only: the showreel in the middle, the role words as a line of plain text, and three bubbles joined to the showreel by a line each. A cloud of small blinking particles drifts round each bubble, one per item, shaped like what it stands for. Clicking a bubble zooms into it and its items appear round it: 21 long videos, 35 shorts or 5 clients. Back, Esc and the browser's Back return to the map.
+- **I, Collage, reworked.** The first screen has the showreel in the middle and the three words LONG FORM, SHORT FORM and CLIENTS as the big type, with his tools and a few small pictures in the cells. Clicking a word does not change the page: the word stays or moves to the top, the showreel shrinks into a small monitor at the side, and that stage's tiles pop into the grid. There is a Back cell, and each stage links to the other two.
+- **L, Threads, new.** The thread poster as a page, with orange threads, in three views: the threads run to the showreel, to a stand-in figure, or to the big title. It opens into the same three stages by zooming.
+- Motion in all three: one ease, about two thirds of a second for a change, transform and opacity only, instant under reduced motion. The stage is kept in the address so the browser's Back works.
+- The client channel addresses were read from YouTube on 30 November.
+
+Checks made on this pass: I, J and L (all three views) loaded in a Chromium browser at 1440 by 900, 1280 by 720 and 375 wide with no errors and no sideways scroll. In each, the first screen was looked at, every stage was opened (by a click, and by loading its address), a video was pointed at, and Esc returned to the first screen with the address cleared. J and L ran at the screen's full frame rate with the browser pane in view. Not checked: Safari or any WebKit browser, Firefox, a real phone, tablet width, 1920, and how the moves feel by hand, since they were triggered by script. One note on measuring: with the browser pane hidden, a page that draws on a canvas is slowed to a couple of frames a second by the browser itself; the numbers above were taken with the pane in view.
+
+**The owner's next brief (2 December)**
+
+His words, with his spelling kept. He attached a short video of a colourful pattern of cells (squares, circles, crosses and hatches) that grows and dies like a cellular automaton; frames of it are kept only in the git-ignored local folder.
+
+- "Shelf all other but keep the mind map and the board one for now (chnages to come)."
+- "I want something of an ASCII art now. / Something like this but it follows the cursor of the person without being too distracitve / We replicate conways's game of life on a macro scale so that the liens which form are very thin but creative."
+- "On top of this while this runs on the backgroudn very subtly / https://niinale.com/ / I want something like this but in our dark theme. / The top section + the feature work section. / The feature work section is too big in this - rather than having 2 in a row - we should have 3-4 in a row with thumbnails / For short form their can be 8-9 in a row, all should be in those margins and grids / At the top instead of Nina, will be my name / and I want that text animation as well of perioid decoding"
+- His line for the changing words: "I am a video editor / I am a social media manager / I am a graphics designer / I am a videographer / I am a motion graphic designer / I am a creator". "I need something like this replacing nina's words"
+- "The ASCII animation can be 2 options for preview / One is a sun but very similar style to Nina's / other one is the Fragtaco logo but it's revealed and hideen by a mtoin of ascii patterns / Let's come up with a good concept for this as prioirty 1"
+- "For the board, I want the stamp effect" and, of the same six lines: "you can remove 'I am a' from this and then keep pills/chips/boxe of texts something which goes witht he site for Long Form, SHort Form - / People can click on those and then a shuffle animation happens and onyl then you reveal the long form videos as a list. / Same for short form / On the main screen for the board, you can have the showreel, cutouts of my imagesm the desginations, and the links to LF and SF"
+- "For the mind map. / Everything branches out from the logo / One line to LF / One to SF / One to Client List / One to show reel. / LF AND SF on one side / Client list on other side / Showreel below the logo / Above the logo comes the desingations in the Nina style / We can keep the Fragtaco placement and logo from the home page meaning that the logo stays in the exact same place but the background around it changes for the work page. / Then LF and SF have sub branches into small dots which scale in only when you click on them. / Slight zoom in animation for that / Actually replace LF and SF with featured work so there are just 3 branches in total"
+- "Again ask questions before starting"
+
+Questions asked before building, and his answers:
+
+- How the top line reads on the new page. His answer: "Hey I am Aditya, a ..." with the last words changing through the six designations.
+- What goes in the featured grid. His answer: a selection, with a "Show all" control (8 long videos and 18 shorts first, the rest opened in place).
+- The colour of the game of life cells. His answer: thin cream lines with a hint of orange (cells born at the cursor are orange for a moment).
+- Where the background pattern lives. His answer: the whole page.
+- Which things on the board become stamps. His answer: "only photos - show reel plays in a rounded contrainer".
+- What a row of the board's list shows. His answer: a small picture, the title and the views.
+- What a dot on the mind map is. His answer: the dots grow into pictures.
+- What stands in for his cut-out photos. His answer: grey stand-ins; he sends photos later.
+
+What changes in response:
+
+- L (threads), H (stamps) and K (cut) are shelved. They stay in the folder as the record.
+- **N, Grid, new (first priority).** After the reference site, in the home page's dark theme: a framed column with hairlines and small crosshair marks; a top section with a small animation, the line "Hey I am Aditya, a video editor." whose last words decode into the next designation every few seconds, and one comment line; then "Featured work" in ruled cells, four long videos in a row with the showreel as the first, larger cell, and nine shorts in a row, each group with "Show all". Two views of the top animation: a pixel sun (`?a=sun`) and the FragTaco logo revealed and hidden by sweeping characters (`?a=logo`). Behind the whole page, Conway's game of life on large cells, drawn only as hairline squares, circles and crosses, born where the cursor goes, orange for a moment and then cream. The builder's calls here: the showreel is the first cell of the grid, the comment line reads "Concept to publish, one person", and the clients and the two links close the page.
+- **I, the board, reworked.** The first screen has his name, the showreel in a rounded container, three perforated stamps for his photos (grey stand-ins), the six designations as chips, and two large chips for long form and short form (a smaller one for clients is kept from the last pass; he did not ask for it this time). Picking one shuffles everything on the board like cards and only then shows the list: rows with a small picture, the title and the views.
+- **J, the map, reworked.** The FragTaco logo is the centre, in the same place and size as on the home page, with the decoding line above it. Three branches: featured work on the left, clients on the right, the showreel below. Picking featured work zooms in slightly, grows two sub branches for long form and short form, and small dots scale in and then grow into pictures. Clients opens the same way on the other side.
+- The designations replace the five role words chosen on 30 November.
+
+Checks made on this pass: N (both views), I and J loaded in a Chromium browser at 1440 by 900, 1280 by 720 and 375 wide with no errors and no sideways scroll. On N the sun, the logo in characters, the decoding line, the background cells born under the pointer, and the grid with its ruled cells were looked at; "Show all" was checked by the builder's script. On I the shuffle was caught half way and the long form and short form lists opened; Esc returned to the first screen. On J featured work and clients opened and closed. N ran at the screen's full frame rate with its tab in front, and its drawing took about a quarter of a millisecond a frame. Not checked: Safari or any WebKit browser, Firefox, a real phone, tablet width, 1920, and how the moves feel by hand. The logo view of N was unreadable in the first build and was redone as a proper character rendering of the logo.
+
+**The owner's verdict on N (2 December, later)**
+
+His words, with his spelling kept:
+
+- "WE do N2 but there needs to be a good animation as both home page adn work page have the logos"
+- "The expeirence button should be on tht top / And the top section should be less hight."
+- "Before you start the actual work, give me some variation for the game of life. / Current one can be C1 / C2 can be lines which trace out and follow / C3 can be something else than GoL which have a repeating pattern which fades away."
+- "Also the side margins can be a bit more like Nina's website so that the content is not very zoomed in / Let's do perviews first"
+
+Questions asked, and his answers:
+
+- What the logo's animation should do (a hand over from the home page, a richer loop, or both). His answer: "Figure out a good 2 way interaction so that it can go from the solid version on home papget o work page and then back as well".
+- Which idea to preview for C3. His answer: "Something liek GoL, mathermatical pattern, give me text options befor previews". Four were offered in words: Rule 90 triangles, Langton's ant, Brian's Brain, and wave rings. His answer: "Do both C and D and shoe mw" (Brian's Brain and wave rings).
+
+What changes in response, on N only:
+
+- The logo view is the page; the sun is removed.
+- Four backgrounds to compare, by `?bg=`: C1 the game of life as built; C2 thin lines that start at the pointer and follow it along the grid in right-angle steps, fading behind; C3 the automaton called Brian's Brain, small sparks that glide in straight lines with a fading tail; C4 rings that spread from where the pointer stops and light a repeating pattern of marks where they cross.
+- The logo both ways: a stand-in for the home page holds the solid logo in the home page's place; going to work, the ground changes, the logo moves up and one sweep turns it from solid into characters; going home is the reverse. On the work page the character logo now holds steady with a soft band passing through it, where before it hid and returned in a loop.
+- The top section is shorter, the experience button is at the top beside the breadcrumb, and the column is narrower with more padding in the cells.
+
+Checks made on these previews: N loaded in a Chromium browser at 1440 by 900, 1280 by 720 and 375 wide with no errors and no sideways scroll. Each of the four backgrounds was watched for five seconds with the pointer moved by script; C1, C2 and C3 read clearly and differ, and C4 was too faint in its first build and was redone on a finer lattice of dots so the rings can be seen. The logo's move was played in both directions and caught half way going to work: the left half already in characters, the right half still solid, one clean front. Not checked: Safari or any WebKit browser, Firefox, a real phone, and how any of it feels with a real hand on the pointer.
+
+**More backgrounds asked for (2 December, night)**
+
+After looking at C1 to C4 he asked: "are there any other mathematical patterns which we can use?" Ten were described in words (the 10 PRINT maze, Chladni figures, a flow field, Truchet tiles, Rule 90 triangles, the Hilbert curve, phyllotaxis, Voronoi cells, Langton's ant, the abelian sandpile). His answer: "Do 1,2,6,8,9,10".
+
+So six more are added to N for comparison: C5 the maze of diagonal strokes that rewires under the pointer, C6 the plate lines that morph with the pointer's position, C7 the single folded curve that draws itself outward from the pointer, C8 cells whose borders redraw as points are dropped, C9 the ant that walks until it builds a repeating highway, and C10 sand that piles under the pointer and topples into diamond patterns.
+
+Checks made on C5 to C10: each was loaded in a Chromium browser at 1440 by 900 and watched after five to twelve seconds of pointer movement made by script, with no errors and no sideways scroll. All six show their pattern. C9, the ant, is the busiest: with three ants it reads as a field of small squares, and the repeating highway was not seen. C6, the plate, is the faintest. Not checked: Safari or any WebKit browser, a real phone, and a real hand on the pointer.
+
+**His pick of backgrounds (2 December, late)**
+
+His words: "Keep c1 and c10 / Make c1 pattern smaller in scale at least 75% more smalerer / Add some motion to c10 after it / is there a name for c10". He was told C10 is the abelian sandpile (the Bak, Tang and Wiesenfeld sandpile). Asked what motion C10 should have once a pile has settled, he chose: it keeps dripping, so grains keep falling on their own where the pointer last rested and the pile keeps toppling and growing.
+
+So on N: C2 to C9 are removed; C1 runs on cells a quarter of the size (6px where it was 26px), with a richer seed at the pointer and a longer life per cell so the finer pattern can travel; C10 keeps dripping after the pointer stops, and fades more slowly so a pile can grow.
+
+Checks made on this pass: C1 and C10 loaded in a Chromium browser at 1440 by 900 with no errors and no sideways scroll. C1 was watched after six seconds of pointer movement made by script: a fine lace of small marks along the pointer's path, orange where newly born. C10 was watched three seconds and thirteen seconds after the pointer stopped in one place: the pile was larger the second time. The builder measured a drawn frame of C1 at about a third of a millisecond with 36,000 cells. Not checked: Safari or any WebKit browser, a real phone, and a real hand on the pointer.
+
+**His decision on the work page, and a change to the home page (2 December, night)**
+
+His words, with his spelling kept. He attached a picture of a brain drawn in particles with small square markers and lines running out of it, the Valorant Ascendant rank badge, and a short video of fine white particles that bunch into bright knots and filaments (copies kept only in the git-ignored local folder).
+
+- "Do C10 but make them follow the scroll"
+- "Also we have a liquid refraction animation between those pages so we can skip the logoalignment thing and only do the proper refraction animation which you have to check if it works properly on all browsers."
+- "Let's build this page and start with the final preview link."
+- "Before that. / I want to change the shelves on the main page, they look out of place and random on the home page. / I want a brain (metaphor for my brain) out of which multiple branchesare comin out. / Two main oones are the shelfs, you might have to change the container box and sizes for those. / Others are / Ascendant 1 Rank holder in valorant / Cat dad with a cutout of my cat's face / Typography here should be an icon and text on the side / For now this much"
+- "Added a refrence for the brain, it should have some aprticle effects like the video I am attaching. / Build a proper preview of the home page so that I can view this"
+- "Figure out a way to remove or keep the animation for the shefl wher eyou preload the page. / We can maybe remove that and go head with a simpler ascii animation reveal or particle reveal for those for theme"
+
+Questions asked before building, and his answers:
+
+- How the brain and its branches are laid out. His answer: the brain in the centre, the branches around it.
+- What the two shelves become and how they open. His answer: small live boxes, opened by a particle reveal (in place of the present opening that needs the scene preloaded).
+- Which icon the Valorant item uses, his own drawn mark or Riot's badge. His answer: Riot's official badge. This is his call; the badge is Riot's artwork, and their notice goes in the credits when it is built into the site. Until then the picture stays in the local-only folder and is not committed.
+- What kind of preview. His answer: a mockup page first.
+- What the sand does as the page scrolls. His answer: the piles ride with the page (the pointer still drops the sand; the piles are attached to the page and scroll with the content).
+- How Safari is checked for the liquid glass change. His answer: he checks Safari himself, from a short list.
+- What the final preview link is. His answer: a private Vercel preview.
+- The order. His answer: the brain mockup first, then the work page build.
+
+So: the logo's two-way move on N is dropped in favour of the site's existing liquid glass page change. The home page brain mockup (`home.html`) is built first. After he has seen it, the work page is built for real on a branch (N with the character logo, the sandpile background riding with the page, featured work in ruled cells) and deployed as a private preview.
+
+**The brain mockup (2 December, night):** `round8-preview/home.html`. A stand-in for the hero, then the new section: a side view of a brain drawn in about seven thousand particles that drift and bunch, with pulses of light running along its folds; four small square markers on it with a line each to the reading box at the left, the watching box at the right, "Ascendant 1" with the rank badge at the top and "Cat dad" with a stand-in cat at the bottom. Picking a shelf box bursts it into particles that spread across the screen while a stand-in for the full shelf fades in; Esc or Close gathers them back.
+
+Checks made: loaded in a Chromium browser at 1440 by 900 and 375 wide with no errors and no sideways scroll; the section was looked at whole, the reveal was caught part way and at its end, and Esc returned focus to the box. The builder also checked 1280 by 720 and 1920 by 1080 by script for overlaps. Not checked: Safari or any WebKit browser, a real phone, a real hand on the pointer, and the frame rate (the browser pane throttles a page that draws on a canvas when it is not in view, so no number from here is trustworthy).
+
+**His verdict on the brain mockup (2 December, late night)**
+
+His words: "make the brain denser and brighter with our orange but not too much / the waves should be like the video / also the shelf opening animations are bad / we can do something simpler". Asked which simpler opening (the box growing to full screen, a plain fade, or a slide up), he chose the slide up.
+
+What changes on `home.html`: about twice the particles, brighter, with a faint fill inside the outline; about one in five orange where it was one in eight; the pulses along the folds are replaced by slow bubbles whose edges gather the brain's own particles into bright curved filaments, as in his video; the particle burst is removed and the full shelf or wall slides up from the bottom like a sheet.
+
+Checks made on this pass: `home.html` loaded in a Chromium browser at 1440 by 900 with no errors and no sideways scroll; the denser brain was looked at twice a few seconds apart, the slide was caught part way up and at its end, and Esc slid it back and returned focus to the box. With the pane in view the page ran at the screen's 60 frames a second; the builder measured a drawn frame of the brain at about 3ms on average and 8ms at worst in a headless browser. Not checked: Safari or any WebKit browser, a real phone, and whether the bubble edges read as soft as in his video (the builder's own note is that they look crisper).
+
+**His second verdict on the brain mockup, and the go-ahead (2 December)**
+
+His words: "make the wave edges softer like the video / the waves should only happen when curosr is passed through it / make the brain lines 20% thicker / start the build after thi". And on how the build runs: "execute with sonnet 5.5 not fable / build it and review only once with OPUS".
+
+What changed on `home.html`: about 19,000 particles on the lines with a wider core, so the lines read about a fifth thicker; no waves at rest, the brain only breathes; moving the pointer across it leaves slow bubbles behind whose edges gather the particles into a soft haze (a wide, weak pull and a gradual rise in brightness, where before it was a tight ring); the faint fill inside the outline was doubled so those soft edges can be seen; the drawing moved to a single pixel buffer per frame to stay cheap.
+
+Checks made: loaded in a Chromium browser at 1440 by 900 with no errors; looked at at rest (no waves) and about a second after a pointer sweep made by script (a brighter soft band along the sweep). The builder measured a drawn frame at about 3.5ms on average and about 10ms at worst in a headless browser. Not checked: Safari, a real phone, a real hand on the pointer. The builder's own note: the edges read as loose beaded curves and are less continuous than in his video.
+
+The real work page build started on 2 December from the spec and plan in `docs/superpowers/` (dated 2 December), built by Sonnet in three tasks, with one review by Opus at the end.
+
+**The work page, built (2 December)**
+
+Built on branch `r8/work-page` from the spec `docs/superpowers/specs/2026-12-02-round8-work-page-design.md` and the plan beside it, as the owner asked: Sonnet 5.5 built it in three tasks, Opus 5.5 reviewed it once, and Sonnet made one round of fixes.
+
+- Task 1, data: the sync script now reads each long video's view count (all 21 were read live from YouTube on 2 December); `work.json` gained the six designations, a showreel entry and the five real clients; a small module picks the featured videos (those marked, or else the eight most viewed).
+- Task 2, three tested modules ported from the mockup: the sandpile, the character logo's sampling, and the decoder of the top line.
+- Task 3, the page: `/work` is one route and one page; `/work/long-form`, `/work/short-form` and the old `?view=` links redirect to it; the rings, the two walls, the dock's second row and the moving ground on `/work` are removed with their tests.
+- The review found nothing critical and six important points, all fixed: the sand stretched for a moment when "Show all" changed the page's height; the page-tall sand canvas repainted in full all the time (it now repaints only what is on screen, at a lower resolution, skips what the column hides, and counts crowding over the visible rows); the logo redrew every character twelve times a second at rest; an empty character picture would have hidden the solid logo; a later sync would have wiped featured marks and could drop a view count. Five smaller points went in the same round.
+
+Calls made by the builder where the brief was silent: the showreel cell is a plain placeholder reading "Showreel, coming soon" (the real site does not load a stand-in photograph); "Reach out" goes to the same mail link as the dock, since the home page has no reach out target of its own; only the first two thumbnails load eagerly.
+
+Checks made: typecheck, lint, 2,131 tests and the build all pass. In a Chromium browser at 1440 by 900 and 375 wide: the page renders complete with no errors and no sideways scroll; a pile forms under the pointer and rides with the page when it scrolls; "Show all 21" opens the rest, the canvas matches the new height within two frames and focus moves to the first added video; the liquid glass page change ran from work to home and from home to work and was caught part way each time; `/experience` loads without the dock's second row. A private preview was deployed for the owner (its address is given to him directly and is not written here). Not checked: Safari or any WebKit browser (the owner checks it from a list), Firefox, a real phone, tablet width and 1920.
+
+**His verdict on the built work page: three bugs, and the brain goes into the home page (2 December, morning)**
+
+His words: "now build the brain into the real home page / also on the work page let the fragtaco already in ASCII and not a switch / it should directly. load the ascii one / major bug: / the transiton in webkit is not working. once I click on home or work - the next page loads for a few frames and glitches back to the 1st oage and then the animation starts. There are major performance issues on chromium as well / Check what is causing the main performance issue, if it's the page transitions we can change that to something simpler / on the nav bar, I have to click twice or thrice to come back to home or work, once I click on home there is a bounce as well which I really hate".
+
+What was found, before anything was changed:
+
+- The glitch was reproduced in real WebKit (Safari in the iPhone simulator, iOS 27) and recorded frame by frame. Work to home: the home page shows for one or two frames, the work page comes back, and only then does the circle start. Two more recordings narrowed it down. With the glass switched off and the browser's own crossfade in its place, the change is clean. With the glass on and its hold at the first frame switched off, the flash is still there. So the cause is the glass reveal itself: the arriving page's picture is opaque and hidden only by a mask worked out from an animated custom property, and WebKit paints the first frames before that mask takes hold.
+- The two or three clicks: by design, a press made while a change shows its pictures only finished the change and was swallowed, and a change lasted 2.25 seconds plus a hold of up to half a second. A second click on the dock in that time did nothing.
+- The bounce: the home page put the dock down on every arrival and raised it again with the hero's cards. That is right on the first load with the intro and wrong on an arrival from another page, where the dock was already up.
+- The logo's switch: the characters waited for the page change to end, for the fonts and for a picture of the logo to decode, and then swept in; the solid logo stood in until then, so it showed all through the change.
+- Chromium: in the built-in browser the main thread held 60 frames a second through a change (one frame of 117 ms when the home page mounts) and on the work page at rest, under the pointer and while scrolling. The built-in browser draws small and at a pixel ratio of 1, so this does not measure his screen. The parts of the glass that cost the graphics card (two full-screen pictures bent by a displacement filter for 2.25 seconds, sheets of tiles prepared in idle time) go away with the glass.
+
+Asked (question dialog) and answered:
+
+- What replaces the liquid glass page change (a quick fade, recorded clean in Safari; a plain soft circle; or keeping the glass and repairing it)? "Fade but not too quick".
+- What the brain's two boxes show (flat previews of his real books and videos, or the live 3D scenes as today)? Flat previews.
+- What the "Cat dad" branch shows until his cat's cut-out arrives (an outline stand-in, nothing, or text only)? The outline stand-in.
+
+**The fixes and the brain, built (2 December)**
+
+Built on branch `r8/work-page` by Sonnet 5.5 from three briefs, reviewed once by Opus 5.5, with one round of fixes, as he asked for the work page.
+
+- R63, the logo and the dock: the work page's logo is drawn in characters synchronously when the page mounts, from the logo's own shapes, so the picture of the arriving page already holds it; there is no solid logo for a visitor with JavaScript and no sweep. The dock starts up when the home page is reached by a page change; the first load with the intro is unchanged.
+- R64, the page change: the liquid glass is removed (all of `app/components/page-change/`, the hold, the swallowed presses). Every change is the browser's own crossfade over 500 ms (120 ms under reduced motion). A press on the dock during the fade ends the fade and is delivered to the tab under it.
+- R65, the brain: the section "Inside my head" replaces the two shelf blocks under the hero. A particle brain (still at rest, soft waves only where the pointer passes), four branches: the reading shelf and the watching wall as boxes with flat previews made from his real books and videos, Ascendant 1 with Riot's badge (his call; Riot's notice is in the credits as "Trademarks"), and Cat dad with an outline stand-in until his cut-out arrives. The shelf and the wall open by sliding up (450 ms up, 350 ms down); their 3D scenes no longer run inside the boxes, and the section's own moving ground is gone, so nothing below the hero runs WebGL until a box is opened. Under 900 px the section is a column.
+
+While this was being built he added: "send me the preview link once the review is done / I want a public link". Asked which kind of public link (a share link with no login, a release to the live site, or turning preview protection off himself), he answered: "release to live site btu FIX EVERYTHING and let me know before you do it". And: "also on phone / you can remove the box icons as they won't be ineterative on them" (the square plus marks on the column's stems were removed; the stems stay).
+
+The review found nothing critical. Three important points, all fixed in R65.1: a change could be ended by another page's commit when two tabs were clicked in quick succession, leaving the second fade untracked; a skipped transition could leave an unhandled rejection in the console; the brain could stay frozen in a wave frame after a layer was opened over it. Smaller points fixed in the same round: a lost press is re-delivered only to the dock's own page links; the logo's font is requested at startup and the solid logo shows after 1.5 seconds if it never arrives; an idle step is cancelled on unmount; a broken fact picture falls back to its stand-in; the canvas is named for assistive technology only once it has painted; a minimum stage height keeps the items off the brain on short wide screens; the unused ground files, the box scenes' engine paths and stale comments are removed.
+
+Calls made where he had not decided: the fade is 500 ms (one constant, `FADE_MS`); the moving ground behind the old blocks is not drawn in the new section, as in the mockup; the hero's bottom seam was matched to the page's ground colour (three levels lighter); the brain is fully still at rest (the mockup shimmered); a click on the other box while a layer is opening or closing is not heard.
+
+Checks made: typecheck, lint, 2,027 tests and the build pass. In real WebKit (Safari in the iPhone simulator), recorded frame by frame: the fade is clean both ways with no flash of the old page, the logo is in characters all through the fade, the dock stays still on arriving home; the phone column of the brain section is right and its plus marks are gone; the shelf opens and shows its books. In Chromium at 1440 by 900 (headless, real mouse events): work then home 260 ms later lands on home; three clicks 60 ms apart land on the last one; no console errors; the brain draws, waves follow the pointer, the shelf and the wall open, Esc closes them and focus returns to the box; the brain is back at rest seven seconds after a layer closes; 1366 by 768 and 1024 by 600 have no sideways scroll and no overlap with the brain. Not checked: a real iPhone and desktop Safari on his Mac, Firefox, reduced motion on a real device, Back and Forward through several pages by hand, a slow network, and how the slide feels on a slow machine while the 3D scene starts.
+
+**His verdict on the brain and the fade, before the release (2 December, midday)**
+
+He was told the build was ready for the live site and was sent a private preview. His words: "remove the cursor wave effect from the brain, that feels too heavy on the browser / We can animate the brain like the video we had sent / Thumbnails should load properly here / And for both / What I'm reading can come in the middle of the box on the left and the other text as well / Thumbnails can become a vertical wall which fade awya on the top and bottom / Books can become a vertical stack on the right of the box / On work page, / both left middle and right margins should be equal in wdith so reduce the margins in the middle and adjust content accordingly. / In worked with add / Edit Perfumes - their instagram / ishtum - their instagram / Frido - their instagram / Nykaa vaseline - IG / Upstox - Youtube / Uplearn by Upstox - youtube / antimattr - their instagram / House of Govinda - Instagram / Pop UPI - Instagram / Scalpe shampoo - Youtube / Terractive - Instagram / Remove samder". With it he sent two pictures of the boxes as built (the watching box with four dark cells among its thumbnails, the reading box with its books standing).
+
+Asked (question dialogs) and answered:
+
+- How the brain should move like his video, given it felt heavy (a pre-made video loop, live drawing on a light budget, or a still with a slow glow)? The pre-made loop.
+- Whether the wall of thumbnails moves (a slow drift, still, or only on hover)? "Moves only on hover".
+- Which margins on the work page (the gaps between the cards, the page's side margins, or the top section)? The gaps between the cards.
+- What "Nykaa vaseline" links to (Vaseline India, Nykaa, or two entries)? Two entries.
+- The accounts I could not confirm: he gave the addresses himself for Edit Perfumes, ishtum, House of Govinda and antimattr, confirmed Upstox's channel, and said "skip scalpe". Uplearn by Upstox has no channel of its own that could be found, so it is listed without a link.
+
+My reading of "thumbnails should load properly": the mockup's four plain cells read as pictures that failed, so every cell now holds a thumbnail.
+
+While that round was being built he added: "there is still some delay when I click on home / we need to find a way around that / When i am at work and I click at home, I get a slight delay before the page loads / also remove uplearn by upstox too".
+
+The cause of the delay, measured: the home route's loader answers `no-store` (it picks a painting per visit), so every move to the home page waited for a request to the server before the page could change, and nothing fetched ahead could be reused. Against the live site that request took 0.36 to 0.59 seconds from his city (2 seconds on a cold start); the function runs in a US region. The work route's data may be kept for fifteen minutes, which is why the work page opened at once.
+
+**That round, built (2 December, afternoon)**
+
+- R66, the work page: neighbouring pictures are 20 px apart, the same as at the grid's edges, with the two edge tracks 10 px wider so every picture is the same size. The worked-with list is the fourteen he named, each with its link: Roshan Kotla, SCALER, Bharat in Germany!, All Risk is Creative, Edit Perfumes, ishtum, Frido, Nykaa, Vaseline, Upstox, antimattr, House of Govinda, POP UPI, Terractive. Samder Khangarot, Scalpe and Uplearn by Upstox are not on it.
+- R67, the home page opens from memory: the route keeps its content in the browser, picks the first painting there (never one shown recently while others remain), and is fetched in the background once another page has settled, together with the painting it will show. The dock's tab lights the moment it is pressed. Measured on the production build in Chromium: 65 ms from the press to the home page, with no data request at the press.
+- R68, the brain: the cursor waves and all live drawing are removed. A script (`yarn make:brain`, needs ffmpeg) renders the bubbling brain once, after his reference video, into an 8 second seamless loop (`public/brain/`: an MP4 of 1.4 MB, a WebM of 1.0 MB, a poster). The page plays it only while it is on screen and shows the poster under reduced motion or where it will not play. The two boxes hold their text at the left, centred; the books lie in a pile on a line; the thumbnails are a tall wall with every cell filled, fading at the top and bottom, gliding only while the box is hovered or focused.
+
+Found and fixed while checking: the video's ground decoded three levels darker than the page in Chromium and showed as a rectangle (one `lighten` blend on the video, with the ground behind it, makes it exact); Safari in the iPhone simulator would not play the loop with the WebM listed first (the MP4 is first now); the first pile came out as hairlines floating above their line (a stylesheet rule out-ranked the pile's); books bound in black were invisible against the box (a hairline round every book); the first equal-gap version left the edge pictures 10 px narrower.
+
+Checks made: typecheck, lint, 2,092 tests and the build pass. Chromium at 1440 by 900 and 390 wide: no sideways scroll, no console errors, every long form picture 225 by 126.6 px, the loop plays, the video's ground equals the page's ground to the level. Safari in the iPhone simulator: the loop plays, no rectangle shows, the column layout and both boxes are right. Not checked: his own Safari and iPhone, Low Power Mode, reduced motion on a device, the wall's glide by a real pointer.
+
+One more review by Opus, of R66 to R68, because the round is headed for the live site: nothing critical, and "safe to release". Fixed from it in R68.2: the brain's still picture was an attribute of the video and so downloaded on every home visit (it is a lazy picture under the video now); the loop is not loaded on a data-saver connection; the loop's files carry a version in their names, because they are cached for a week; a warm-up check that could never be true was replaced by a real one; a first painting whose file is gone drops the kept copy so the next arrival asks the server again. Also changed after measuring: the loop starts loading only when the brain itself begins to show (with a 400 px head start it loaded on every visit, since the section lies straight under the hero). Checks after these: typecheck, lint, 2,105 tests and the build pass; in Chromium at the top of the home page only the badge and the still picture are fetched, and the loop plays once the brain is scrolled into view.
+
+**The logo's flowing field (2 December, evening)**
+
+His words: "the frag taco on work / needs to have a flowing ascii animation meaning I don't want it to be 100% visible at all times / a pattern flows of ascii bits flow through randomly / basivally the logo is static but the pattern is above it changing constantly / like how Nina's top half had / it will dive a slightly more dyammic look / keep the lighsweep though / make" (the message ended there).
+
+Asked (question dialog) and answered: how much of the logo the pattern takes at any moment (always readable, comes and goes, or subtle)? "Comes and goes". Whether the characters stay inside the logo or also drift through the space around it? "Spills around the logo".
+
+Built as R69: five large soft patches drift over the logo all the time; inside a patch the logo thins into loose light characters, and the same patches show as faint characters in the space around the logo and between its letters, fading out at the edge of a small margin. The share of the logo taken swings between about 12% and 50 to 64% over a 12 second cycle and is capped so at least a third of it always shows. The light sweep is kept. The first frame is the whole logo and the field eases in over a second; reduced motion shows the whole still logo. Checks: typecheck, lint, 2,135 tests and the build pass; in Chromium at 1440 and 390 wide the field was captured over twelve seconds (the logo comes and goes as described, 61 frames a second, no errors, no sideways scroll). Not checked: Safari, a real phone.
+
+His verdict on the field, after a clip of it: "too big patch / don't let it spill out stay in the logo / keep the patch small and there can be 3-4 patches like that". Changed in R69.1: four small patches, each about one letter of the logo across (10 to 12.5% of its width), three or four showing at any moment; loose characters only in cells the logo covers, nothing around it or between its letters; 8 to 25% of the logo taken at a time (16% in the middle of the range), so the name reads at every moment. The spill margin, the wider canvas and the 12 second cycle are removed. Checks: typecheck, lint, 2,132 tests and the build pass; captured over twelve seconds in Chromium at 1440 wide (61 frames a second, no errors). Not checked: Safari, a real phone.
+
+**The last round before the release (2 December, night)**
+
+His words on the small patches: "make the patches smaller  and more in numbers around the logo (they intersect if they come together) and they reveal the orange logo behind / also on the work page / either on the headings or something, add the orange color somwhere / maybe on the lines / Not sure myself but take an objective call but don't overdo the color too / remove the years from all videos / just keep the title". Then: "after this deploy on main and send me the link". Then: "make sure documentation is done properly on the github repo / also I want you to generate a detailed graphic on a 1920x1080 image format about all the changes the website has gone through - after this work is done / Flowchart, graph not sure what would look best but it should be detailed, you can avoid text but maximalist approach".
+
+Asked what the orange inside a patch looks like (the logo's own characters in orange, a solid orange logo, or a solid orange logo with characters over it), he chose the orange characters.
+
+Built: R70, eight to ten small patches (each about a twentieth of the logo's width) drift over the logo and merge where they meet; inside one every character keeps its place and turns to the accent, about one in eight flickering a step; 7 to 24% of the logo is orange at a time; nothing is drawn outside the logo; the light sweep stays. R71, the years are gone from every video (long form shows the channel, the title and the views; shorts show the title); the accent appears in four small places and nowhere else: the plus marks where the hairlines cross, the comment markers (`//`, `/*`, `*/`), and a long form cell's channel tag on hover and focus. The call on the colour was left to me; it is kept off the headings, the hairlines, the pills and the titles so it stays an accent. (R70 was replaced the same night: see below.)
+
+Checks: typecheck, lint, 2,140 tests and the build pass. In Chromium at 1440 by 900: the logo captured over twelve seconds (61 frames a second, no errors), the grid with no years, the marks and markers in the accent, the hovered cell's tag in the accent. Not checked: Safari, a real phone. In the frames captured the patches gathered more over the middle letters than over the last two.
+
+What followed, the same night, each after he had seen the last version on the local build:
+
+- "remove the patches thing completly / keep the original one here but change the color to #fc4c00". R72: the patches and their code were removed; the logo was the settled characters with their shimmer and light sweep, drawn in the accent.
+- "make the ascii pattern hapoening slower and slightly bigger / it should feel nice and smooth / also it feels dull / the color doesn't look rich enough". Built but not kept: characters a fifth bigger at full strength, the letters filled with the densest characters, a faint flat orange behind them, changes held for over a second and cross-faded, a wider and slower sweep.
+- "this looks worse / let's go back to the original / only change the color of the designation which keep on changing / keep it bright and proper". R73: the logo is the original again (cream characters, the shimmer, the light sweep, as it was before any patches), and the designation that keeps changing in "Hey I am Aditya, a ..." is in the accent at full strength. The accent on the work page is now in five small places: the plus marks, the comment markers, the changing designation, and a long form cell's channel tag on hover and on focus.
+
+Checks after R73: typecheck, lint, 2,113 tests and the build pass; the top of the work page was looked at in Chromium at 1440 wide (cream logo, orange designation, no errors). Not checked: Safari, a real phone.
+
+He then asked for a background for the brain section ("this section background feels a little bland / can we have a bit of a texture or a subtle noise gradient dyamically to complement the brain / we will add more sections to the brain to remove teh negative space later"), chose a film grain with a slow warm glow when asked, and a few minutes later called it off: "wait on the brain", "don't do the background", "directly proceed to main and other tasks". Nothing of it was kept; the section's ground is as before. More sections round the brain are his plan for later.
+
+Last, before the release: "and remove \"Hey\" \"aditya,\" / just keep the designations and I am prefix". R74: the top line reads "I am a ..." with the designation changing in the accent; the sentence for assistive technology says the same. Checks: typecheck, lint, 2,113 tests and the build pass; looked at in Chromium at 1440 and 390 wide.
+
+## Round 8: released (2 December 2026)
+
+On his word ("after this deploy on main and send me the link", "directly proceed to main and other tasks") the branch `r8/work-page` (R60 to R74, with the documentation) was merged into `main` and deployed to the public address. What went live: the work page as one page; the brain section on the home page; the plain fade between pages; the home page opening from memory; the documentation for the round. Typecheck, lint, 2,113 tests and the build passed on the merged state.
+
+**Next**
+
+A picture of everything the site has gone through, 1920 by 1080, which he asked for after the release. Still to come from him: the showreel, the real shorts, a cut-out of his cat, more sections round the brain, and cut-out photos for the board's stamps. A choice that is his: the site's functions run in a US region, and moving them nearer to India would shorten every first load. The board and the map wait for his changes. The change to the hero paintings waits for his signal.

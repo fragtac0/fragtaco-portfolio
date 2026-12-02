@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyView, dockStage, placeDots, syncRatio, viewFor } from "./shelf-frame";
+import { applyView, placeDots, syncRatio, viewFor } from "./shelf-frame";
 import { newShelfState } from "./shelf-open";
 import type { ShelfScene } from "./shelf-scene";
 import { BOX, ROW, SCALE, VH, VW, fakeEl, framed, setup } from "./shelf-frame-fake";
@@ -179,32 +179,6 @@ describe("the dot field's own resolution", () => {
   });
 });
 
-describe("docking the shelf", () => {
-  it("takes the canvas out of the tab order and the pointer's way, and forgets the hover and the press", () => {
-    const { el, props } = fakeEl();
-    const canvas = Object.assign(el, {
-      tabIndex: 0,
-      setAttribute: (k: string, v: string) => props.set(k, v),
-      removeAttribute: (k: string) => props.delete(k),
-      blur: () => undefined,
-      classList: { remove: () => undefined },
-    });
-    const st = newShelfState();
-    st.inside = true;
-    st.focusIdx = 3;
-    st.flickV = 4;
-    dockStage(canvas, st, true);
-    expect(canvas.tabIndex).toBe(-1);
-    expect(props.get("pointerEvents")).toBe("none");
-    expect(props.get("aria-hidden")).toBe("true");
-    expect([st.inside, st.focusIdx, st.flickV, st.hoverHit, st.down]).toEqual([false, -1, 0, null, null]);
-    dockStage(canvas, st, false);
-    expect(canvas.tabIndex).toBe(0);
-    expect(props.get("pointerEvents")).toBe("");
-    expect(props.has("aria-hidden")).toBe(false);
-  });
-});
-
 describe("the renderer's pixel ratio", () => {
   const renderer = (ratio: number) => {
     const calls: number[] = [];
@@ -216,43 +190,19 @@ describe("the renderer's pixel ratio", () => {
     const st = newShelfState();
     st.dirty = false;
     st.viewKey = "x";
-    syncRatio(gl, st, 2, undefined);
+    syncRatio(gl, st, 2);
     expect(calls).toEqual([]);
     expect([st.dirty, st.viewKey]).toEqual([false, "x"]);
   });
 
-  it("a docked cap lowers it, makes the next view size the renderer again, and has the shelf drawn", () => {
-    const { gl, calls } = renderer(1.75);
+  it("a new ratio makes the next view size the renderer again, and has the shelf drawn", () => {
+    const { gl, calls } = renderer(1);
     const st = newShelfState();
     st.dirty = false;
     st.viewKey = "x";
-    syncRatio(gl, st, 2, 1);
-    expect(calls).toEqual([1]);
+    syncRatio(gl, st, 3);
+    expect(calls).toEqual([1.75]);
     expect([st.dirty, st.viewKey]).toEqual([true, ""]);
   });
-
-  it("a cap above the screen's ratio changes nothing", () => {
-    const { gl, calls } = renderer(1);
-    syncRatio(gl, newShelfState(), 1, 3);
-    expect(calls).toEqual([]);
-  });
 });
 
-describe("docking puts an open book away at once", () => {
-  it("closes it without a refocus and resets every book's animation, so nothing keeps the shelf drawing", () => {
-    const { el, props } = fakeEl();
-    const canvas = Object.assign(el, {
-      tabIndex: 0,
-      setAttribute: (k: string, v: string) => props.set(k, v),
-      removeAttribute: (k: string) => props.delete(k),
-      blur: () => undefined,
-      classList: { remove: () => undefined },
-    });
-    const st = newShelfState();
-    const books = [{ anim: { open: 0.6 } }, { anim: { open: 0 } }] as unknown as ShelfScene["books"];
-    const closed: boolean[] = [];
-    dockStage(canvas, st, true, { books }, (refocus) => closed.push(refocus));
-    expect(closed).toEqual([false]);
-    expect(books.every((b) => b.anim.open === 0)).toBe(true);
-  });
-});

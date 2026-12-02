@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0e0d">
+<title>Work, FragTaco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --ground: #0e0e0d;
+  --surface: #171716;
+  --raised: #21201f;
+  --cream: #fdfce6;
+  --ink: rgba(253, 252, 230, 0.92);
+  --ink-2: rgba(253, 252, 230, 0.72);
+  --ink-3: rgba(253, 252, 230, 0.62);
+  --line: rgba(253, 252, 230, 0.10);
+  --accent: #fc4c00;
+  --m: clamp(20px, 5vw, 72px);
+  --reel: min(38vw, 720px);
+  --wing: min(24vw, 440px);
+  --space: 96px;
+  --sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Space Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ground); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  padding-bottom: 128px;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1rem/1.55 var(--sans);
+}
+img { display: block; }
+ul { list-style: none; margin: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+h1, h2, p { margin: 0; }
+h2 {
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+p { text-wrap: pretty; }
+
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+}
+
+/* ---------- review switcher and dock ---------- */
+.review {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font: 400 12px/1 var(--mono);
+}
+.review a {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.review a[aria-current="page"] { background: var(--raised); color: var(--cream); font-weight: 700; }
+.dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  z-index: 20;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  margin: 0 auto;
+  width: max-content;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.dock a {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.dock a[aria-current="page"] { background: var(--raised); color: var(--cream); }
+
+/* ---------- stage ---------- */
+.stage {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: start;
+  padding: 28px var(--m) 0;
+}
+.crumb {
+  display: flex;
+  gap: 0.4em;
+  font: 500 1.125rem/1.3 var(--sans);
+  color: var(--ink-3);
+}
+.crumb a { color: var(--cream); }
+.crumb .slash { color: var(--ink-3); }
+.crumb h1 { font: inherit; color: var(--ink-3); }
+.stage-body { margin-top: 32px; min-width: 0; }
+
+.row { display: block; }
+.under { min-width: 0; }
+.reel-pic {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--surface);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.reel-pic img { width: 100%; height: 100%; object-fit: cover; }
+.play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+.play::before {
+  content: "";
+  display: block;
+  margin-left: 5px;
+  border-style: solid;
+  border-width: 11px 0 11px 18px;
+  border-color: transparent transparent transparent #fff;
+}
+.play:active { transform: scale(0.99); }
+.reel-cap {
+  margin-top: 16px;
+  font: 400 0.8125rem/1.4 var(--mono);
+  color: var(--ink-2);
+}
+.intro {
+  margin-top: 8px;
+  max-width: 60ch;
+  color: var(--ink-2);
+}
+.totals {
+  margin-top: 32px;
+  font: 400 1rem/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+/* tiles (wings and flat grid) */
+.tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: var(--surface);
+  border-radius: 10px;
+  overflow: hidden;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 150ms ease;
+}
+.tile img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.chip {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 4px 9px;
+  background: #0e0e0d;
+  border-radius: 999px;
+  font: 700 13px/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--cream);
+}
+.tile:focus-visible { outline-color: var(--cream); }
+
+.wing { display: none; }
+.flat {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.flat li { min-width: 0; }
+
+/* ---------- sections below the stage ---------- */
+.sec {
+  width: calc(100% - 2 * var(--m));
+  max-width: 1240px;
+  margin-left: var(--m);
+  padding-top: var(--space);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+.sec h2 { margin-bottom: 32px; }
+.sec-shorts { contain-intrinsic-size: auto 700px; }
+.sec-channels { contain-intrinsic-size: auto 300px; }
+.sec-tools { contain-intrinsic-size: auto 200px; }
+/* the section clips to its box, so keep a little air for focus outlines at its edges */
+.sec { padding-bottom: 4px; }
+
+.long { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 48px; }
+.long li { min-width: 0; border-bottom: 1px solid var(--line); }
+.vrow {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 14px 0;
+  border-radius: 10px;
+  min-height: 44px;
+}
+.vrow:active { transform: scale(0.99); }
+.vthumb {
+  width: 128px;
+  aspect-ratio: 16 / 9;
+  background: var(--surface);
+  border-radius: 10px;
+  overflow: hidden;
+  outline: 1px solid transparent;
+  transition: outline-color 150ms ease;
+}
+.vthumb img { width: 100%; height: 100%; object-fit: cover; }
+.vtext { min-width: 0; display: grid; gap: 6px; }
+.vtitle {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  transition: color 150ms ease;
+}
+.vmeta {
+  font: 400 0.8125rem/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.shorts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.short {
+  aspect-ratio: 9 / 16;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 12px;
+  background: var(--raised);
+  border-radius: 10px;
+  font: 400 0.8125rem/1.35 var(--mono);
+  color: var(--ink);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.short span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.shorts-note {
+  margin-top: 16px;
+  font: 400 0.8125rem/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.channels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 24px; }
+.channels li { min-width: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.ch-name {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.ch-meta {
+  margin-top: 8px;
+  font: 400 0.8125rem/1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.ch-meta span { display: block; overflow-wrap: anywhere; }
+
+.tools {
+  max-width: 60ch;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* ---------- hover, only where hover exists ---------- */
+@media (hover: hover) {
+  .review a:hover { color: var(--cream); }
+  .dock a:hover { color: var(--cream); }
+  .tile:hover { outline-color: var(--cream); }
+  .vrow:hover .vtitle { color: var(--cream); }
+  .vrow:hover .vthumb { outline-color: var(--cream); }
+}
+.vrow:focus-visible .vtitle { color: var(--cream); }
+
+/* ---------- breakpoints ---------- */
+@media (min-width: 640px) {
+  .flat { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shorts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .channels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639.98px) {
+  :root { --space: 64px; }
+  .vtitle { -webkit-line-clamp: 3; line-clamp: 3; }
+  .vrow { grid-template-columns: 112px minmax(0, 1fr); gap: 12px; }
+  .vthumb { width: 112px; }
+}
+@media (min-width: 900px) {
+  .long { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .channels { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* the stage: three flat things with static transforms, from 1024px */
+@media (min-width: 1024px) {
+  .stage {
+    min-height: 100vh;
+    min-height: max(640px, 100svh);
+    grid-template-rows: auto 1fr;
+    padding-bottom: 128px;
+  }
+  .stage-body { align-self: center; margin-top: 0; }
+  .row {
+    display: grid;
+    grid-template-columns: var(--wing) var(--reel) var(--wing);
+    grid-template-areas: "l reel r";
+    column-gap: 28px;
+    justify-content: center;
+    align-items: center;
+    perspective: 1400px;
+    perspective-origin: 50% 50%;
+  }
+  .reel-pic { grid-area: reel; }
+  .reel-cap { text-align: center; }
+  .intro { margin-left: auto; margin-right: auto; max-width: 44ch; text-align: center; }
+  .totals { margin-top: 40px; text-align: center; }
+  .flat { display: none; }
+  .wing {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: var(--wing);
+    align-self: center;
+  }
+  .wing li { min-width: 0; }
+  .wing-l { grid-area: l; transform: rotateY(40deg); transform-origin: right center; }
+  .wing-r { grid-area: r; transform: rotateY(-40deg); transform-origin: left center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review a, .dock a, .tile, .vthumb, .vtitle { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="review" aria-label="Review layouts" title="Review tooling, not part of the design">
+  <a href="a.html">A</a><a href="b.html">B</a><a href="c.html">C</a><a href="d.html" aria-current="page">D</a>
+</nav>
+
+<main>
+  <section class="stage" aria-label="Showreel and most viewed videos">
+    <div class="crumb">
+      <a href="/">Aditya Bhoir <span class="slash" aria-hidden="true">/</span></a>
+      <h1>Work</h1>
+    </div>
+
+    <div class="stage-body">
+      <div class="row">
+        <div class="reel-pic">
+          <img id="reel-img" width="1280" height="720" alt="Showreel poster" decoding="async" fetchpriority="high">
+          <button class="play" type="button" aria-label="Play the reel" title="Play the reel"></button>
+        </div>
+        <ul class="wing wing-l" id="wing-l" aria-label="Most viewed videos, left"></ul>
+        <ul class="wing wing-r" id="wing-r" aria-label="Most viewed videos, right"></ul>
+      </div>
+      <div class="under">
+        <p class="reel-cap" id="reel-cap"></p>
+        <p class="intro">I edit long videos, shorts and brand films for creators and companies.</p>
+        <p class="totals" id="totals"></p>
+      </div>
+      <ul class="flat" id="flat" aria-label="Most viewed videos"></ul>
+    </div>
+  </section>
+
+  <section class="sec sec-long" aria-labelledby="h-long">
+    <h2 id="h-long">Long videos</h2>
+    <ul class="long" id="long"></ul>
+  </section>
+
+  <section class="sec sec-shorts" aria-labelledby="h-shorts">
+    <h2 id="h-shorts">Shorts</h2>
+    <ul class="shorts" id="shorts"></ul>
+    <p class="shorts-note" id="shorts-note"></p>
+  </section>
+
+  <section class="sec sec-channels" aria-labelledby="h-channels">
+    <h2 id="h-channels">Channels I edit for</h2>
+    <ul class="channels" id="channels"></ul>
+  </section>
+
+  <section class="sec sec-tools" aria-labelledby="h-tools">
+    <h2 id="h-tools">Tools</h2>
+    <p class="tools" id="tools"></p>
+  </section>
+</main>
+
+<nav class="dock" aria-label="Main">
+  <a href="/">home</a>
+  <a href="#" aria-current="page">work</a>
+  <a href="/experience">experience</a>
+</nav>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var W = window.WORK;
+  if (!W) return;
+  var nf = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function dur(s) { var r = s % 60; return Math.floor(s / 60) + ":" + (r < 10 ? "0" : "") + r; }
+  function thumb(id, q) { return "https://i.ytimg.com/vi/" + id + "/" + q + ".jpg"; }
+  function plural(n, one, many) { return nf.format(n) + " " + (n === 1 ? one : many); }
+  function link(v) {
+    var a = el("a");
+    a.href = v.url; a.target = "_blank"; a.rel = "noopener";
+    return a;
+  }
+  function pic(id, q, w, h, alt, lazy) {
+    var i = new Image();
+    i.src = thumb(id, q); i.width = w; i.height = h; i.alt = alt; i.decoding = "async";
+    if (lazy) i.loading = "lazy";
+    return i;
+  }
+
+  var ranked = W.longForm.slice().sort(function (a, b) { return b.views - a.views; });
+  var top = ranked.slice(0, 12);
+
+  function tile(v) {
+    var label = v.title + ", " + v.channel + ", " + nf.format(v.views) + " views";
+    var li = el("li");
+    var a = link(v);
+    a.className = "tile";
+    a.title = label;
+    a.setAttribute("aria-label", label);
+    a.appendChild(pic(v.id, "mqdefault", 320, 180, v.title, true));
+    a.appendChild(el("span", "chip", nf.format(v.views)));
+    li.appendChild(a);
+    return li;
+  }
+
+  /* stage */
+  var sr = W.showreel;
+  var poster = $("reel-img");
+  poster.src = thumb(sr.standInId, "maxresdefault");
+  poster.onerror = function () { poster.onerror = null; poster.src = thumb(sr.standInId, "hqdefault"); };
+  $("reel-cap").textContent = sr.label + ", " + sr.length;
+  $("totals").textContent = W.totals.videos + " long videos, " + nf.format(W.totals.views) + " views, " + W.totals.channels + " channels";
+
+  var wl = $("wing-l"), wr = $("wing-r"), flat = $("flat");
+  top.forEach(function (v, i) {
+    (i % 2 === 0 ? wl : wr).appendChild(tile(v));
+    flat.appendChild(tile(v));
+  });
+
+  /* long videos */
+  var long = $("long");
+  ranked.forEach(function (v) {
+    var li = el("li");
+    var a = link(v);
+    a.className = "vrow";
+    var th = el("div", "vthumb");
+    th.appendChild(pic(v.id, "mqdefault", 128, 72, "", true));
+    var tx = el("div", "vtext");
+    tx.appendChild(el("span", "vtitle", v.title));
+    tx.appendChild(el("span", "vmeta", v.channel + ", " + nf.format(v.views) + " views, " + dur(v.seconds)));
+    a.appendChild(th); a.appendChild(tx);
+    li.appendChild(a);
+    long.appendChild(li);
+  });
+
+  /* shorts */
+  var sh = $("shorts");
+  W.shorts.forEach(function (s) {
+    var li = el("li", "short", s.title);
+    li.appendChild(el("span", "", String(s.year)));
+    sh.appendChild(li);
+  });
+  $("shorts-note").textContent = W.shortsTotal + " shorts, links to come";
+
+  /* channels */
+  var ch = $("channels");
+  W.channels.forEach(function (c) {
+    var li = el("li");
+    li.appendChild(el("h3", "ch-name", c.name));
+    var m = el("div", "ch-meta");
+    m.appendChild(el("span", "", plural(c.subscribers, "subscriber", "subscribers")));
+    m.appendChild(el("span", "", c.videos + (c.videos === 1 ? " video, " : " videos, ") + nf.format(c.views) + " views"));
+    li.appendChild(m);
+    ch.appendChild(li);
+  });
+
+  /* tools */
+  $("tools").textContent = W.tools.join(", ");
+})();
+</script>
+</body>
+</html>

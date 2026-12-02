@@ -1,7 +1,6 @@
 // When My experience's entrance plays (round 7 second look, spec 8), as a pure reducer: the page is waiting for its time, playing (counted from
-// `t0`, the start of the reveal, for a reveal `ms` long), or done (everything shown). Nothing here reads the clock or the page: use-entrance.ts
-// feeds it events.
-import { GLASS } from "../page-change/glass-math";
+// `t0`, the start of the page change's fade, for a reveal `ms` long: the fade's length), or done (everything shown). Nothing here reads the clock or the
+// page: use-entrance.ts feeds it events.
 import type { Reveal } from "../../lib/change-state";
 import { entranceEnd } from "./entrance";
 
@@ -26,8 +25,22 @@ export type EntranceEvent =
 
 export const WAITING: EntranceState = { phase: "wait" };
 
-/** The reveal's length when no change ran: the radial reveal's (`GLASS.ms`), or none under reduced motion (everything fades in at once). */
-export const quietLength = (reduced: boolean): number => (reduced ? 0 : GLASS.ms);
+/** The length the entrance is scaled to on a page no change made (a first load, a deep link), as the words' timings and the trail's start are: 2.25 s, or none under reduced motion (everything fades in at once). */
+export const QUIET_REVEAL_MS = 2250;
+export const quietLength = (reduced: boolean): number => (reduced ? 0 : QUIET_REVEAL_MS);
+
+const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "AltGraph", "CapsLock", "OS"]);
+/** F1 to F24, and the hardware keys the browser or the system handles: Browser*, Audio*, Media*, Launch*. */
+const SYSTEM_KEY = /^(F\d{1,2}|(Browser|Audio|Media|Launch)\w*)$/;
+
+/**
+ * Pure: does this key press finish the entrance at once? Browser shortcuts (a key with Ctrl, Cmd or Alt), a bare modifier key, the function keys
+ * (F5 reload, F6 address bar, F11 full screen) and the media and browser keys (BrowserBack, AudioVolumeUp, MediaPlayPause, LaunchMail) are not
+ * presses: they are the browser's or the system's.
+ */
+export function isFinishingKey(e: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey">): boolean {
+  return !(e.ctrlKey || e.metaKey || e.altKey) && !MODIFIER_KEYS.has(e.key) && !SYSTEM_KEY.test(e.key);
+}
 
 export function nextEntrance(state: EntranceState, event: EntranceEvent): EntranceState {
   if (state.phase === "done") return state;

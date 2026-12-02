@@ -1,10 +1,9 @@
 // My experience's entrance clock (round 7 second look, spec 8), the page's side: feeds entrance-state.ts with what happens (the running change's
 // reveal starts, ends or is cut short; the picture is shown on a page no change made; a press) and says when to call it over. The reveal's start and length
-// come from page-change.ts and `GLASS.ms`; the words' own delays are CSS (entrance.css) from the variables `entranceVars` makes.
+// come from page-change.ts (the start and length of the page change's fade); the words' own delays are CSS (entrance.css) from the variables `entranceVars` makes.
 import { useCallback, useEffect, useReducer, useRef } from "react";
-import { isFinishingKey } from "../../lib/change-finish";
 import { getReveal, subscribeReveal } from "../../lib/page-change";
-import { WAITING, endDelay, nextEntrance, type EntranceState } from "./entrance-state";
+import { WAITING, endDelay, isFinishingKey, nextEntrance, type EntranceState } from "./entrance-state";
 
 /** A page no change made waits this long for its picture at most before it plays anyway (a picture that never comes must not keep the words away). */
 export const PICTURE_WAIT_MS = 2500;

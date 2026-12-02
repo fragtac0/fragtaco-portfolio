@@ -7,7 +7,7 @@ import {
   useState,
   type RefObject,
 } from "react";
-import { BLOCK_ID } from "../blocks/interest-blocks";
+import { BLOCK_ID } from "../brain/block-ids";
 import { createBackTracker } from "./back-tracker";
 import type { HeroHandle } from "../hero/hero";
 import type { LayerControl, LayerSceneHooks } from "./layer-context";
@@ -53,7 +53,7 @@ export function useLayerHistory({ heroRef, setLayerOpen }: Options) {
   // True while the layer owns a history entry it pushed (not a deep link): closing then goes Back.
   const pushedRef = useRef(false);
   const [layerFrom, setLayerFrom] = useState<HTMLElement | null>(null);
-  // the layer was opened with no move (a deep link or a hard load that starts open)
+  // the layer was opened with no slide (a deep link or a hard load that starts open)
   const [layerInstant, setLayerInstant] = useState(false);
   // `history.back()` has been called and its popstate has not arrived yet; a click that turns the closing round in that time
   // pushes its entry when the pop has arrived, and a Close in that time drops it (layer/back-tracker.ts)
@@ -61,13 +61,13 @@ export function useLayerHistory({ heroRef, setLayerOpen }: Options) {
   const sceneHooks = useRef<Partial<Record<LayerKind, LayerSceneHooks>>>({});
   // Set by a scene through the layer context; the layer is the one that hides its own header.
   const [headerHidden, setHeaderHidden] = useState(false);
-  const layerLive = layer.phase === "growing" || layer.phase === "open";
+  const layerLive = layer.phase === "opening" || layer.phase === "open";
 
   const openLayer = useCallback<LayerControl["openLayer"]>(
     (kind, from, opts) => {
       const now = layerRef.current;
-      // a click on the block that is closing turns the closing round (open-move.ts `turn`): the entry the close left is pushed again
-      const turning = now.phase === "shrinking" && now.kind === kind;
+      // a click on the box that is closing turns the closing round (slide-driver.ts): the entry the close left is pushed again
+      const turning = now.phase === "closing" && now.kind === kind;
       if (now.phase !== "closed" && !turning) return;
       setLayerFrom(from);
       setLayerInstant(!!opts?.instant && !turning);
@@ -88,11 +88,11 @@ export function useLayerHistory({ heroRef, setLayerOpen }: Options) {
   );
   const closeLayer = useCallback(() => {
     const phase = layerRef.current.phase;
-    if (phase !== "growing" && phase !== "open") return;
+    if (phase !== "opening" && phase !== "open") return;
     dispatchLayer({ type: "close" });
     backRef.current.closed(); // a turn's entry that was still waiting for the pop is not wanted any more
     if (pushedRef.current) {
-      // leave the entry the layer pushed; the popstate that follows finds the layer already shrinking
+      // leave the entry the layer pushed; the popstate that follows finds the layer already closing
       pushedRef.current = false;
       backRef.current.backCalled();
       window.history.back();
@@ -111,7 +111,7 @@ export function useLayerHistory({ heroRef, setLayerOpen }: Options) {
       if (sceneHooks.current[kind] === hooks) delete sceneHooks.current[kind];
     };
   }, []);
-  /** An open video is put away as a closing begins (the scene stays alive in its box, so it must not be left open). */
+  /** An open video is put away as a closing begins (the scene goes with the layer, but the closing slide still shows it, so it must not be left open). */
   const closeDetail = useCallback(
     (kind: LayerKind) => sceneHooks.current[kind]?.closeVideo?.(),
     [],
@@ -122,8 +122,8 @@ export function useLayerHistory({ heroRef, setLayerOpen }: Options) {
   );
 
   // A deep link (/#reading, /#watching on arrival, or a history move onto one) opens the layer
-  // from its block, with no history entry of its own. The block is scrolled into view first,
-  // instantly, so the move starts from where the block is. On arrival (`instant`) there is no move at all.
+  // from its box, with no history entry of its own. The box is scrolled into view first, instantly, so
+  // the page behind the layer is where it will be when the layer goes (and focus lands on it). On arrival (`instant`) there is no slide at all.
   const openFromHash = useCallback(
     (kind: LayerKind, instant = false) => {
       const block = document.getElementById(BLOCK_ID[kind]);
@@ -153,7 +153,7 @@ export function useLayerHistory({ heroRef, setLayerOpen }: Options) {
   }, [layerActive, heroRef, setLayerOpen]);
 
   // History moves. While the layer is live, any of them closes it (the reducer ignores a close
-  // while it is already shrinking); the entry it pushed is gone either way. With the layer closed,
+  // while it is already closing); the entry it pushed is gone either way. With the layer closed,
   // a move onto /#reading or /#watching (Forward) opens it.
   useEffect(() => {
     const onPop = () => {

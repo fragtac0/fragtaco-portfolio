@@ -30,10 +30,7 @@ export function stepCamera(
   return busy;
 }
 
-/**
- * The camera where a run starts: the books stand in place, a narrow stage at its left end. Also where the docked shelf is framed ahead
- * (shelf-prefit.ts), because the box framing follows the camera: a framing made with the camera elsewhere is another picture of the row.
- */
+/** The camera where a run starts: the books stand in place, a narrow stage at its left end. */
 export function homeCamera(ctx: ShelfCtx): void {
   const gl = ctx.scene();
   if (!gl) return;

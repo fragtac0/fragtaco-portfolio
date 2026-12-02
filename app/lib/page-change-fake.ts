@@ -1,4 +1,4 @@
-// A document with a controllable view transition, for the page change tests (page-change.test.ts, history-change.test.ts, page-change-hold.test.ts).
+// A document with a controllable view transition, for the page change tests (page-change.test.ts, history-change.test.ts, after-settled.test.ts).
 import type { NavigateFunction } from "@remix-run/react";
 import { vi } from "vitest";
 import { pageCommitted } from "./page-change";

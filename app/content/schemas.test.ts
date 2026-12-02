@@ -1,8 +1,10 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   BooksSectionSchema,
+  BrainFactSchema,
+  BrainSchema,
   HeroPaintingSchema,
   HeroPaintingsSchema,
   HomeContentSchema,
@@ -77,6 +79,58 @@ describe("home.json", () => {
 
   it("contains no em dash anywhere", () => {
     expect(collectStrings(raw).filter((s) => s.includes("—"))).toEqual([]);
+  });
+
+  it("holds the two facts on the brain, the rank with its badge and the cat with none yet", () => {
+    const home = HomeContentSchema.parse(raw);
+    expect(home.brain.rank).toEqual({ title: "Ascendant 1", note: "Valorant rank", image: "/brain/ascendant-1.webp" });
+    expect(home.brain.cat.title).toBe("Cat dad");
+    expect(home.brain.cat.image).toBeUndefined();
+  });
+
+  it("carries Riot's notice among the credits", () => {
+    const home = HomeContentSchema.parse(raw);
+    const notice = home.credits.facts.find((f) => f.label === "Trademarks");
+    expect(notice?.value).toBe(
+      "Valorant and its rank badges are trademarks of Riot Games, Inc. This site is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties.",
+    );
+  });
+
+  it("points the badge at a file that is in public/", () => {
+    const home = HomeContentSchema.parse(raw);
+    expect(existsSync(path.join(process.cwd(), "public", home.brain.rank.image ?? "missing"))).toBe(true);
+  });
+
+  it("does not take a home page without its brain", () => {
+    const { brain: _brain, ...without } = raw as Record<string, unknown>;
+    expect(HomeContentSchema.safeParse(without).success).toBe(false);
+  });
+});
+
+describe("BrainFactSchema", () => {
+  const fact = { title: "Cat dad", note: "Full time" };
+
+  it("accepts a fact with no picture, and one with a picture under public/", () => {
+    expect(BrainFactSchema.safeParse(fact).success).toBe(true);
+    expect(BrainFactSchema.safeParse({ ...fact, image: "/brain/cat.webp" }).success).toBe(true);
+    expect(BrainFactSchema.safeParse({ ...fact, image: "/brain/cat-1.PNG" }).success).toBe(true);
+  });
+
+  it("rejects an empty title or note", () => {
+    expect(BrainFactSchema.safeParse({ ...fact, title: "" }).success).toBe(false);
+    expect(BrainFactSchema.safeParse({ ...fact, note: "" }).success).toBe(false);
+    expect(BrainFactSchema.safeParse({ title: "Cat dad" }).success).toBe(false);
+  });
+
+  it("rejects a picture that is not a path to an image file", () => {
+    for (const image of ["", "cat.webp", "//cdn.example.com/cat.webp", "https://example.com/cat.webp", "/brain/cat", "/brain/cat.gif", "/brain/../cat.txt"]) {
+      expect(BrainFactSchema.safeParse({ ...fact, image }).success, image).toBe(false);
+    }
+  });
+
+  it("needs both facts on the brain", () => {
+    expect(BrainSchema.safeParse({ rank: fact, cat: fact }).success).toBe(true);
+    expect(BrainSchema.safeParse({ rank: fact }).success).toBe(false);
   });
 });
 
@@ -272,6 +326,8 @@ describe("WorkStackItemSchema", () => {
   });
 });
 
+const workExtras = { designations: ["Video Editor", "Creator"], showreel: { length: "1 min" } };
+
 describe("WorkSchema", () => {
   const stack = [{ id: "a", mark: "Pr", label: "Premiere Pro" }];
   const intro = { title: "Work", text: "Short intro." };
@@ -279,13 +335,13 @@ describe("WorkSchema", () => {
     Array.from({ length: n }, (_, i) => ({ ...validWorkVideo, id: `${kind}-${i + 1}` }));
 
   it("parses 35 long form and 35 short form entries", () => {
-    const parsed = WorkSchema.safeParse({ intro, stack, longForm: videos("long", 35), shortForm: videos("short", 35), clients: [] });
+    const parsed = WorkSchema.safeParse({ intro, stack, longForm: videos("long", 35), shortForm: videos("short", 35), clients: [], ...workExtras });
 
     expect(parsed.success).toBe(true);
   });
 
   it("takes clients as empty or present", () => {
-    const base = { intro, stack, longForm: videos("long", 1), shortForm: videos("short", 1) };
+    const base = { intro, stack, longForm: videos("long", 1), shortForm: videos("short", 1), ...workExtras };
 
     expect(WorkSchema.safeParse({ ...base, clients: [] }).success).toBe(true);
     expect(WorkSchema.safeParse({ ...base, clients: [validWorkClient] }).success).toBe(true);
@@ -299,6 +355,14 @@ describe("WorkVideoSchema", () => {
 
   it("requires an https url", () => {
     expect(WorkVideoSchema.safeParse({ ...validWorkVideo, url: "http://example.com/a" }).success).toBe(false);
+  });
+
+  it("takes views as a whole number of zero or more, and featured as a boolean, both optional", () => {
+    expect(WorkVideoSchema.safeParse({ ...validWorkVideo, views: 798609, featured: true }).success).toBe(true);
+    expect(WorkVideoSchema.safeParse({ ...validWorkVideo, views: 0 }).success).toBe(true);
+    expect(WorkVideoSchema.safeParse({ ...validWorkVideo, views: -1 }).success).toBe(false);
+    expect(WorkVideoSchema.safeParse({ ...validWorkVideo, views: 12.5 }).success).toBe(false);
+    expect(WorkVideoSchema.safeParse({ ...validWorkVideo, featured: "yes" }).success).toBe(false);
   });
 
   it("accepts a root-relative cover and rejects a protocol-relative or http one", () => {
@@ -333,6 +397,22 @@ describe("WorkClientSchema", () => {
     expect(WorkClientSchema.safeParse({ ...validWorkClient, avatar: "avatar.png" }).success).toBe(false);
   });
 
+  it("takes a client with no link (its tag is plain text) and with only an id and a name", () => {
+    const { url: _url, ...noLink } = validWorkClient;
+    expect(WorkClientSchema.safeParse(noLink).success).toBe(true);
+    expect(WorkClientSchema.safeParse({ id: "ft-client-09", name: "Frido" }).success).toBe(true);
+  });
+
+  it("takes a client with a link and nothing else, and still rejects a link that is not https", () => {
+    expect(WorkClientSchema.safeParse({ id: "a", name: "Frido", url: "https://www.instagram.com/myfrido/" }).success).toBe(true);
+    expect(WorkClientSchema.safeParse({ id: "a", name: "Frido", url: "http://www.instagram.com/myfrido/" }).success).toBe(false);
+  });
+
+  it("still needs an id and a name", () => {
+    expect(WorkClientSchema.safeParse({ id: "a" }).success).toBe(false);
+    expect(WorkClientSchema.safeParse({ name: "Frido" }).success).toBe(false);
+  });
+
   it("rejects an unknown social type", () => {
     expect(
       WorkClientSchema.safeParse({ ...validWorkClient, socials: [{ type: "tiktok", url: "https://x.com/a" }] }).success,
@@ -347,6 +427,7 @@ describe("WorkSchema", () => {
     longForm: [validWorkVideo],
     shortForm: [],
     clients: [validWorkClient],
+    ...workExtras,
   };
 
   it("accepts a minimal valid file", () => {
@@ -357,6 +438,28 @@ describe("WorkSchema", () => {
     const text = Array.from({ length: 21 }, (_, i) => `w${i}`).join(" ");
 
     expect(WorkSchema.safeParse({ ...base, intro: { title: "Work", text } }).success).toBe(false);
+  });
+
+  it("requires the designations, and at least one", () => {
+    const { designations: _omitted, ...without } = base;
+
+    expect(WorkSchema.safeParse(without).success).toBe(false);
+    expect(WorkSchema.safeParse({ ...base, designations: [] }).success).toBe(false);
+    expect(WorkSchema.safeParse({ ...base, designations: ["Video Editor", ""] }).success).toBe(false);
+  });
+
+  it("requires the showreel, whose url and poster are optional", () => {
+    const { showreel: _omitted, ...without } = base;
+
+    expect(WorkSchema.safeParse(without).success).toBe(false);
+    expect(WorkSchema.safeParse({ ...base, showreel: { length: "" } }).success).toBe(false);
+    expect(
+      WorkSchema.safeParse({
+        ...base,
+        showreel: { length: "1 min", url: "https://www.youtube.com/watch?v=9hkHhSmcA9s", poster: "/work/reel.jpg" },
+      }).success,
+    ).toBe(true);
+    expect(WorkSchema.safeParse({ ...base, showreel: { length: "1 min", url: "http://example.com/a" } }).success).toBe(false);
   });
 
   it("rejects a repeated id within one list", () => {

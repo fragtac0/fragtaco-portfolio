@@ -1,9 +1,8 @@
 import type { SiteVideo } from "~/types";
 import { createSlicer } from "../../../utils/idle";
 import { watchContextLost } from "../context-lost";
-import { createFrameBox, windowSize, type FrameOptions } from "../layer/frame-box";
-import { drawDue, type Frame } from "../layer/frame-math";
-import { dockCanvas, fitBuffer, placeAt, readCanvas } from "./wall-canvas";
+import { createFrameBox, windowSize } from "../layer/frame-box";
+import { fitBuffer, readCanvas } from "./wall-canvas";
 import { drawTiles } from "./wall-draw";
 import { createWallGl, type WallGl } from "./wall-gl";
 import { createChoiceHold, createChoiceLayout, picturesSettled } from "./wall-choice";
@@ -34,10 +33,8 @@ import {
  * a texture and shown through a fish-eye at its borders (wall-warp.ts, wall-warp-pass.ts); the pointer goes through the inverse.
  *
  * The engine owns its canvas. `prepare()` creates the GL context, program and atlas texture in steps (idle time, or short slices
- * once `setUrgent(true)`) and starts loading thumbnails, so the wall is warm when the layer opens; a docked wall also lays out its block and
- * allocates its target for the box's frame there, so its first frame on screen has none of that to do. `setFrame()` draws the open
- * page's picture scaled to cover a smaller frame, `setDocked()` takes its input away and holds it to 30 draws a second
- * (layer/frame-math.ts, wall-canvas.ts). `mount()` puts the canvas into the layer and wires the input, `unmount()` takes it out
+ * once `setUrgent(true)`) and starts loading thumbnails, so the wall is warm when the layer opens (nothing is drawn before it does: the wall runs only inside an
+ * open layer, drawn into the whole window). `mount()` puts the canvas into the layer and wires the input, `unmount()` takes it out
  * but keeps the GL objects, `dispose()` frees everything. The rest is in the wall-*.ts files beside it.
  */
 
@@ -79,14 +76,9 @@ export function createWall(
   const slicer = createSlicer();
   /** The still frame on the screen (see `frame`), or "" when the next frame must be drawn. */
   let drawnStill = "";
-  /** The frame the picture is drawn into (layer/frame-box.ts), whether the wall is docked in it, and when the last frame was drawn. */
+  /** The frame the picture is drawn into (layer/frame-box.ts): the whole window, as the wall only ever runs in an open layer. */
   const box = createFrameBox(canvas);
   lost.subscribe(() => box.abandon()); // a lost context draws no more: a waiter for a frame is let go
-  let docked = false;
-  let lastDrawn = 0;
-  /** The docked pixel-ratio cap (`setDocked`), and that the buffer must be sized again for a new one. */
-  let dprCap: number | undefined;
-  let refit = false;
 
   // interaction and view state, shared with the input code through the context
   const st = createWallState();
@@ -123,14 +115,7 @@ export function createWall(
           if (disposed || !wgl) return;
           // size the drawing buffer now: the layer is fixed to the viewport, so `start()` finds
           // this size and does not resize inside the frame that opens the layer
-          fitBuffer(canvas, box, wgl, ...windowSize(), dprCap);
-        },
-        () => {
-          // a docked wall's arrival work, done now, off screen, not in its first frame: the block's layout, the drawing buffer at the box's size and
-          // the flat target (a window-sized texture). Nothing is drawn. A wall that is running did this itself (start() does the same).
-          if (disposed || !wgl || !docked || running || !box.frame()) return;
-          sizes();
-          wgl.prepareTarget(st.vw, st.vh);
+          fitBuffer(canvas, box, wgl, ...windowSize());
         },
       ])
       .catch((err: unknown) => {
@@ -148,11 +133,11 @@ export function createWall(
     if (fitBlock(st, atlas?.cells.length ?? videos.length) && had) pose.reset();
     probe("block", `${st.plan.cols}x${st.plan.rows}:${Math.round(st.plan.width)}x${Math.round(st.plan.height)}`);
     applyView(st, !REDUCE);
-    fitBuffer(canvas, box, wgl, st.vw, st.vh, dprCap);
+    fitBuffer(canvas, box, wgl, st.vw, st.vh);
     drawnStill = "";
   }
 
-  const ctx: WallCtx = { canvas, st, running: () => running && !docked, live: () => running, count: () => atlas?.cells.length ?? videos.length };
+  const ctx: WallCtx = { canvas, st, running: () => running, live: () => running, count: () => atlas?.cells.length ?? videos.length };
   const input = createWallInput(ctx, opts.onPick, sizes);
 
   // ---- the frame
@@ -160,16 +145,8 @@ export function createWall(
   function frame(now: number) {
     if (!running || !wgl || !atlas) return;
     raf = requestAnimationFrame(frame);
-    // a new frame is applied here, in the frame that draws it; a docked wall draws at most 30 times a second (`dt` then spans
-    // both), and only a new size (the picture must be drawn again) goes ahead of that, a move of the frame does not
-    const due = drawDue(now, lastDrawn, docked);
-    let framed = box.hasPending() ? box.commit() : "none";
-    if (refit) framed = "resized";
-    refit = false;
-    if (framed === "resized") sizes();
-    else if (framed === "moved") placeAt(st, box.frame());
-    if (framed !== "resized" && !due) return;
-    lastDrawn = now;
+    // a new size is applied here, in the frame that draws it
+    if (box.hasPending() && box.commit() === "resized") sizes();
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     hold.tick();
@@ -289,10 +266,9 @@ export function createWall(
       drawnStill = "";
       box.commit();
       box.invalidate();
-      refit = false;
       sizes();
       running = true;
-      last = lastDrawn = performance.now();
+      last = performance.now();
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(frame);
     },
@@ -310,22 +286,6 @@ export function createWall(
     release: () => hold.release(),
     thaw: (instant) => hold.thaw(instant),
     rectOf: input.rectOf,
-
-    setFrame(frame: Frame | null, opts?: FrameOptions) {
-      box.request(frame, opts);
-      if (!running) box.commit(); // the loop applies it otherwise, in the frame it draws
-    },
-    setDocked(on, opts) {
-      docked = on;
-      lastDrawn = 0;
-      dockCanvas(canvas, st, on);
-      const cap = on ? opts?.maxDpr : undefined;
-      if (cap !== dprCap) {
-        dprCap = cap;
-        refit = true;
-      }
-    },
-    whenDrawn: () => box.whenDrawn(),
 
     focusNext: input.focusNext,
     openFocused: input.openFocused,

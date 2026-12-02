@@ -46,6 +46,18 @@ export interface SiteCredits {
   links: SiteCreditsLink[];
 }
 
+export interface SiteBrainFact {
+  title: string;
+  note: string;
+  /** A picture served from `public/`; the fact shows a stand-in until it has one. */
+  image?: string;
+}
+
+export interface SiteBrain {
+  rank: SiteBrainFact;
+  cat: SiteBrainFact;
+}
+
 export type BookStyle = "plain" | "band" | "block";
 
 export interface SiteBook {
@@ -90,6 +102,7 @@ export interface SiteHomeContent {
     who: string[];
     paragraphs: string[];
   };
+  brain: SiteBrain;
   credits: SiteCredits;
 }
 
@@ -143,15 +156,21 @@ export interface WorkVideo {
   url: string;
   cover?: string;
   source: WorkSource;
+  /** YouTube's view count, written by `yarn sync:work`. A video without it shows no views line. */
+  views?: number;
+  /** Marks a long video for the featured grid. With none marked, the most viewed are featured. */
+  featured?: boolean;
 }
 
 export interface WorkClient {
   id: string;
   name: string;
-  handle: string;
-  avatar: string;
-  url: string;
-  socials: { type: "youtube" | "instagram" | "x" | "website"; url: string }[];
+  /** Where the client's tag in the closing row goes. Without one the tag is plain text; adding it is one field. */
+  url?: string;
+  /** The next three are not read by any page yet, so they are optional. */
+  handle?: string;
+  avatar?: string;
+  socials?: { type: "youtube" | "instagram" | "x" | "website"; url: string }[];
 }
 
 export interface WorkStackItem {
@@ -168,6 +187,10 @@ export interface SiteWork {
   longForm: WorkVideo[];
   shortForm: WorkVideo[];
   clients: WorkClient[];
+  /** The words after "a" in the top line, in the order they appear. */
+  designations: string[];
+  /** The showreel cell. Until a `url` and a `poster` arrive the cell is a placeholder. */
+  showreel: { length: string; url?: string; poster?: string };
 }
 
 /** The icon of a milestone's bead on the map (Phosphor, fill weight; the nine names are `MOMENT_ICONS`, spec 9.3). */

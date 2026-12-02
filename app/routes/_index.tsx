@@ -1,7 +1,15 @@
+// Why the document is not cached and the client-side arrival is. The server picks the first painting per visit and puts its preload in <head>, so the
+// document's response must never be reused (`no-store` below). But a move to home inside the running page needs none of that: the content is the same
+// for every visitor and only the first painting differs. So the `clientLoader` keeps the first copy of the content in memory (lib/home-cache.ts, filled by
+// the document itself, by a warm-up on the other pages, or by the router's first fetch) and answers every later arrival at once, with a first painting
+// picked in the browser by the server's rule minus the paintings shown lately. Without it each move to home waited for the server (0.4 to 2 s) before
+// the page change could begin.
 import { json, type HeadersFunction, type MetaFunction } from "@remix-run/node";
-import { useLoaderData, type ShouldRevalidateFunction } from "@remix-run/react";
+import { useLoaderData, type ClientLoaderFunctionArgs, type ShouldRevalidateFunction } from "@remix-run/react";
+import { useEffect } from "react";
 import { getHomePageContent } from "../content/loaders.server";
 import HomePage from "../components/home/home-page";
+import { homeCache, type HomeData } from "../lib/home-data";
 import { isHashOnlyMove } from "../lib/revalidate";
 
 // The HTML carries the server's painting pick and its preload, so a shared cache must not reuse it;
@@ -37,8 +45,16 @@ export async function loader() {
   );
 }
 
+// Not run when the page hydrates (the document's own data is used and seeds the cache below), only on a client-side move to home.
+export async function clientLoader({ serverLoader }: ClientLoaderFunctionArgs): Promise<HomeData> {
+  return homeCache.arrive(() => serverLoader<typeof loader>());
+}
+
 export default function Index() {
-  const data = useLoaderData<typeof loader>();
+  const data = useLoaderData<typeof clientLoader>();
+
+  // a visitor who landed on home gives the cache its first copy
+  useEffect(() => homeCache.seed(data), [data]);
 
   return <HomePage {...data} />;
 }

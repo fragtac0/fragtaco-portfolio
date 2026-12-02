@@ -1,17 +1,23 @@
-import { json, type HeadersFunction } from "@remix-run/node";
-import { Outlet, useLoaderData } from "@remix-run/react";
-import WorkShell from "../components/work/work-shell";
+import { json, redirect, type HeadersFunction, type LoaderFunctionArgs, type MetaFunction } from "@remix-run/node";
+import { useLoaderData } from "@remix-run/react";
+import SiteNav from "../components/site-nav";
+import WorkPage from "../components/work/work-page";
 import { getWorkPageContent } from "../content/loaders.server";
+import { legacyViewTarget } from "../utils/nav";
 
-// The layout of the work addresses: `/work` (the rings), `/work/long-form` and `/work/short-form`. It loads
-// the work content once for all three (the children read it with `useRouteLoaderData("routes/work")`) and
-// holds the dock with its second row, so moving between them keeps one dock. `/experience` is a route of
-// its own that wears the same shell.
+export const meta: MetaFunction = () => [
+  { title: "Work - FragTaco" },
+];
+
 export const headers: HeadersFunction = ({ loaderHeaders }) => ({
   "Cache-Control": loaderHeaders.get("Cache-Control") ?? "private, no-cache",
 });
 
-export async function loader() {
+// The one work page. Round 5 linked its views as `/work?view=long`, `short` and `clients`: they all go to the page itself.
+export async function loader({ request }: LoaderFunctionArgs) {
+  const target = legacyViewTarget(new URL(request.url).search);
+  if (target) return redirect(target, 301);
+
   const workPageContent = await getWorkPageContent();
 
   return json(
@@ -26,12 +32,13 @@ export async function loader() {
   );
 }
 
-export default function WorkLayout() {
-  const { navigationItems, socialLinks } = useLoaderData<typeof loader>();
+export default function Work() {
+  const { work, navigationItems, socialLinks } = useLoaderData<typeof loader>();
 
   return (
-    <WorkShell navigationItems={navigationItems} socialLinks={socialLinks}>
-      <Outlet />
-    </WorkShell>
+    <>
+      <WorkPage work={work} socialLinks={socialLinks} />
+      <SiteNav items={navigationItems} socialLinks={socialLinks} />
+    </>
   );
 }

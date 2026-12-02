@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { Reveal } from "../../lib/change-state";
-import { ENGINE_GRACE_MS, END_SLACK_MS, PICTURE_MAX_AGE_MS, WAITING, endDelay, nextEntrance, quietLength, shownAtOf, type EntranceState } from "./entrance-state";
+import { ENGINE_GRACE_MS, END_SLACK_MS, PICTURE_MAX_AGE_MS, WAITING, endDelay, isFinishingKey, nextEntrance, quietLength, shownAtOf, type EntranceState } from "./entrance-state";
 import { entranceEnd } from "./entrance";
 
-const reveal = (over: Partial<Reveal>): Reveal => ({ phase: "run", at: 1000, ms: 2250, skipped: false, ...over });
+const reveal = (over: Partial<Reveal>): Reveal => ({ phase: "run", at: 1000, ms: 500, skipped: false, ...over });
 
 describe("nextEntrance", () => {
-  it("waits while the change holds its reveal", () => {
-    expect(nextEntrance(WAITING, { type: "reveal", reveal: reveal({ phase: "hold", at: null }), now: 900 })).toEqual(WAITING);
+  it("waits while the change's fade has not begun", () => {
+    expect(nextEntrance(WAITING, { type: "reveal", reveal: reveal({ phase: "wait", at: null }), now: 900 })).toEqual(WAITING);
   });
 
   it("plays from the reveal's start, for the reveal's length, with the lag of learning of it", () => {
-    expect(nextEntrance(WAITING, { type: "reveal", reveal: reveal({}), now: 1016 })).toEqual({ phase: "play", t0: 1000, ms: 2250, lag: 16 });
+    expect(nextEntrance(WAITING, { type: "reveal", reveal: reveal({}), now: 1016 })).toEqual({ phase: "play", t0: 1000, ms: 500, lag: 16 });
     expect(nextEntrance(WAITING, { type: "reveal", reveal: reveal({ ms: 120 }), now: 1000 })).toEqual({ phase: "play", t0: 1000, ms: 120, lag: 0 });
   });
 
@@ -31,7 +31,7 @@ describe("nextEntrance", () => {
   });
 
   it("plays when a late page learns of a reveal that has already run its length", () => {
-    expect(nextEntrance(WAITING, { type: "reveal", reveal: reveal({ phase: "over" }), now: 3300 })).toEqual({ phase: "play", t0: 1000, ms: 2250, lag: 2300 });
+    expect(nextEntrance(WAITING, { type: "reveal", reveal: reveal({ phase: "over" }), now: 3300 })).toEqual({ phase: "play", t0: 1000, ms: 500, lag: 2300 });
   });
 
   it("counts a first load or a deep link from the moment the picture is shown, with the same length (none under reduced motion)", () => {
@@ -102,5 +102,28 @@ describe("the first load counts from the picture's showing", () => {
     expect(shownAtOf([{ responseEnd: 0 }], 900)).toBe(900);
     expect(shownAtOf([{ responseEnd: 100 }], 100 + PICTURE_MAX_AGE_MS + 1)).toBe(100 + PICTURE_MAX_AGE_MS + 1);
     expect(shownAtOf([{ responseEnd: 100 }], 100 + PICTURE_MAX_AGE_MS)).toBe(100);
+  });
+});
+
+describe("isFinishingKey", () => {
+  const key = (k: string, mods: Partial<Record<"ctrlKey" | "metaKey" | "altKey", boolean>> = {}) =>
+    isFinishingKey({ key: k, ctrlKey: false, metaKey: false, altKey: false, ...mods });
+
+  it("counts ordinary keys", () => {
+    for (const k of ["Enter", " ", "Escape", "Tab", "a", "ArrowDown"]) expect(key(k)).toBe(true);
+  });
+
+  it("does not count a bare modifier or a browser shortcut", () => {
+    for (const k of ["Shift", "Control", "Alt", "Meta"]) expect(key(k)).toBe(false);
+    expect(key("r", { metaKey: true })).toBe(false);
+    expect(key("l", { ctrlKey: true })).toBe(false);
+    expect(key("ArrowLeft", { altKey: true })).toBe(false);
+  });
+
+  it("does not count the function keys or the browser, audio, media and launch keys (the browser's and the system's own)", () => {
+    for (const k of ["F1", "F5", "F6", "F7", "F11", "F12", "F24", "BrowserBack", "BrowserForward", "BrowserRefresh", "BrowserHome"]) expect(key(k)).toBe(false);
+    for (const k of ["AudioVolumeUp", "AudioVolumeMute", "MediaPlayPause", "MediaTrackNext", "LaunchMail", "LaunchApplication1"]) expect(key(k)).toBe(false);
+    // keys that only look like them are presses
+    for (const k of ["f", "F", "Fn", "Backspace", "Home", "Dead"]) expect(key(k)).toBe(true);
   });
 });

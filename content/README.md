@@ -4,25 +4,32 @@ This portfolio uses git-backed content files so routine updates do not require R
 
 ## Directory layout
 
-- `content/site/home.json`: hero copy, about card and credits card
+- `content/site/home.json`: hero copy, about card, credits card (with its Trademarks line) and the brain's two facts
 - `content/site/books.json`: the books on the shelf
 - `content/site/videos.json`: the videos on the wall (written by `yarn sync:videos`, do not edit by hand)
 - `content/site/hero-paintings.json`: the hero paintings
-- `content/site/work.json`: the work page (intro, tools, long and short videos, clients)
+- `content/site/work.json`: the work page (long and short form videos, the designations, the showreel and the "Worked with" list; `intro` and `stack` are kept but no page reads them)
 - `content/site/experience.json`: the My experience page (the words, the moments, the Mars map's route and facts)
 - `content/site/reach-out.json`: contact funnels and CTAs (not shown on a page yet)
 - `content/site/navigation.json`: primary navigation items
 - `content/site/social-links.json`: reusable outbound profile links
 
+## Home page (`home.json`)
+
+- `brain`: two facts shown on the brain, `rank` and `cat`, each `{ title, note, image? }`. `image` is a path under `public/` that starts with `/` (for example `/brain/ascendant-1.webp`, which the rank uses). With no `image`, or one that fails to load, the rank shows a two-letter chip and the cat shows an outline of its face.
+- `credits.facts` holds the Credits card's lines. The "Trademarks" line is Riot Games' notice for the Valorant rank badge; tests keep it in place.
+
 ## Work page (`work.json`)
 
-- `intro`: `title` and `text`; the text has at most 20 words.
-- `stack`: tools, each `{ id, mark, label, icon? }`; `mark` is 1 to 3 characters. `icon` is a file under `public/stack/` (`/stack/name.svg` or `.png`); with none, the mark is shown.
-- `longForm` and `shortForm`: videos, each `{ id, title, for, year, url, cover?, source }`. `source` is `youtube`, `instagram`, `vimeo` or `other`. `url` is https.
-- `clients`: each `{ id, name, handle, avatar, url, socials: [{ type, url }] }`. A social `type` is `youtube`, `instagram`, `x` or `website`.
-- `cover` and `avatar` are a path under `public/` (starting with `/`) or an https URL. A YouTube item may leave `cover` out: its link must then hold the 11-character video id, and the thumbnail is taken from it at runtime. Items of other sources with no cover get a placeholder picture drawn locally from the item's id (`app/content/placeholder-art.ts`), so no outside site is asked.
+- `longForm`: videos, each `{ id, title, for, year, url, cover?, source, views?, featured? }`. `source` is `youtube`, `instagram`, `vimeo` or `other`. `url` is https. `year` is required but no page shows it. `views` is the YouTube view count, written by `yarn sync:work`. `featured: true` puts a video in the first view of the long form grid; with none marked the page takes the eight most viewed (none is marked now).
+- `shortForm`: the same fields. The page shows the first 18 before "Show all" and draws each as a plain tile with its title, not a link. They are 35 placeholders (`short-01` to `short-35`) with made-up titles and years and `for` set to "Placeholder".
+- `designations`: the words that the line "I am a ..." decodes through, in order (six now), at least one.
+- `showreel`: `length` is required ("1 min" now). `url` and `poster` are optional. With no `url` the cell is a frame that reads "Coming soon" and is not a link. With a `url` it links to the reel in a new tab; a `poster` (a path under `public/` or an https address) is shown in it.
+- `clients`: the "Worked with" list, in the order shown, each `{ id, name, url? }`. With a `url` the name links to it in a new tab; with none it is plain text. `handle`, `avatar` and `socials: [{ type, url }]` (a `type` is `youtube`, `instagram`, `x` or `website`) are still allowed and the file still holds some, but the page reads only `name` and `url`.
+- `cover` and `avatar` are a path under `public/` (starting with `/`) or an https URL. A YouTube item may leave `cover` out: its link must then hold the 11-character video id. The work page does not read `cover`: a long form cell takes its YouTube thumbnail from the video's link, at runtime. The locally drawn placeholder art of earlier rounds is gone.
+- `intro` (`title` and `text`, at most 20 words) and `stack` (tools, each `{ id, mark, label, icon? }`) are still in the schema and the file, and nothing reads them since round 8.
 - Ids must be unique within each list.
-- The long form list is real: 21 YouTube videos written by `yarn sync:work` from `scripts/work-sources.txt` (video ids and channel handles, in the order shown; every long form upload of a listed channel, never Shorts; duplicates removed). Do not edit those 21 by hand. Their `id` is `yt-<video id>`, `for` is the channel's name and `year` the upload year. The short form list is 35 placeholders (`short-01` to `short-35`) with made-up titles and years, and `for` set to "Placeholder"; their pictures are drawn locally.
+- The long form list is real: 21 YouTube videos written by `yarn sync:work` from `scripts/work-sources.txt` (video ids and channel handles, in the order shown; every long form upload of a listed channel, never Shorts; duplicates removed). Do not edit those 21 by hand. Their `id` is `yt-<video id>`, `for` is the channel's name and `year` the upload year. The sync keeps a video's `featured` mark and keeps the old `views` when YouTube gives none.
 
 ## My experience page (`experience.json`)
 

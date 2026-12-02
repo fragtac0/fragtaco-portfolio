@@ -3,7 +3,7 @@ import { COARSE_STEP, coarseBuffer, dotPlacement, placeRegion, subWindow } from 
 import { containFraming, dotRegion, dotRes, framingRect, shelfFraming, type Rect, type Row } from "./box-framing";
 import type { ShelfCtx, ShelfState } from "./shelf-open";
 import { RENDER_DPR_MAX } from "./shelf-math";
-import { newBag, type ShelfScene } from "./shelf-scene";
+import type { ShelfScene } from "./shelf-scene";
 
 /**
  * The shelf's picture in a frame (layer/frame-math.ts). The row is always fitted to the window the open page would fill
@@ -87,11 +87,11 @@ export function applyView(ctx: ShelfCtx, gl: ShelfScene, vw: number, vh: number,
 }
 
 /**
- * Sets the renderer's pixel ratio: the screen's (`device`) up to `RENDER_DPR_MAX`, and up to `cap` while docked with a cap. A new
+ * Sets the renderer's pixel ratio: the screen's (`device`) up to `RENDER_DPR_MAX`. A new
  * ratio makes the next `applyView` size the renderer again and has the shelf drawn.
  */
-export function syncRatio(gl: ShelfScene, st: ShelfState, device: number, cap: number | undefined): void {
-  const ratio = Math.min(device || 1, RENDER_DPR_MAX, cap ?? Infinity);
+export function syncRatio(gl: ShelfScene, st: ShelfState, device: number): void {
+  const ratio = Math.min(device || 1, RENDER_DPR_MAX);
   if (gl.renderer.getPixelRatio() === ratio) return;
   gl.renderer.setPixelRatio(ratio);
   st.viewKey = "";
@@ -136,34 +136,4 @@ export function placeDots(
   const [t, r, b, l] = p.inset;
   s.clipPath = `inset(${t}px ${r}px ${b}px ${l}px)`;
   noTransition(dots);
-}
-
-/**
- * Docks or undocks the shelf's canvas: out of the tab order and let the pointer through while docked, the hover and the press
- * forgotten, and an open book put away at once (without its closing animation, which would keep the docked shelf drawing).
- */
-export function dockStage(
-  canvas: HTMLCanvasElement,
-  st: ShelfState,
-  on: boolean,
-  gl?: Pick<ShelfScene, "books"> | null,
-  closeBook?: (refocus: boolean) => void,
-): void {
-  canvas.style.pointerEvents = on ? "none" : "";
-  canvas.tabIndex = on ? -1 : 0;
-  if (!on) {
-    canvas.removeAttribute("aria-hidden");
-    return;
-  }
-  canvas.setAttribute("aria-hidden", "true");
-  canvas.blur();
-  st.inside = false;
-  st.hoverHit = null;
-  st.focusIdx = -1;
-  st.down = null;
-  st.flickV = 0;
-  st.dirty = true;
-  canvas.classList.remove("dragging");
-  closeBook?.(false);
-  gl?.books.forEach((b) => (b.anim = newBag()));
 }

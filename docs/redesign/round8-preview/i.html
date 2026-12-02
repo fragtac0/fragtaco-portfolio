@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0e0d">
+<title>Work, FragTaco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@100..900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --ground: #0e0e0d;
+  --surface-1: #171716;
+  --surface-2: #21201f;
+  --line: rgba(253,252,230,0.1);
+  --cream: #fdfce6;
+  --ink-1: rgba(253,252,230,0.92);
+  --ink-2: rgba(253,252,230,0.72);
+  --ink-3: rgba(253,252,230,0.62);
+  --accent: #fc4c00;
+  --ease: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  background: var(--ground);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink-1);
+  font: 400 15px/1.6 "IBM Plex Mono", monospace;
+}
+
+/* the home page's faint dot screen: one fixed static layer */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(245,239,230,0.9) 0.6px, transparent 0.6px);
+  background-size: 6px 6px;
+  opacity: 0.07;
+}
+
+a, button { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+}
+
+/* ---------- top bar, review bar, dock ---------- */
+.top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  font: 400 13px/1.4 "Space Mono", monospace;
+  color: var(--ink-3);
+}
+.top a { color: var(--ink-2); text-decoration: none; }
+.top a:hover { color: var(--cream); }
+.top .sep { margin: 0 8px; }
+.top h1 { display: inline; margin: 0; font: inherit; color: var(--ink-1); }
+
+.review {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  outline: 1px solid var(--line);
+  font: 400 12px/1.4 "Space Mono", monospace;
+}
+.review a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.review a:hover { color: var(--cream); }
+.review a[aria-current="page"] { color: var(--cream); background: var(--surface-2); }
+
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 30;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  outline: 1px solid var(--line);
+}
+.dock a {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font: 400 13px/1.4 "Space Mono", monospace;
+  text-decoration: none;
+}
+.dock a:hover { color: var(--cream); }
+.dock a[aria-current="page"] { color: var(--cream); background: var(--surface-2); }
+
+/* ---------- board (shared) ---------- */
+main { position: relative; z-index: 1; }
+
+.board {
+  position: relative;
+  --cw: calc(var(--bw) / var(--n));
+  --ch: calc(var(--bw) * 9 / (16 * var(--n)));
+  width: var(--bw);
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--cw));
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+}
+.contents { display: contents; }
+
+/* text cells */
+.cell {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  background: var(--ground);
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  font: 400 12px/1.4 "Space Mono", monospace;
+  color: var(--ink-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* the name and the stage headings (Doto) */
+.word {
+  margin: 0;
+  min-width: 0;
+  justify-self: start;
+  padding: 0 0.06em;
+  font-family: Doto, monospace;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: calc(var(--ch) * 2);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink-1);
+}
+.word:focus { outline: none; }
+.word:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+
+/* photo stamps */
+.stamp {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  --ins: 24px;
+  width: min(calc(var(--cw) * var(--aw) - var(--ins)), calc((var(--ch) * var(--ah) - var(--ins)) * var(--asp)));
+  aspect-ratio: var(--asp);
+  container-type: inline-size;
+}
+.s1 { --aw: 3; --ah: 7; --asp: 0.75; --tilt: -3deg; }
+.s2 { --aw: 3; --ah: 6; --asp: 0.8; --tilt: 2deg; }
+.s3 { --aw: 3; --ah: 4; --asp: 1.3333; --tilt: -1.5deg; }
+.paper {
+  position: absolute;
+  inset: 0;
+  rotate: var(--tilt);
+  background: #eae9d5;
+}
+.perf { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pic {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 10px;
+  bottom: 30px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.pic svg { display: block; width: 100%; height: 100%; }
+.print {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 7px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--ground);
+  white-space: nowrap;
+}
+.print .pl { font: 800 16px/1 Doto, monospace; }
+.print .pr { font: 400 10px/1 "Space Mono", monospace; }
+@container (max-width: 140px) { .print .pr { display: none; } }
+
+/* designation chips (plain text) and the stage chips (buttons) */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  width: max-content;
+  height: min(32px, calc(var(--ch) - 2px));
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(253,252,230,0.07);
+  outline: 1px solid rgba(253,252,230,0.2);
+  font: 400 12px/1 "Space Mono", monospace;
+  color: var(--cream);
+  white-space: nowrap;
+}
+.bchip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 6px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(253,252,230,0.07);
+  outline: 1px solid rgba(253,252,230,0.4);
+  color: var(--cream);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+.bchip .big { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.bchip .big b {
+  font-family: Doto, monospace;
+  font-weight: 800;
+  font-size: calc(var(--ch) * 0.62);
+  line-height: 1;
+  text-transform: uppercase;
+}
+.bchip .big i { font: normal 400 11px/1 "Space Mono", monospace; color: var(--ink-3); }
+.bchip .sm { display: none; font: 400 12px/1 "Space Mono", monospace; white-space: nowrap; }
+.bchip.cl { margin: 0; height: min(32px, calc(var(--ch) - 2px)); width: max-content; justify-self: center; align-self: center; outline-color: rgba(253,252,230,0.2); }
+.bchip.cl .big b { font-family: "Space Mono", monospace; font-weight: 400; font-size: 12px; text-transform: none; }
+.bchip:focus-visible { background: var(--cream); color: var(--ground); }
+.bchip:focus-visible .big i { color: var(--ground); }
+@media (hover: hover) {
+  .bchip:hover { background: var(--cream); color: var(--ground); }
+  .bchip:hover .big i { color: var(--ground); }
+}
+.bchip[aria-current="true"] { background: var(--cream); color: var(--ground); }
+
+/* list rows (board rows; shown only inside a stage) */
+.row {
+  grid-column: var(--c) / span var(--w);
+  grid-row: var(--r) / span var(--h);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 8px;
+  background: var(--ground);
+  border-left: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  color: var(--ink-1);
+  text-decoration: none;
+  overflow: hidden;
+  transition: background-color 150ms var(--ease);
+}
+.row:focus-visible { z-index: 3; }
+.row .pic16, .row .pic916 {
+  flex: none;
+  height: calc(var(--ch) * var(--rr, 1) - 9px);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--surface-1);
+}
+.row .pic16 { aspect-ratio: 16 / 9; }
+.row .pic916 { aspect-ratio: 9 / 16; background: var(--surface-2); }
+.row .pic16 img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+  opacity: 0.82;
+  transition: opacity 150ms var(--ease);
+}
+.row .t {
+  flex: 1;
+  min-width: 0;
+  font: 400 13px/1.3 "IBM Plex Mono", monospace;
+  color: var(--ink-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row .v {
+  flex: none;
+  font: 400 12px/1.4 "Space Mono", monospace;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+a.row:focus-visible { background: var(--surface-1); }
+a.row:focus-visible .t { color: var(--cream); }
+a.row:focus-visible .pic16 img { filter: none; opacity: 1; }
+@media (hover: hover) {
+  a.row:hover { background: var(--surface-1); }
+  a.row:hover .t { color: var(--cream); }
+  a.row:hover .pic16 img { filter: none; opacity: 1; }
+  .row.rs:hover .t { color: var(--cream); }
+}
+.row.rc { gap: 14px; padding: 0 12px; }
+.row.rc .dot {
+  flex: none;
+  width: calc(var(--ch) * 2 - 14px);
+  height: calc(var(--ch) * 2 - 14px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  font: 800 20px/1 Doto, monospace;
+  color: var(--ink-2);
+}
+.row.rc .t { font-size: 15px; }
+.row.rc .v { font-size: 11px; }
+
+/* showreel in a rounded container, and the monitor */
+.reel {
+  position: relative;
+  margin: 6px;
+  border-radius: 14px;
+  outline: 1px solid rgba(253,252,230,0.2);
+  overflow: hidden;
+  background: var(--surface-1);
+}
+.reel img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.reel .base { filter: grayscale(1); opacity: 0.82; transition: opacity 150ms var(--ease); }
+.reel .mon { opacity: 0; transition: opacity 150ms var(--ease); }
+.reel.on .mon { opacity: 1; }
+.reel:has(.play:focus-visible) .base { filter: none; opacity: 1; }
+@media (hover: hover) {
+  .reel:hover .base { filter: none; opacity: 1; }
+}
+.plate {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--ground);
+  font: 400 12px/28px "Space Mono", monospace;
+  color: var(--cream);
+  white-space: nowrap;
+  transition: opacity 150ms var(--ease);
+}
+.play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  transition: opacity 150ms var(--ease);
+}
+.play svg { display: block; margin-left: 3px; }
+.reel.on .plate,
+.reel.on .play { opacity: 0; pointer-events: none; }
+
+/* caption block beside the monitor (stages) */
+.cb-t {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  align-items: flex-start;
+  padding: 8px;
+  font: 400 13px/1.4 "IBM Plex Mono", monospace;
+  color: var(--cream);
+  white-space: normal;
+}
+.cb-m { color: var(--ink-3); }
+.cb-w { color: var(--ink-3); visibility: hidden; }
+.cb-w.on { visibility: visible; }
+
+/* caption, back, reach, experience */
+.cap { color: var(--ink-3); display: block; line-height: calc(var(--ch) - 1px); }
+.cap.on { color: var(--ink-1); }
+
+.back, .xp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #eae9d5;
+  color: var(--ground);
+  font: 700 12px/1.4 "Space Mono", monospace;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease);
+}
+.back:focus-visible, .xp:focus-visible { z-index: 3; }
+.back:hover, .xp:hover { background: var(--cream); }
+
+.reach {
+  justify-content: center;
+  padding: 0;
+  background: var(--ground);
+  border: 1px solid var(--ink-3);
+  color: var(--cream);
+  text-decoration: none;
+  transition: background-color 150ms var(--ease);
+}
+.reach:hover { background: var(--surface-2); }
+.reach:focus-visible { z-index: 3; }
+
+/* ================== board layout: home and three stages ================== */
+@media (min-width: 900px) and (min-height: 620px) {
+  :root { --n: 16; --bw: min(100vw - 144px, (100svh - 200px) * 16 / 9, 1280px); }
+  body { height: 100vh; height: 100svh; overflow: hidden; }
+  main {
+    height: 100vh;
+    height: 100svh;
+    padding: 64px 0 96px;
+    display: grid;
+    place-items: center;
+  }
+  .board {
+    height: calc(var(--bw) * 9 / 16);
+    grid-template-rows: repeat(16, var(--ch));
+    background-size: calc(100% / 16) calc(100% / 16);
+  }
+
+  /* home */
+  .word { grid-column: 1 / 11; grid-row: 1 / 3; }
+  .s1 { grid-column: 1 / 4; grid-row: 4 / 11; }
+  .s2 { grid-column: 13 / 16; grid-row: 3 / 9; }
+  .s3 { grid-column: 14 / 17; grid-row: 10 / 14; }
+  .reel { grid-column: 6 / 12; grid-row: 5 / 11; }
+  .chip { margin: 0 6px; }
+  .d1 { grid-column: 4 / 6; grid-row: 4; justify-self: start; }
+  .d2 { grid-column: 10 / 13; grid-row: 3; justify-self: end; }
+  .d3 { grid-column: 1 / 4; grid-row: 11; justify-self: start; }
+  .d4 { grid-column: 12 / 14; grid-row: 9; justify-self: start; }
+  .d5 { grid-column: 1 / 5; grid-row: 14; justify-self: start; }
+  .d6 { grid-column: 12 / 14; grid-row: 11; justify-self: center; }
+  .lf { grid-column: 5 / 9; grid-row: 12 / 14; }
+  .sf { grid-column: 9 / 13; grid-row: 12 / 14; }
+  .cl { grid-column: 7 / 11; grid-row: 14; }
+  .cap { grid-column: 1 / 10; grid-row: 16; }
+  .reach { grid-column: 11 / 14; grid-row: 16; }
+  .xp { grid-column: 14 / 17; grid-row: 16; }
+
+  /* parts that only show in a stage */
+  .back { grid-column: 15 / 17; grid-row: 1 / 3; }
+  .cb-t { grid-column: 13 / 17; grid-row: 8 / 11; }
+  .cb-m { grid-column: 13 / 17; grid-row: 11; }
+  .cb-w { grid-column: 13 / 17; grid-row: 12; }
+
+  /* stage: the monitor, the two small stamps, the nav chips */
+  .board:not([data-stage="home"]) .reel { grid-column: 13 / 17; grid-row: 4 / 8; }
+  .board:not([data-stage="home"]) .plate { opacity: 0; }
+  .board:not([data-stage="home"]) .play { width: 40px; height: 40px; }
+  .board:not([data-stage="home"]) .s1 { --ins: 12px; --aw: 2; --ah: 3; grid-column: 13 / 15; grid-row: 13 / 16; }
+  .board:not([data-stage="home"]) .s2 { --ins: 12px; --aw: 2; --ah: 3; grid-column: 15 / 17; grid-row: 13 / 16; }
+  .board:not([data-stage="home"]) .pic { inset: 6px; }
+  .board:not([data-stage="home"]) .print { display: none; }
+  .board:not([data-stage="home"]) .bchip {
+    margin: 0;
+    padding: 0 10px;
+    height: min(32px, calc(var(--ch) - 2px));
+    width: max-content;
+    align-self: center;
+    justify-self: center;
+    outline-color: rgba(253,252,230,0.2);
+  }
+  .board:not([data-stage="home"]) .bchip .big { display: none; }
+  .board:not([data-stage="home"]) .bchip .sm { display: inline; }
+  .board:not([data-stage="home"]) .lf { grid-column: 9 / 11; grid-row: 1; }
+  .board:not([data-stage="home"]) .sf { grid-column: 11 / 13; grid-row: 1; }
+  .board:not([data-stage="home"]) .cl { grid-column: 13 / 15; grid-row: 1; }
+}
+
+/* ================== flat version: small or short screens, no stages ================== */
+@media (max-width: 899px), (max-height: 619px) {
+  :root { --n: 8; --bw: min(100vw - 32px, 400px); }
+  .top { position: static; }
+  main { padding: 0 0 128px; }
+  .board {
+    margin: 0 auto;
+    grid-auto-rows: var(--ch);
+    background-size: var(--cw) var(--ch);
+  }
+  .dk { display: none; }
+
+  .word { grid-column: 1 / -1; grid-row: auto / span 2; }
+  .word.name { font-size: calc(var(--bw) * 0.12); }
+  .reel { grid-column: 1 / -1; grid-row: auto / span 8; }
+  .reel .mon { display: none; }
+  .s1 { --ins: 12px; --aw: 3; --ah: 5; grid-column: auto / span 3; grid-row: auto / span 5; }
+  .s2 { --ins: 12px; --aw: 2; --ah: 5; grid-column: auto / span 2; grid-row: auto / span 5; }
+  .s3 { --ins: 12px; --aw: 3; --ah: 5; grid-column: auto / span 3; grid-row: auto / span 5; }
+  .chipset {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 6px;
+    grid-column: 1 / -1;
+    grid-row: auto / span 5;
+    padding: 6px;
+    min-width: 0;
+  }
+  .row { --rr: 2; grid-column: 1 / -1; grid-row: auto / span 2; }
+  .row .t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .row.rc .t { white-space: nowrap; display: block; }
+  .reach, .xp { grid-column: 1 / -1; grid-row: auto / span 2; }
+}
+@media (min-width: 900px) and (min-height: 620px) {
+  .chipset { display: contents; }
+  .row { --rr: 1; }
+  .row.rc { --rr: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="screen" aria-hidden="true"></div>
+
+<header class="top">
+  <div><a href="/">Aditya Bhoir</a><span class="sep" aria-hidden="true">/</span><h1>Work</h1></div>
+</header>
+
+<nav class="review" aria-label="Review layouts" title="Review tooling, not part of the design">
+  <a href="i.html" aria-current="page">I</a><a href="j.html">J</a><a href="n.html">N</a>
+</nav>
+
+<main>
+  <div class="board" id="board" data-stage="home">
+
+    <h2 class="word name" id="w-name" tabindex="-1" data-s="home">Aditya Bhoir</h2>
+
+    <div class="reel mv" id="reel" data-s="home long short clients">
+      <img class="base" id="reelimg" width="640" height="360" alt="" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+      <img class="mon" id="mon" width="320" height="180" alt="" aria-hidden="true" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+      <div class="plate" id="plate"></div>
+      <button class="play" type="button" aria-label="Play the reel">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="#fff"/></svg>
+      </button>
+    </div>
+
+    <div class="stamp s1 mv" data-s="home long short clients" aria-hidden="true" title="Stand-in. Your cut-out photo goes here." data-dw="221" data-dh="295"></div>
+    <div class="stamp s2 mv" data-s="home long short clients" aria-hidden="true" title="Stand-in. Your cut-out photo goes here." data-dw="200" data-dh="250"></div>
+    <div class="stamp s3 mv" data-s="home" aria-hidden="true" title="Stand-in. Your cut-out photo goes here." data-dw="217" data-dh="163"></div>
+
+    <div class="chipset" id="chips"></div>
+
+    <button class="bchip lf mv dk" type="button" data-go="long" data-s="home long short clients"><span class="big"><b>Long form</b><i id="c-lf"></i></span><span class="sm">Long form</span></button>
+    <button class="bchip sf mv dk" type="button" data-go="short" data-s="home long short clients"><span class="big"><b>Short form</b><i id="c-sf"></i></span><span class="sm">Short form</span></button>
+    <button class="bchip cl mv dk" type="button" data-go="clients" data-s="home long short clients"><span class="big"><b>Clients</b><i id="c-cl"></i></span><span class="sm">Clients</span></button>
+
+    <h2 class="word w-long" id="w-long" tabindex="-1" data-s="long">Long form</h2>
+    <div class="contents" id="longs"></div>
+    <h2 class="word w-short" id="w-short" tabindex="-1" data-s="short">Short form</h2>
+    <div class="contents" id="shorts"></div>
+    <h2 class="word w-clients" id="w-clients" tabindex="-1" data-s="clients">Clients</h2>
+    <div class="contents" id="clients"></div>
+
+    <button class="back dk" type="button" data-go="home" data-s="long short clients" aria-label="Back to the first screen">Back</button>
+
+    <p class="cell cb-t dk" id="cbt" aria-hidden="true" data-s="long short clients"></p>
+    <p class="cell cb-m dk" id="cbm" aria-hidden="true" data-s="long short clients"></p>
+    <p class="cell cb-w dk" id="cbw" aria-hidden="true" data-s="long short clients">Watch on YouTube</p>
+
+    <p class="cell cap dk" id="cap" aria-live="polite" data-s="home long short clients"></p>
+    <a class="cell reach" href="/#reach-out" data-s="home long short clients">Reach out</a>
+    <a class="xp" href="/experience" data-s="home long short clients">My experience</a>
+  </div>
+</main>
+
+<nav class="dock" aria-label="Main">
+  <a href="/">home</a>
+  <a href="/work" aria-current="page">work</a>
+  <a href="/experience">experience</a>
+</nav>
+
+<script src="data.js?v=5"></script>
+<script>
+(function () {
+  var W = window.WORK;
+  var EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
+  var fmt = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+  var $ = function (id) { return document.getElementById(id); };
+  var board = $("board");
+  var flatMq = window.matchMedia("(max-width: 899px), (max-height: 619px)");
+  var reduceMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function thumb(id, q) { return "https://i.ytimg.com/vi/" + id + "/" + q + ".jpg"; }
+  function rnd(a) { return (Math.random() * 2 - 1) * a; }
+
+  /* ---------- data ---------- */
+  var byId = {};
+  W.longForm.forEach(function (v) { byId[v.id] = v; });
+  var LONG = W.longAll.map(function (id) { return byId[id]; }).filter(Boolean);
+  var SHORTS = W.shorts;
+  var CLIENTS = W.clientLinks;
+
+  /* ---------- static content ---------- */
+  $("reelimg").src = W.showreel.placeholderSmall;
+  $("plate").textContent = W.showreel.label + ", " + W.showreel.length;
+  $("c-lf").textContent = LONG.length;
+  $("c-sf").textContent = SHORTS.length;
+  $("c-cl").textContent = CLIENTS.length;
+  document.querySelector(".lf").setAttribute("aria-label", "Long form, " + LONG.length + " videos");
+  document.querySelector(".sf").setAttribute("aria-label", "Short form, " + SHORTS.length + " shorts");
+  document.querySelector(".cl").setAttribute("aria-label", "Clients, " + CLIENTS.length + " clients");
+
+  $("chips").innerHTML = W.designations.map(function (d, i) {
+    return '<span class="chip mv d' + (i + 1) + '" data-s="home">' + esc(d) + "</span>";
+  }).join("");
+
+  /* stamps: perforated paper, a stand-in silhouette, the printed line */
+  var PORTRAIT = '<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><circle cx="50" cy="46" r="21" fill="#3a3835"/><path d="M8 120c0-26 18-40 42-40s42 14 42 40z" fill="#3a3835"/></svg>';
+  var SEATED = '<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><circle cx="82" cy="40" r="17" fill="#3a3835"/><path d="M50 120c0-30 12-52 32-52s32 22 32 52z" fill="#3a3835"/><path d="M104 96l30-8 8 8-34 14z" fill="#3a3835"/></svg>';
+  var ART = { s1: PORTRAIT, s2: PORTRAIT, s3: SEATED };
+  Array.prototype.forEach.call(document.querySelectorAll(".stamp"), function (st) {
+    var key = st.classList.contains("s1") ? "s1" : st.classList.contains("s2") ? "s2" : "s3";
+    var w = +st.getAttribute("data-dw"), h = +st.getAttribute("data-dh");
+    var per = 2 * (w + h), n = Math.round(per / 13), period = per / n;
+    st.innerHTML = '<div class="paper">' +
+      '<svg class="perf" width="100%" height="100%" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+      '<rect x="0" y="0" width="100%" height="100%" fill="none" stroke="#0e0e0d" stroke-width="9" stroke-linecap="round" stroke-dasharray="0.01 ' + period.toFixed(3) + '"/></svg>' +
+      '<div class="pic">' + ART[key] + "</div>" +
+      '<div class="print"><span class="pl">ADITYA</span><span class="pr">MUMBAI 2026</span></div></div>';
+  });
+
+  /* ---------- list rows ---------- */
+  function longRow(v, i) {
+    var c = i < 11 ? 1 : 7, r = 4 + (i % 11), views = fmt.format(v.views);
+    return '<a class="row rl" href="' + esc(v.url) + '" target="_blank" rel="noopener" data-l="long" data-i="' + i + '" hidden' +
+      ' style="--c:' + c + ";--r:" + r + ';--w:6;--h:1" aria-label="' + esc(v.title + ", " + views + " views, watch on YouTube") + '">' +
+      '<span class="pic16"><img src="' + thumb(v.id, "mqdefault") + '" width="320" height="180" alt="" decoding="async"></span>' +
+      '<span class="t">' + esc(v.title) + '</span><span class="v">' + views + "</span></a>";
+  }
+  function shortRow(s, i) {
+    var c = 1 + 4 * Math.floor(i / 12), r = 4 + (i % 12);
+    return '<div class="row rs" data-l="short" data-i="' + i + '" hidden style="--c:' + c + ";--r:" + r + ';--w:4;--h:1">' +
+      '<span class="pic916" aria-hidden="true"></span><span class="t">' + esc(s.title) + '</span><span class="v">' + esc(s.year) + "</span></div>";
+  }
+  function initials(name) {
+    var w = name.replace(/[^\w\s]/g, "").split(/\s+/).filter(Boolean);
+    return w.length === 1 ? w[0].slice(0, 2) : w[0][0] + w[w.length - 1][0];
+  }
+  function clientRow(c, i) {
+    return '<a class="row rc" href="' + esc(c.url) + '" target="_blank" rel="noopener" data-l="clients" hidden style="--c:1;--r:' + (4 + 2 * i) + ';--w:8;--h:2">' +
+      '<span class="dot" aria-hidden="true">' + esc(initials(c.name)) + '</span>' +
+      '<span class="t">' + esc(c.name) + '</span><span class="v">YouTube channel</span></a>';
+  }
+  /* pictures and rows of a stage are made the first time it is opened */
+  var made = {};
+  function make(stage) {
+    if (made[stage]) return;
+    made[stage] = true;
+    if (stage === "long") $("longs").innerHTML = LONG.map(longRow).join("");
+    if (stage === "short") $("shorts").innerHTML = SHORTS.map(shortRow).join("");
+    if (stage === "clients") $("clients").innerHTML = CLIENTS.map(clientRow).join("");
+  }
+
+  /* ---------- state ---------- */
+  var STAGES = ["home", "long", "short", "clients"];
+  var REST = {
+    home: "Pick long form or short form.",
+    long: "Point at a picture. Click to watch it on YouTube.",
+    short: "Point at a row to read its title.",
+    clients: "Click a name to open its channel."
+  };
+  var HEAD = { long: "w-long", short: "w-short", clients: "w-clients" };
+  var cur = "home";
+  var flat = flatMq.matches;
+
+  function stageFromHash() {
+    var h = location.hash.replace("#", "");
+    return STAGES.indexOf(h) > 0 ? h : "home";
+  }
+  function inStage(el, stage) { return (" " + el.getAttribute("data-s") + " ").indexOf(" " + stage + " ") !== -1; }
+  function parts() { return Array.prototype.slice.call(board.querySelectorAll("[data-s]")); }
+  function rowsOf(stage) { return Array.prototype.slice.call(board.querySelectorAll('.row[data-l="' + stage + '"]')); }
+  function markCurrent() {
+    Array.prototype.forEach.call(board.querySelectorAll(".bchip"), function (b) {
+      if (!flat && cur !== "home" && b.getAttribute("data-go") === cur) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
+    });
+  }
+  function applyState() {
+    if (flat) {
+      ["long", "short", "clients"].forEach(make);
+      parts().forEach(function (el) { el.hidden = el.classList.contains("dk"); });
+      Array.prototype.forEach.call(board.querySelectorAll(".row"), function (r) { r.hidden = false; });
+    } else {
+      make(cur);
+      parts().forEach(function (el) { el.hidden = !inStage(el, cur); });
+      Array.prototype.forEach.call(board.querySelectorAll(".row"), function (r) { r.hidden = r.getAttribute("data-l") !== cur; });
+      board.setAttribute("data-stage", cur);
+    }
+    markCurrent();
+    hideInfo();
+  }
+
+  /* ---------- monitor and caption ---------- */
+  var reel = $("reel"), mon = $("mon"), cap = $("cap"), cbt = $("cbt"), cbm = $("cbm"), cbw = $("cbw");
+  var monTok = 0;
+  function probe(url, cb) {
+    var im = new Image();
+    im.onload = function () { cb(im.naturalWidth >= 1000); };
+    im.onerror = function () { cb(false); };
+    im.src = url;
+  }
+  function showLong(i) {
+    var v = LONG[i];
+    if (!v) return;
+    var t = ++monTok, views = fmt.format(v.views);
+    cap.textContent = v.title + ", " + v.channel + ", " + views + " views";
+    cap.classList.add("on");
+    cbt.textContent = v.title;
+    cbm.textContent = v.channel + ", " + views + " views";
+    cbw.classList.add("on");
+    mon.src = thumb(v.id, "mqdefault");
+    reel.classList.add("on");
+    var big = thumb(v.id, "maxresdefault");
+    probe(big, function (ok) {
+      if (t !== monTok) return;
+      mon.src = ok ? big : thumb(v.id, "hqdefault");
+    });
+  }
+  function showShort(i) {
+    var s = SHORTS[i];
+    if (!s) return;
+    monTok++;
+    cap.textContent = s.title + ", " + s.year;
+    cap.classList.add("on");
+    cbt.textContent = s.title;
+    cbm.textContent = String(s.year);
+    cbw.classList.remove("on");
+    reel.classList.remove("on");
+  }
+  function hideInfo() {
+    monTok++;
+    cap.textContent = REST[cur] || REST.home;
+    cap.classList.remove("on");
+    cbt.textContent = W.showreel.label;
+    cbm.textContent = W.showreel.length;
+    cbw.classList.remove("on");
+    reel.classList.remove("on");
+  }
+  function target(e) {
+    if (flat) return null;
+    var el = e.target && e.target.closest ? e.target.closest(".rl, .rs") : null;
+    return el && board.contains(el) ? el : null;
+  }
+  function showEl(el) {
+    var i = +el.getAttribute("data-i");
+    if (el.classList.contains("rl")) showLong(i); else showShort(i);
+  }
+  board.addEventListener("mouseover", function (e) {
+    var el = target(e);
+    if (el) showEl(el);
+  });
+  board.addEventListener("mouseout", function (e) {
+    var el = target(e);
+    if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) hideInfo();
+  });
+  board.addEventListener("focusin", function (e) {
+    var el = target(e), vis = true;
+    if (!el) return;
+    try { vis = el.matches(":focus-visible"); } catch (err) {}
+    if (vis) showEl(el);
+  });
+  board.addEventListener("focusout", function (e) {
+    if (target(e)) hideInfo();
+  });
+
+  /* ---------- changing stage: list out, shuffle, list in ---------- */
+  var run = null; /* { anims, cleanups, target } while a change is in progress */
+  var token = 0;
+
+  function track(a) { if (run) run.anims.push(a); return a; }
+  function done(list) {
+    return Promise.all(list.map(function (a) { return a.finished; })).then(function () {}, function () {});
+  }
+  function unpin(el) {
+    var s = el.style;
+    el.hidden = true;
+    el.inert = false;
+    s.gridArea = ""; s.position = ""; s.left = ""; s.top = ""; s.width = ""; s.height = "";
+    s.margin = ""; s.pointerEvents = ""; s.aspectRatio = "";
+  }
+
+  /* anything unfinished jumps to its end state, so the next change starts from the real layout */
+  function abort() {
+    if (!run) return;
+    var r = run;
+    run = null;
+    token++;
+    r.anims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
+    r.cleanups.forEach(function (fn) { fn(); });
+    cur = r.target;
+    applyState();
+  }
+
+  function focusAfter(stage, from) {
+    var el;
+    if (stage === "home") {
+      el = document.querySelector('.bchip[data-go="' + from + '"]') || $("w-name");
+    } else {
+      el = $(HEAD[stage]);
+    }
+    if (el) { try { el.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function push(stage) {
+    try {
+      history.pushState({ stage: stage }, "", stage === "home" ? location.pathname + location.search : "#" + stage);
+    } catch (e) {}
+  }
+
+  function fadeRows(stage, my) {
+    var rows = rowsOf(stage).filter(function (r) { return !r.hidden; });
+    var list = rows.map(function (r) {
+      return track(r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: EASE, fill: "forwards" }));
+    });
+    return done(list);
+  }
+  function revealRows(stage) {
+    var rows = rowsOf(stage);
+    var list = rows.map(function (r, i) {
+      r.hidden = false;
+      return track(r.animate(
+        [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
+        { duration: 220, delay: i * 18, easing: EASE, fill: "backwards" }
+      ));
+    });
+    return done(list);
+  }
+
+  /* the deal: each part goes from where it is, through a nudged and tilted spot, to its place */
+  function deal(f, l, mag, rotMax, cwp, chp) {
+    var dx = f.left - l.left, dy = f.top - l.top, sx = f.width / l.width, sy = f.height / l.height;
+    var p = 0.45;
+    var mx = dx * (1 - p) + rnd(mag * cwp), my = dy * (1 - p) + rnd(mag * chp);
+    var ms = 1 + (sx - 1) * (1 - p), mt = 1 + (sy - 1) * (1 - p), a = rnd(rotMax);
+    var cx = l.width / 2, cy = l.height / 2;
+    function T(x, y, s1, s2, ang) {
+      return "translate(" + x + "px," + y + "px) scale(" + s1 + "," + s2 + ") translate(" + cx + "px," + cy + "px) rotate(" + ang + "deg) translate(" + (-cx) + "px," + (-cy) + "px)";
+    }
+    return [{ transform: T(dx, dy, sx, sy, 0), offset: 0 }, { transform: T(mx, my, ms, mt, a), offset: p }, { transform: T(0, 0, 1, 1, 0), offset: 1 }];
+  }
+
+  function shuffle(prev, next, total, big) {
+    var mag = big ? 1.5 : 0.4, rotMax = big ? 6 : 3;
+    var els = parts();
+    var persist = [], leaving = [], entering = [];
+    els.forEach(function (el) {
+      var a = inStage(el, prev) && !el.hidden, b = inStage(el, next);
+      if (a && b) persist.push(el);
+      else if (a) leaving.push(el);
+      else if (b) entering.push(el);
+    });
+    rowsOf(prev).forEach(function (r) { r.hidden = true; });
+
+    /* first */
+    var br = board.getBoundingClientRect();
+    var cwp = br.width / 16, chp = br.height / 16;
+    var first = persist.map(function (el) { return el.getBoundingClientRect(); });
+    var lrect = leaving.map(function (el) { return el.getBoundingClientRect(); });
+
+    /* old-only parts stay where they were, out of the grid, while they fade */
+    leaving.forEach(function (el, i) {
+      var r = lrect[i], s = el.style;
+      s.gridArea = "auto";
+      s.position = "absolute";
+      s.left = (r.left - br.left) + "px";
+      s.top = (r.top - br.top) + "px";
+      s.width = r.width + "px";
+      s.height = r.height + "px";
+      s.margin = "0";
+      s.aspectRatio = "auto";
+      s.pointerEvents = "none";
+      el.inert = true;
+    });
+
+    /* change */
+    cur = next;
+    board.setAttribute("data-stage", next);
+    entering.forEach(function (el) { el.hidden = false; });
+    markCurrent();
+    hideInfo();
+
+    /* last */
+    var last = persist.map(function (el) { return el.getBoundingClientRect(); });
+    var list = [];
+    var origins = [];
+    var k = 0;
+
+    persist.forEach(function (el, i) {
+      var f = first[i], l = last[i];
+      if (!l.width || !l.height || !el.classList.contains("mv")) return;
+      if (!big && el.classList.contains("reel")) return;
+      var delay = k++ * 25;
+      el.style.transformOrigin = "0 0";
+      origins.push(el);
+      list.push(track(el.animate(deal(f, l, mag, rotMax, cwp, chp),
+        { duration: Math.max(200, total - delay), delay: delay, easing: EASE, fill: "backwards" })));
+    });
+
+    leaving.forEach(function (el) {
+      if (el.classList.contains("mv")) {
+        var delay = k++ * 25;
+        list.push(track(el.animate(
+          [{ opacity: 1, transform: "none" },
+           { opacity: 0, transform: "translate(" + rnd(mag * cwp) + "px," + rnd(mag * chp) + "px) rotate(" + rnd(rotMax) + "deg)" }],
+          { duration: 450, delay: Math.min(delay, total - 450), easing: EASE, fill: "forwards" })));
+      } else {
+        list.push(track(el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: EASE, fill: "forwards" })));
+      }
+    });
+
+    entering.forEach(function (el) {
+      if (el.classList.contains("mv")) {
+        list.push(track(el.animate(
+          [{ opacity: 0, transform: "translate(" + rnd(mag * cwp) + "px," + rnd(mag * chp) + "px) rotate(" + rnd(rotMax) + "deg)" },
+           { opacity: 1, transform: "none" }],
+          { duration: 400, delay: Math.max(0, total - 400 - 30), easing: EASE, fill: "backwards" })));
+      } else if (el.classList.contains("word")) {
+        list.push(track(el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: EASE, fill: "backwards" })));
+      } else {
+        list.push(track(el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: Math.max(0, total - 300 - 30), easing: EASE, fill: "backwards" })));
+      }
+    });
+
+    run.cleanups.push(function () {
+      leaving.forEach(unpin);
+      origins.forEach(function (el) { el.style.transformOrigin = ""; });
+    });
+    return done(list).then(function () {
+      leaving.forEach(unpin);
+      origins.forEach(function (el) { el.style.transformOrigin = ""; });
+    });
+  }
+
+  function go(next, opts) {
+    opts = opts || {};
+    if (flat || next === cur) return;
+    abort();
+    if (next === cur) return;
+    var prev = cur;
+    if (!opts.pop) push(next);
+    make(next);
+
+    if (reduceMq.matches || opts.instant) {
+      cur = next;
+      applyState();
+      focusAfter(next, prev);
+      return;
+    }
+
+    var my = ++token;
+    run = { anims: [], cleanups: [], target: next };
+    var toHome = next === "home", fromHome = prev === "home";
+    var live = function () { return my === token && run; };
+
+    (fromHome ? Promise.resolve() : fadeRows(prev))
+      .then(function () {
+        if (!live()) return;
+        return shuffle(prev, next, fromHome || toHome ? 700 : 450, fromHome || toHome);
+      })
+      .then(function () {
+        if (!live()) return;
+        return toHome ? null : revealRows(next);
+      })
+      .then(function () {
+        if (!live()) return;
+        var r = run;
+        run = null;
+        r.anims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
+        r.cleanups.forEach(function (fn) { fn(); });
+        focusAfter(next, prev);
+      });
+  }
+
+  /* ---------- controls ---------- */
+  board.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-go]") : null;
+    if (!b || flat) return;
+    go(b.getAttribute("data-go"));
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !flat && cur !== "home") go("home");
+  });
+  window.addEventListener("popstate", function () {
+    if (!flat) go(stageFromHash(), { pop: true });
+  });
+  flatMq.addEventListener("change", function () {
+    abort();
+    flat = flatMq.matches;
+    if (!flat) cur = stageFromHash();
+    applyState();
+  });
+
+  /* first load: a hash opens its stage directly, no animation */
+  cur = flat ? "home" : stageFromHash();
+  applyState();
+})();
+</script>
+</body>
+</html>

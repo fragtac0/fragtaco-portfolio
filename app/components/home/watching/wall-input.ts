@@ -30,9 +30,9 @@ import { edgeUnwarp, edgeWarp } from "./wall-warp";
  */
 
 export type WallInputHandlers = {
-  /** The frame loop is running and the wall answers input (it is not docked). */
+  /** The frame loop is running and the wall answers input. */
   running: () => boolean;
-  /** The frame loop is running, docked or not. */
+  /** The frame loop is running. */
   live: () => boolean;
   /** A video is chosen (opening, open or closing). */
   locked: () => boolean;

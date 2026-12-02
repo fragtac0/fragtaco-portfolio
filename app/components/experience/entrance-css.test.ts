@@ -33,7 +33,7 @@ describe("entrance.css", () => {
 
     expect(waiting).toContain(`map-failsafe-in var(--ent-reduced-ms, 200ms) linear ${ENTRANCE_FAILSAFE_MS / 1000}s both`);
     expect(entrance).toMatch(/@keyframes map-failsafe-in \{\s*to \{\s*opacity: 1;/);
-    expect(ENTRANCE_FAILSAFE_MS).toBeGreaterThan(5000); // past the longest a working page waits (the hold, the reveal's 0.7 T, the picture's wait)
+    expect(ENTRANCE_FAILSAFE_MS).toBeGreaterThan(5000); // past the longest a working page waits (the reveal's 0.7 T, the picture's wait)
   });
 
   it("moves only opacity and transform", () => {

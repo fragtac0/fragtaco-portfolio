@@ -21,7 +21,7 @@ describe("work.json", () => {
     expect(work.stack).toHaveLength(8);
     expect(work.longForm).toHaveLength(21);
     expect(work.shortForm).toHaveLength(35);
-    expect(work.clients).toHaveLength(10);
+    expect(work.clients).toHaveLength(14);
   });
 
   it("numbers the short form placeholders short-01..short-35", () => {
@@ -48,6 +48,59 @@ describe("work.json", () => {
     expect(work.longForm.slice(0, 12).map((v) => youtubeId(v.url))).toEqual(first);
   });
 
+  it("lists the six designations in order and a showreel that is not delivered yet", () => {
+    expect(work.designations).toEqual([
+      "Video Editor",
+      "Social Media Manager",
+      "Graphics Designer",
+      "Videographer",
+      "Motion Graphic Designer",
+      "Creator",
+    ]);
+    expect(work.showreel).toEqual({ length: "1 min" });
+  });
+
+  it("names the clients in order, with a link where one is confirmed", () => {
+    expect(work.clients.map((c) => c.name)).toEqual([
+      "Roshan Kotla",
+      "SCALER",
+      "Bharat in Germany!",
+      "All Risk is Creative",
+      "Edit Perfumes",
+      "ishtum",
+      "Frido",
+      "Nykaa",
+      "Vaseline",
+      "Upstox",
+      "antimattr",
+      "House of Govinda",
+      "POP UPI",
+      "Terractive",
+    ]);
+    const byName = Object.fromEntries(work.clients.map((c) => [c.name, c.url]));
+    expect(byName["Roshan Kotla"]).toBe("https://www.youtube.com/@RoshanKotla");
+    expect(byName.Frido).toBe("https://www.instagram.com/myfrido/");
+    expect(byName.Nykaa).toBe("https://www.instagram.com/mynykaa/");
+    expect(byName.Vaseline).toBe("https://www.instagram.com/vaselineindia/");
+    expect(byName["POP UPI"]).toBe("https://www.instagram.com/popclubofficial/");
+    expect(byName.Terractive).toBe("https://www.instagram.com/terractive.in/");
+    expect(byName["Edit Perfumes"]).toBe("https://www.instagram.com/editing.everyday/");
+    expect(byName.ishtum).toBe("https://www.instagram.com/ish_tum/");
+    expect(byName["House of Govinda"]).toBe("https://www.instagram.com/thehouseofgovinda/");
+    expect(byName.antimattr).toBe("https://www.instagram.com/antimattr.in/");
+    expect(byName.Upstox).toBe("https://www.youtube.com/@UpstoxOfficial");
+    // every client has an address now (a client without one would be a plain tag: the page handles it)
+    expect(work.clients.every((c) => c.url !== undefined)).toBe(true);
+  });
+
+  it("keeps a long form video's view count, when it has one, a whole number of 0 or more (the page shows no views line without one)", () => {
+    for (const v of work.longForm) {
+      if (v.views === undefined) continue;
+      expect(Number.isInteger(v.views)).toBe(true);
+      expect(v.views).toBeGreaterThanOrEqual(0);
+    }
+  });
+
   it("points every stack icon at a file that exists under public/stack", () => {
     for (const item of work.stack) {
       if (item.icon === undefined) continue;
@@ -58,6 +111,7 @@ describe("work.json", () => {
 
   it("points every client avatar at a file that exists under public", () => {
     for (const client of work.clients) {
+      if (client.avatar === undefined) continue;
       expect(client.avatar.startsWith("/")).toBe(true);
       expect(existsSync(path.join(process.cwd(), "public", client.avatar))).toBe(true);
     }

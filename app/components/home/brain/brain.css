@@ -1,0 +1,469 @@
+/* =====================================================================
+   INSIDE MY HEAD: a brain drawn in particles with four branches off it (brain-section.tsx)
+   The brain is a pre-made video loop on its poster (brain-video.tsx). The two boxes (the shelf and the wall) are real buttons with flat pictures; the two facts are an icon and text. On a plain ground with
+   a hairline at the top. Transitions are on transform, opacity and colours only; nothing here blurs, blends or masks.
+   ===================================================================== */
+.home-brain {
+  /* the brain's width, and the least height of the stage that keeps the cat fact clear of the heading under the brain and of the dock on a short wide
+     screen (stage-fit.ts has the same numbers and the maths: 68 px is the fact's half height, the heading's gap and height and a cushion; 0.39 is half
+     the brain's height over its width; 0.36 is the cat fact's place in the stage less a half) */
+  --brain-w: clamp(380px, 38vw, 560px);
+  --stage-min: calc((68px + var(--brain-w) * 0.39) / 0.36);
+  position: relative;
+  min-height: max(100svh, calc(var(--stage-min) + var(--dock-clear, 96px)));
+  border-top: 1px solid var(--line);
+  overflow-x: clip;
+  transition: opacity 0.9s ease;
+}
+/* the loader owns the screen: nothing below the hero exists until the painting is revealed */
+html.intro .home-brain {
+  visibility: hidden;
+  opacity: 0;
+}
+.home-brain h2,
+.home-brain p {
+  margin: 0;
+}
+.home-brain .stage {
+  position: absolute;
+  inset: 0 0 var(--dock-clear, 96px) 0;
+}
+.home-brain .brain {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--brain-w);
+  aspect-ratio: 1000 / 780;
+  touch-action: pan-y;
+}
+/* the brain's video (brain-video.tsx): the brain's box and a margin round it, as the loop was drawn (scripts/brain/loop-plan.ts: 24 px round a
+   560 by 437 px brain, as shares of it). The poster image is the picture before and without the video. */
+.home-brain .brain-art {
+  position: absolute;
+  inset: -5.49% -4.29%;
+  pointer-events: none;
+  /* the ground the video is blended against (see `lighten` below): the brain's own box is a stacking context, so without this the
+     video would be blended against nothing */
+  background: var(--ground);
+}
+/* the poster: the picture before and without the video, under it in the same box; hidden once the video is playing, so the `lighten` blend meets the
+   ground and not the poster's own particles, and shown again if the video fails (brain-video.tsx) */
+.home-brain .brain-art .poster {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.home-brain .brain-art[data-playing] .poster {
+  visibility: hidden;
+}
+.home-brain .brain-art video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  background: var(--ground);
+  /* a decoder draws the loop's ground a few levels darker than the page (11 against 14, measured in Chromium), which showed as a
+     rectangle: with `lighten` the page's own ground wins wherever the video is darker, so only the particles are added */
+  mix-blend-mode: lighten;
+}
+/* four strips of the ground fading to nothing over the video's edges: a decoder that shifts near-black a level or two never shows the
+   rectangle (the particles are kept 40 px or more from the frame's edges, so the strips cover only ground) */
+.home-brain .brain-art .edge {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.home-brain .brain-art .top,
+.home-brain .brain-art .bottom {
+  left: 0;
+  right: 0;
+  height: 14px;
+}
+.home-brain .brain-art .left,
+.home-brain .brain-art .right {
+  top: 0;
+  bottom: 0;
+  width: 14px;
+}
+.home-brain .brain-art .top {
+  top: 0;
+  background: linear-gradient(to bottom, var(--ground), transparent);
+}
+.home-brain .brain-art .bottom {
+  bottom: 0;
+  background: linear-gradient(to top, var(--ground), transparent);
+}
+.home-brain .brain-art .left {
+  left: 0;
+  background: linear-gradient(to right, var(--ground), transparent);
+}
+.home-brain .brain-art .right {
+  right: 0;
+  background: linear-gradient(to left, var(--ground), transparent);
+}
+.home-brain .brain h2 {
+  position: absolute;
+  top: calc(100% + 20px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 800 18px/1 Doto, monospace;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.home-brain .brain-links {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.home-brain .brain-links line {
+  stroke: rgb(var(--ink-rgb) / 0.35);
+  stroke-width: 1;
+}
+.home-brain .brain-links .marker {
+  fill: color-mix(in srgb, var(--ground) 75%, transparent);
+  stroke: rgb(var(--ink-rgb) / 0.6);
+  stroke-width: 1;
+}
+.home-brain .brain-links .plus {
+  fill: none;
+  stroke: rgb(var(--ink-rgb) / 0.6);
+  stroke-width: 1;
+}
+
+/* where each branch stands (the lines find them: brain-branches.ts says where each one leaves the brain) */
+.home-brain .node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.home-brain .n-read {
+  left: 15%;
+  top: 50%;
+}
+.home-brain .n-watch {
+  left: 85%;
+  top: 50%;
+}
+.home-brain .n-rank {
+  left: 70%;
+  top: 14%;
+}
+.home-brain .n-cat {
+  left: 30%;
+  top: 86%;
+}
+
+/* the two boxes, in two columns: the title, the count and the pill as one group centred at the left, a flat picture at the right */
+.home-brain .box {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  box-sizing: border-box;
+  width: clamp(280px, 24vw, 360px);
+  height: 196px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 16px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  color: var(--cream);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 150ms var(--ease-panel),
+    transform 150ms var(--ease-panel);
+}
+@media (hover: hover) {
+  .home-brain .box:hover {
+    border-color: rgb(var(--ink-rgb) / 0.4);
+    transform: translateY(-2px);
+  }
+}
+.home-brain .box:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+  border-color: rgb(var(--ink-rgb) / 0.4);
+  transform: translateY(-2px);
+}
+.home-brain .box .info {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.home-brain .box .t {
+  display: block;
+  font: 900 22px/0.84 Doto, monospace;
+  text-transform: uppercase;
+  color: var(--cream);
+}
+.home-brain .box .sub {
+  display: block;
+  margin-top: 10px;
+  font: 400 12px/1.4 "Space Mono", monospace;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.home-brain .box .open {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  margin-top: 14px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgb(var(--ink-rgb) / 0.07);
+  outline: 1px solid rgb(var(--ink-rgb) / 0.2);
+  font: 400 12px/1.4 "Space Mono", monospace;
+  color: var(--cream);
+  white-space: nowrap;
+}
+.home-brain .box .pic {
+  position: relative;
+  display: block;
+  flex: 0 0 42%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* the reading box's picture: books lying flat in a pile on a thin line at the bottom of the picture, the first book on the line and the rest stacked upward from it, each placed by its own
+   distance above the line (box-pictures.ts pileBars) */
+.home-brain .box .pile {
+  border-bottom: 1px solid var(--line);
+}
+.home-brain .pile i {
+  position: absolute;
+  bottom: var(--b);
+  left: var(--left);
+  width: var(--len);
+  height: var(--th);
+  background: var(--c);
+  border-radius: 2px;
+  /* a hairline round every book, so one bound in black cloth still shows against the box */
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* the watching box's picture: a tall wall of thumbnails, two columns, clipped by the box and faded into its colour at the top and the bottom
+   (gradients in --surface-1, no mask). Each cell carries its own gap below it, so the reel is exactly twice one set and gliding it up by half
+   its height lands on its start: the loop has no seam. It glides only while the pointer is over the box or it has keyboard focus. */
+.home-brain .wall {
+  background: var(--surface-2);
+  border-radius: 6px;
+}
+.home-brain .wall::before,
+.home-brain .wall::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 30%;
+  pointer-events: none;
+}
+.home-brain .wall::before {
+  top: 0;
+  background: linear-gradient(to bottom, var(--surface-1), transparent);
+}
+.home-brain .wall::after {
+  bottom: 0;
+  background: linear-gradient(to top, var(--surface-1), transparent);
+}
+.home-brain .wall .reel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 4px;
+  animation: brain-reel 64s linear infinite paused;
+}
+.home-brain .wall img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 4px;
+  object-fit: cover;
+  border-radius: 2px;
+  background: var(--surface-2);
+  filter: grayscale(1);
+  opacity: 0.82;
+  transition: opacity 150ms var(--ease-panel);
+}
+@keyframes brain-reel {
+  to {
+    transform: translateY(-50%);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-brain .box:hover .wall .reel {
+    animation-play-state: running;
+  }
+}
+.home-brain .box:focus-visible .wall .reel {
+  animation-play-state: running;
+}
+@media (hover: hover) {
+  .home-brain .box:hover .wall img {
+    filter: none;
+    opacity: 1;
+  }
+}
+.home-brain .box:focus-visible .wall img {
+  filter: none;
+  opacity: 1;
+}
+/* no movement under reduced motion or on touch screens */
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .home-brain .wall .reel {
+    animation: none;
+  }
+}
+
+/* the two facts: an icon at the left, the words at the right */
+.home-brain .fact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.home-brain .fact .ic {
+  display: block;
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+.home-brain .fact .ic img,
+.home-brain .fact .ic svg,
+.home-brain .fact .ic .chip {
+  display: block;
+  width: 52px;
+  height: 52px;
+}
+.home-brain .fact .ic .chip {
+  border-radius: 12px;
+  background: var(--surface-2);
+  font: 800 18px/52px Doto, monospace;
+  text-align: center;
+  color: var(--cream);
+}
+.home-brain .fact .face {
+  fill: var(--surface-2);
+  stroke: rgb(var(--ink-rgb) / 0.3);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.home-brain .fact .eye {
+  fill: rgb(var(--ink-rgb) / 0.5);
+}
+.home-brain .fact b {
+  display: block;
+  font: 800 18px/1 Doto, monospace;
+  text-transform: uppercase;
+  color: var(--cream);
+  white-space: nowrap;
+}
+.home-brain .fact .txt {
+  min-width: 0;
+}
+.home-brain .fact small {
+  display: block;
+  margin-top: 6px;
+  font: 400 12px/1.4 "Space Mono", monospace;
+  color: var(--ink-3);
+}
+
+@media (min-width: 900px) and (max-width: 999px) {
+  .home-brain .box {
+    width: 240px;
+    padding: 14px;
+    gap: 10px;
+  }
+  .home-brain .box .t {
+    font-size: 20px;
+  }
+  .home-brain .box .open {
+    padding: 0 10px;
+    font-size: 11px;
+  }
+  .home-brain .box .pic {
+    flex-basis: 38%;
+  }
+}
+
+/* small screens: a column, the brain on top and the four items stacked, each hanging from a short stem (no marks: nothing here is touched on a
+   phone but the two boxes, and the stems alone say the items belong to the brain) */
+@media (max-width: 899px) {
+  .home-brain {
+    min-height: 100svh;
+  }
+  .home-brain .stage {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 140px;
+  }
+  .home-brain .brain {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 100%;
+    margin-bottom: 38px;
+  }
+  .home-brain .brain-links {
+    display: none;
+  }
+  .home-brain .node {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 44px;
+  }
+  /* the stem: 34 px of line and 10 px of air before the item, as the wide layout's lines stop short of theirs */
+  .home-brain .node::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    height: 34px;
+    width: 1px;
+    background: rgb(var(--ink-rgb) / 0.35);
+  }
+  /* and 10 px of air under the item above, so a stem never seems to hang from it */
+  .home-brain .node + .node {
+    margin-top: 10px;
+  }
+  .home-brain .box {
+    width: 100%;
+  }
+  /* a long fact title wraps here instead of pushing the column wider than the screen */
+  .home-brain .fact b {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* reduced motion: nothing here moves */
+@media (prefers-reduced-motion: reduce) {
+  .home-brain .box,
+  .home-brain .wall img {
+    transition: none;
+  }
+}

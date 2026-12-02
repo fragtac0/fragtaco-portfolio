@@ -103,8 +103,8 @@
   opacity: 1;
 }
 
-/* The painting's lower edge (spec 6): over the last 18% of the hero it fades to the colour the next section's Eclipse ground
-   starts with (--hero-seam-rgb, tokens.css), so there is no line where the painting ends. The ramp is a smoothstep (eleven
+/* The painting's lower edge (spec 6): over the last 18% of the hero it fades to the colour the next section's plain ground
+   has (--hero-seam-rgb, tokens.css, equal to --ground), so there is no line where the painting ends. The ramp is a smoothstep (eleven
    stops) so the eye finds no start or finish to it. It sits over the painting and under the lockup, caption and cue, in the
    hero's own layer, so it is there for the WebGL painting, the still and the no-WebGL image alike. One pixel is added below so
    a fractional hero height never leaves a row of painting at the seam. */

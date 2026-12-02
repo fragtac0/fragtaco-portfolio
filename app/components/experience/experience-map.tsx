@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties, type MutableRefObject } from "react";
-import { holdFor } from "../../lib/arrival";
-import { afterFrames, holdImages } from "../../lib/arrival-dom";
+import { fadeInWhenReady } from "../../lib/arrival-dom";
 import type { ExperienceMoment } from "../../types";
 import { createCardController, type CardController } from "./card-controller";
 import type { Mode } from "./climb-change";
@@ -53,7 +52,7 @@ type Props = {
    * the page's words are coming in (so the load is done before the trail starts at the reveal's end, not during it). They draw nothing in the overview.
    */
   heightsGo: boolean;
-  /** The page was made while a change ran: the reveal waits for the picture. */
+  /** The page was made while a change ran: a picture still on its way fades in when it comes. */
   byChange: boolean;
   reduced: boolean;
   /** Whether the picture is shown (false once it failed to load). */
@@ -142,12 +141,11 @@ export default function ExperienceMap({ trail, moments, of, mode, selected, runn
     };
   }, [focusBeadRef]);
 
-  // the reveal of a change waits for the overview picture to be in and decoded, and for the engine to have drawn the overview's chart (its frame, the trail and
-  // the beads are canvases and pins the engine makes: arrival.ts; nothing happens outside a change)
+  // a page made by a change: the fade does not wait for the overview picture, so one that is still on its way when the page is made fades in
+  // when it is in and decoded (it is never painted whole before that). The route preloads it, so it is mostly there already; nothing happens outside a change
   useIsoLayoutEffect(() => {
     if (!byChange) return;
-    if (picture.current) holdImages("map", [picture.current]);
-    if (running) holdFor("map-engine", afterFrames(2));
+    if (picture.current) fadeInWhenReady([picture.current]);
   }, []);
 
   // a picture that failed before the page woke up never fires onError here, and one that loaded before it did never fires onLoad

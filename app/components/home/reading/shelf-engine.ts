@@ -1,8 +1,7 @@
 import type { SiteBook } from "~/types";
 import { createSlicer } from "../../../utils/idle";
 import { watchContextLost } from "../context-lost";
-import { createFrameBox, type FrameOptions } from "../layer/frame-box";
-import type { Frame } from "../layer/frame-math";
+import { createFrameBox } from "../layer/frame-box";
 import { createEngineCovers } from "./shelf-engine-covers";
 import { attachShelfInput, createShelfInput } from "./shelf-input";
 import { createOpenPath, newShelfState, type ShelfCtx, type ShelfEls } from "./shelf-open";
@@ -10,11 +9,9 @@ import type { ShelfEngine } from "./shelf-engine-types";
 import { createAnimate, poseBooks } from "./shelf-pose";
 import { createMarkerSync } from "./shelf-hud";
 import { fitShelf } from "./shelf-fit";
-import { applyView, dockStage, placeDots, stageSize, syncRatio, viewFor } from "./shelf-frame";
+import { applyView, placeDots, stageSize, syncRatio, viewFor } from "./shelf-frame";
 import { loadShelfFonts, newBag, type ShelfScene } from "./shelf-scene";
 import { Aborted, abortable, buildShelf } from "./shelf-build";
-import { prefitShelf } from "./shelf-prefit";
-import { projectScene } from "./shelf-projected";
 import { createFontCap, createSpineFonts, type SpineFonts } from "./shelf-spine-fonts";
 import { loadSpinePhotos, stepSpineFades } from "./shelf-spines";
 import { homeCamera, stepCamera } from "./shelf-camera";
@@ -30,8 +27,7 @@ import { introSeconds } from "./shelf-math";
  * scene in idle time while no layer is mounted, so the layer opens onto a warm scene; once the layer waits, `setUrgent()` runs the
  * same steps back to back, and the wait for the fonts is capped from `mount()` (R89). `mount()` puts the canvas into the layer,
  * `unmount()` takes it out but keeps the GL scene, `dispose()` frees everything. A lost graphics context makes `hasFailed()` true
- * and calls `onLost` listeners. `setFrame()` frames the open page's picture (box-framing.ts) and `setDocked()` takes
- * its input away (shelf-frame.ts). The poses are shelf-pose.ts, the open-book path shelf-open.ts, the covers
+ * and calls `onLost` listeners. The shelf runs only inside an open layer, drawn into the whole window. The poses are shelf-pose.ts, the open-book path shelf-open.ts, the covers
  * shelf-engine-covers.ts, the scene shelf-scene.ts, the sizing shelf-fit.ts, the camera shelf-camera.ts, the marker shelf-hud.ts,
  * the listeners shelf-input.ts; this file keeps the state, the frame and the lifecycle.
  */
@@ -68,13 +64,9 @@ export function createShelf(
   let runToken = 0;
   let onFirstFrame: (() => void) | null = null;
   const slicer = createSlicer();
-  /** The frame the picture is drawn into (layer/frame-box.ts), and whether the shelf is docked in it: no input, drawn only on change. */
+  /** The frame the picture is drawn into (layer/frame-box.ts): the whole window, as the shelf only ever runs in an open layer. */
   const box = createFrameBox(canvas);
   lost.subscribe(() => box.abandon()); // a lost context draws no more: a waiter for a frame is let go
-  let docked = false;
-  /** The docked pixel-ratio cap (`setDocked`), and that the renderer must be sized again for a new one. */
-  let dprCap: number | undefined;
-  let refit = false;
 
   // Not running, or past the entrance with no book open and none still opening or closing: a cover is
   // painted only then, so it never costs a frame of the lift.
@@ -115,7 +107,7 @@ export function createShelf(
     scene: () => gl,
     els: () => els,
     box,
-    running: () => running && !docked,
+    running: () => running,
     live: () => running,
     reduced,
     intro,
@@ -149,7 +141,7 @@ export function createShelf(
     if (!gl) return;
     const [w, h] = stageSize(canvas, box);
     if (!w || !h) return;
-    syncRatio(gl, st, window.devicePixelRatio, dprCap);
+    syncRatio(gl, st, window.devicePixelRatio);
     const view = viewFor(ctx, gl.scale, w, h);
     st.viewCam = cam.x;
     applyView(ctx, gl, w, h, view);
@@ -166,11 +158,7 @@ export function createShelf(
     raf = requestAnimationFrame(frame);
     const s = gl;
     // a frame asked for is applied here, in the frame that draws it, so the canvas's size and its picture change together
-    let framed = box.hasPending() ? box.commit() : "none";
-    if (refit) {
-      refit = false;
-      if (framed === "none") framed = "moved";
-    }
+    const framed = box.hasPending() ? box.commit() : "none";
     if (framed !== "none") {
       if (framed === "resized") fit();
       reframe(framed === "resized");
@@ -225,8 +213,6 @@ export function createShelf(
             st.dirty = true;
           },
         });
-        // a docked shelf's arrival work (the first fit, the new textures) is done now, off screen, not in its first frame (shelf-prefit.ts)
-        return prefitShelf({ run, scene: () => gl, ready: () => !!els && docked && !running && !disposed && !lost.lost() && !!box.frame(), fit, home: () => homeCamera(ctx), reframe }).catch(() => {});
       })
       .catch((err: unknown) => {
         if (err instanceof Aborted) {
@@ -288,7 +274,7 @@ export function createShelf(
       box.commit();
       box.invalidate();
       fit();
-      homeCamera(ctx); // before the framing, which follows the camera: the box's picture is the one the prefit made
+      homeCamera(ctx);
       reframe(true);
       // the books stand in place: start past the end of the drop-in
       st.t0 = performance.now() - (intro() + 0.4) * 1000;
@@ -315,24 +301,6 @@ export function createShelf(
       fontCap.urgent(on); // the layer has opened onto the shelf: the font wait gets its shorter leg (R89)
     },
     closeBook: () => closeBook(true),
-    setFrame(frame: Frame | null, opts?: FrameOptions) {
-      box.request(frame, opts);
-      if (!running) box.commit(); // the loop applies it otherwise, in the frame it draws
-    },
-    setDocked(on, opts) {
-      docked = on;
-      dockStage(canvas, st, on, gl, closeBook);
-      const cap = on ? opts?.maxDpr : undefined;
-      if (cap !== dprCap) {
-        dprCap = cap;
-        refit = true;
-      }
-    },
-    whenDrawn: () => box.whenDrawn(),
-    projected() {
-      const f = box.frame();
-      return gl ? projectScene(gl.T, gl, f ? { w: f.width, h: f.height } : { w: canvas.clientWidth, h: canvas.clientHeight }) : null;
-    },
     focusNext,
     openFocused,
 

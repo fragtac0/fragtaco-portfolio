@@ -1,8 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { SiteHeroPainting } from "../../../types";
-import { holdFor, type Hold } from "../../../lib/arrival";
-import { afterFrames, fadeLate } from "../../../lib/arrival-dom";
+import { fadeLate } from "../../../lib/arrival-dom";
 import { isChangeRunning } from "../../../lib/page-change";
 import { usePageArrived } from "../../../lib/use-page-settled";
 import { loadImage, whenWebpKnown } from "../../../utils/load-image";
@@ -102,7 +101,7 @@ const Hero = forwardRef<HeroHandle, HeroProps>(function Hero(
   // creating the context and compiling the shaders, and the upload, are different tasks.
   const engineGo = usePageArrived(1);
   const paintGo = usePageArrived(3);
-  // Read once, when the page is made: a page made while a change runs is finished before the reveal (round 7 change-arrival spec 5.1).
+  // Read once, when the page is made: a page made while a change runs shows the remembered painting, or the blurred placeholder, in its first frame.
   const [byChange] = useState(isChangeRunning);
   // The page's first picture, as a plain image: the painting remembered from the last visit, or, arriving
   // during a page change with nothing remembered, the first painting's blurred placeholder (a data URI, so
@@ -118,13 +117,12 @@ const Hero = forwardRef<HeroHandle, HeroProps>(function Hero(
   });
   // The sharp first painting, once it has loaded, over its blurred placeholder (a page that came in through a change with nothing remembered).
   const [sharpStill, setSharpStill] = useState<Still | null>(null);
-  // The reveal's hold on the sharp painting says whether it missed the reveal, however long after the change it comes (arrival.ts `Hold`)
-  const paintingHold = useRef<Hold | null>(null);
   const faded = useRef(false);
-  // a stable ref callback (React calls an inline one again on every render: a re-render during the reveal would restart the fade): it fades the painting in once
+  // a stable ref callback (React calls an inline one again on every render: a re-render during the change would restart the fade): it fades the painting in once.
+  // Nothing waits for the sharp painting (the change fades as soon as its pictures are up), so it always comes after the page is shown: over the placeholder, never a pop.
   const sharpRef = useCallback((img: HTMLImageElement | null) => {
-    if (!img || faded.current || !paintingHold.current?.late) return;
-    faded.current = true; // it came after the reveal began: it fades in over the placeholder
+    if (!img || faded.current) return;
+    faded.current = true;
     fadeLate(img);
   }, []);
   // The caption is up in the page's first frame, with the words of the painting that is showing: it does not fade in after the change.
@@ -140,18 +138,15 @@ const Hero = forwardRef<HeroHandle, HeroProps>(function Hero(
     };
     words(".caption .t", still.painting.title);
     words(".caption .a", `${still.painting.artist}, ${still.painting.year}`);
-    // the reveal waits for the sharp painting (decoded: the remembered one is already, a sharp copy of the first one is fetched)
-    const done = still.sharp
-      ? Promise.resolve()
-      : (async () => {
-          const img = await loadImage(firstPaintingSrc(still.painting.file, window.innerWidth, window.devicePixelRatio || 1, await whenWebpKnown()));
-          if (!img || engineRef.current) return; // it did not come (the placeholder stays), or the engine has taken over and fades it in itself
-          // the sharp painting goes over the placeholder (a fade over 200 ms when it comes after the reveal has begun) and is the painting the cycle starts with
-          rememberPainting(still.painting.id, img);
-          flushSync(() => setSharpStill({ ...still, src: img.currentSrc || img.src, sharp: true }));
-        })();
-    // one frame more, so what the page's effects set in its first frame (the lockup's resting state, the cue) is painted too
-    paintingHold.current = holdFor("painting", done.then(() => afterFrames(1)));
+    // the remembered painting is the sharp one already; with only the placeholder up, a sharp copy of the first painting is fetched
+    if (still.sharp) return;
+    void (async () => {
+      const img = await loadImage(firstPaintingSrc(still.painting.file, window.innerWidth, window.devicePixelRatio || 1, await whenWebpKnown()));
+      if (!img || engineRef.current) return; // it did not come (the placeholder stays), or the engine has taken over and fades it in itself
+      // the sharp painting goes over the placeholder (a 200 ms fade, `sharpRef`) and is the painting the cycle starts with
+      rememberPainting(still.painting.id, img);
+      flushSync(() => setSharpStill({ ...still, src: img.currentSrc || img.src, sharp: true }));
+    })();
   }, []);
 
   const viewRef = usePaintEngine({ ...runtime, hostRef, blurRef, settled: engineGo });

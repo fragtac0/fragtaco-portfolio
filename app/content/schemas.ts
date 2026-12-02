@@ -50,6 +50,21 @@ export const CreditsSchema = z.object({
   links: z.array(CreditsLinkSchema).min(1),
 });
 
+/** A picture served from `public/` (for example `/brain/ascendant-1.webp`). */
+const brainImagePattern = /^\/(?!\/)[A-Za-z0-9_\-./]+\.(png|jpe?g|webp|avif|svg)$/i;
+
+/** One of the two facts on the brain: a title, a note under it and, once there is one, the picture shown at its left (a stand-in is drawn without it). */
+export const BrainFactSchema = z.object({
+  title: z.string().min(1),
+  note: z.string().min(1),
+  image: z.string().regex(brainImagePattern, "Expected a path under public/ such as /brain/cat.webp").optional(),
+});
+
+export const BrainSchema = z.object({
+  rank: BrainFactSchema,
+  cat: BrainFactSchema,
+});
+
 export const HomeContentSchema = z.object({
   hero: z.object({
     name: z.string().min(1),
@@ -60,6 +75,7 @@ export const HomeContentSchema = z.object({
     who: z.array(z.string().min(1)).min(1),
     paragraphs: z.array(z.string().min(1)),
   }),
+  brain: BrainSchema,
   credits: CreditsSchema,
 });
 
@@ -182,6 +198,9 @@ export const WorkVideoSchema = z
     url: HttpsUrlSchema,
     cover: ImageRefSchema.optional(),
     source: WorkSourceSchema,
+    // Written by `yarn sync:work` from YouTube's view count.
+    views: z.number().int().min(0).optional(),
+    featured: z.boolean().optional(),
   })
   .refine((video) => video.source !== "youtube" || video.cover !== undefined || youtubeId(video.url) !== null, {
     message: "A YouTube item without a cover needs a URL that holds an 11-character video id",
@@ -196,10 +215,10 @@ export const WorkClientSocialSchema = z.object({
 export const WorkClientSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  handle: z.string().min(1),
-  avatar: ImageRefSchema,
-  url: HttpsUrlSchema,
-  socials: z.array(WorkClientSocialSchema),
+  url: HttpsUrlSchema.optional(),
+  handle: z.string().min(1).optional(),
+  avatar: ImageRefSchema.optional(),
+  socials: z.array(WorkClientSocialSchema).optional(),
 });
 
 const hasUniqueIds = (items: { id: string }[]) => new Set(items.map((item) => item.id)).size === items.length;
@@ -217,6 +236,12 @@ export const WorkSchema = z.object({
   longForm: z.array(WorkVideoSchema).refine(hasUniqueIds, uniqueIds),
   shortForm: z.array(WorkVideoSchema).refine(hasUniqueIds, uniqueIds),
   clients: z.array(WorkClientSchema).refine(hasUniqueIds, uniqueIds),
+  designations: z.array(z.string().min(1)).min(1),
+  showreel: z.object({
+    length: z.string().min(1),
+    url: HttpsUrlSchema.optional(),
+    poster: ImageRefSchema.optional(),
+  }),
 });
 
 export { ExperienceSchema } from "./experience-schema";

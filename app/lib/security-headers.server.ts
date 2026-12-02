@@ -24,7 +24,7 @@ export const TRUSTED_TYPES_ENFORCED = false;
 /**
  * Where the site's pictures come from besides itself: YouTube's thumbnails, and Open Library's covers, which answer with a redirect
  * to the Internet Archive (archive.org and its ia<number>.us.archive.org hosts). `https://archive.org` does not match its own subdomains' wildcard, so both.
- * `data:` (the WebP probe, the glass's tiles) and `blob:` (the glass's pictures) are added in the policy itself.
+ * `data:` (the WebP probe, the hero's blurred placeholders) is added in the policy itself.
  */
 export const IMG_ORIGINS: readonly string[] = ["https://i.ytimg.com", "https://covers.openlibrary.org", "https://archive.org", "https://*.archive.org"];
 
@@ -59,7 +59,7 @@ export function contentPolicy(nonce: string, opts: { reportOnlyTrustedTypes: boo
     "default-src 'self'",
     `script-src 'nonce-${nonce}' 'strict-dynamic' 'report-sample' 'self'`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src ${["'self'", "data:", "blob:", ...IMG_ORIGINS].join(" ")}`,
+    `img-src ${["'self'", "data:", ...IMG_ORIGINS].join(" ")}`,
     "font-src 'self'",
     `connect-src ${["'self'", ...CONNECT_ORIGINS].join(" ")}`,
     "object-src 'none'",

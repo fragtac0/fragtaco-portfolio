@@ -3,8 +3,6 @@ import {
   coarseBuffer,
   COARSE_SHORT,
   COARSE_STEP,
-  DOCKED_MS,
-  drawDue,
   frameAt,
   frameView,
   subWindow,
@@ -141,42 +139,6 @@ describe("sameFrameSize", () => {
     expect(sameFrameSize(box, { ...box, width: 481 })).toBe(false);
     expect(sameFrameSize(null, null)).toBe(true);
     expect(sameFrameSize(null, box)).toBe(false);
-  });
-});
-
-describe("drawDue", () => {
-  it("always draws when not docked", () => {
-    expect(drawDue(100, 99, false)).toBe(true);
-  });
-
-  it("docked, draws every other frame of a 60 Hz screen and never more than 30 a second", () => {
-    let last = -1000;
-    let n = 0;
-    for (let i = 0; i < 60; i++) {
-      const now = i * (1000 / 60);
-      if (drawDue(now, last, true)) {
-        last = now;
-        n++;
-      }
-    }
-    expect(n).toBeGreaterThanOrEqual(29);
-    expect(n).toBeLessThanOrEqual(30);
-  });
-
-  it("docked on a 144 Hz and a 120 Hz screen stays at or under 30 a second", () => {
-    for (const hz of [144, 120, 90, 75]) {
-      let last = -1000;
-      let n = 0;
-      for (let i = 0; i < hz; i++) {
-        const now = i * (1000 / hz);
-        if (drawDue(now, last, true)) {
-          last = now;
-          n++;
-        }
-      }
-      expect(n).toBeLessThanOrEqual(30);
-    }
-    expect(DOCKED_MS).toBeCloseTo(33.33, 1);
   });
 });
 

@@ -1,0 +1,87 @@
+import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import type { WorkVideo } from "../../types";
+import FeaturedGrid from "./featured-grid";
+import { ConceptLine, Marker } from "./marks";
+import { ShortCell, VideoCell } from "./work-cells";
+
+const video = (over: Partial<WorkVideo> = {}): WorkVideo => ({
+  id: "yt-9hkHhSmcA9s",
+  title: "Why MBA is a Complete Waste Of Money",
+  for: "Roshan Kotla",
+  year: 2026,
+  url: "https://www.youtube.com/watch?v=9hkHhSmcA9s",
+  source: "youtube",
+  views: 8280,
+  ...over,
+});
+
+const text = (html: string) => html.replace(/<[^>]*>/g, "");
+
+describe("the cells show no year", () => {
+  it("a long form cell has the channel tag, the title and the views, and no year anywhere (not in its name either)", () => {
+    const html = renderToStaticMarkup(createElement(VideoCell, { video: video(), eager: true }));
+    expect(html).toContain("[ROSHAN KOTLA]");
+    expect(html).toContain("Why MBA is a Complete Waste Of Money");
+    expect(html).toContain("8.3K views");
+    expect(html).not.toContain("2026");
+    expect(html).not.toMatch(/\[\d{4}\]/);
+  });
+
+  it("a short has its title and nothing under it", () => {
+    const html = renderToStaticMarkup(createElement(ShortCell, { video: video({ id: "short-01", title: "Cut in 30", year: 2023 }) }));
+    expect(html).toContain("Cut in 30");
+    expect(html).not.toContain("2023");
+    expect(html).not.toContain("work-sy");
+    expect(html.match(/<p /g)).toHaveLength(1);
+  });
+});
+
+describe("the comment markers", () => {
+  it("are their own elements in the accent class, hidden from assistive technology", () => {
+    const html = renderToStaticMarkup(createElement(Marker, null, "// "));
+    expect(html).toBe('<span class="work-mark" aria-hidden="true">// </span>');
+  });
+
+  it("round the concept line leave its words as they were", () => {
+    const html = renderToStaticMarkup(createElement(ConceptLine));
+    expect(html.match(/class="work-mark" aria-hidden="true"/g)).toHaveLength(2);
+    expect(text(html.replace(/<span class="work-mark"[^>]*>[^<]*<\/span>/g, ""))).toBe("Concept to publish, one person");
+    expect(text(html)).toBe("/* Concept to publish, one person */");
+  });
+
+  it("start the comment row of each grid, which reads as before (without the slashes)", () => {
+    const html = renderToStaticMarkup(
+      createElement(FeaturedGrid<WorkVideo>, { kind: "short", name: "Short form", featured: [video({ id: "a" })], rest: [], renderItem: () => null }),
+    );
+    expect(html).toContain('<span class="work-mark" aria-hidden="true">// </span>Short form, 1 of 1');
+  });
+});
+
+describe("the accent in the stylesheet", () => {
+  const css = readFileSync(new URL("./work.css", import.meta.url), "utf8");
+  const uses = [...css.matchAll(/var\(--accent\)/g)].length;
+
+  it("is used in exactly five places: the plus marks, the changing designation, the comment markers, and the channel tag on hover and on focus", () => {
+    expect(uses).toBe(5);
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*var\(--accent\)[^{}]*)\}/g)].map((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, "").trim());
+    expect(rules).toEqual([
+      ".work-x::before,\n.work-x::after",
+      ".work-hey-chg",
+      ".work-mark",
+      ".work-page a.work-vid:not(.work-reel):focus-visible .work-tags",
+      ".work-page a.work-vid:not(.work-reel):hover .work-tags",
+    ]);
+  });
+
+  it("never writes the orange as a colour of its own", () => {
+    expect(css).not.toMatch(/#fc4c00/i);
+    expect(css).not.toMatch(/252,\s*76,\s*0/);
+  });
+
+  it("changes the tag's colour over 150ms with the site's ease", () => {
+    expect(css).toMatch(/\.work-tags\s*\{\s*transition: color 150ms var\(--ease-panel\);/);
+  });
+});

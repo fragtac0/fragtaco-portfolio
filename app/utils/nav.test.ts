@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeNavKey, bare, isHomeSectionId, isOpenAddress, legacyViewTarget, tabCurrent } from "./nav";
+import { activeNavKey, bare, isHomeSectionId, isOpenAddress, legacyViewTarget, litNavKey, tabCurrent } from "./nav";
 
 describe("activeNavKey", () => {
   it("reads the home page as home", () => {
@@ -10,8 +10,6 @@ describe("activeNavKey", () => {
     expect(activeNavKey("/work")).toBe("work");
     expect(activeNavKey("/work/")).toBe("work");
     expect(activeNavKey("/work/some-project")).toBe("work");
-    expect(activeNavKey("/work/long-form")).toBe("work");
-    expect(activeNavKey("/work/short-form")).toBe("work");
     expect(activeNavKey("/experience")).toBe("work");
   });
 
@@ -42,7 +40,6 @@ describe("tabCurrent", () => {
 
   it("says true on a page that only belongs to the tab", () => {
     expect(tabCurrent("/work", "/experience", true)).toBe("true");
-    expect(tabCurrent("/work", "/work/long-form", true)).toBe("true");
     expect(tabCurrent("/work", "/work/some-project", true)).toBe("true");
   });
 
@@ -53,10 +50,11 @@ describe("tabCurrent", () => {
 });
 
 describe("legacyViewTarget", () => {
-  it("sends round 5 ?view= links to the new addresses", () => {
-    expect(legacyViewTarget("?view=long")).toBe("/work/long-form");
-    expect(legacyViewTarget("?view=short")).toBe("/work/short-form");
+  it("sends every round 5 ?view= link to the one work page", () => {
+    expect(legacyViewTarget("?view=long")).toBe("/work");
+    expect(legacyViewTarget("?view=short")).toBe("/work");
     expect(legacyViewTarget("?view=clients")).toBe("/work");
+    expect(legacyViewTarget("?x=1&view=long")).toBe("/work");
   });
 
   it("leaves anything else alone", () => {
@@ -72,7 +70,7 @@ describe("bare", () => {
     expect(bare("/work/")).toBe("/work");
     expect(bare("/work//")).toBe("/work");
     expect(bare("/")).toBe("/");
-    expect(bare("/work/long-form")).toBe("/work/long-form");
+    expect(bare("/work/some-project")).toBe("/work/some-project");
   });
 });
 
@@ -86,8 +84,32 @@ describe("isOpenAddress", () => {
 
   it("is false for another page, and for a link with a query or a hash (a different place on the page)", () => {
     expect(isOpenAddress("/work", "/")).toBe(false);
-    expect(isOpenAddress("/work/long-form", "/work")).toBe(false);
+    expect(isOpenAddress("/experience", "/work")).toBe(false);
     expect(isOpenAddress("/work?view=long", "/work")).toBe(false);
     expect(isOpenAddress("/#about", "/")).toBe(false);
+  });
+});
+
+describe("litNavKey (the dock's light while a page is pending)", () => {
+  it("is the committed page's tab when nothing is pending", () => {
+    expect(litNavKey(null, "work")).toBe("work");
+    expect(litNavKey(null, null)).toBeNull();
+  });
+
+  it("moves to the pressed tab at once: the tab of the page the router is moving to", () => {
+    expect(litNavKey("/", "work")).toBe("home");
+    expect(litNavKey("/work", "home")).toBe("work");
+    expect(litNavKey("/experience", "home")).toBe("work");
+  });
+
+  it("stays on the committed tab when the pending page belongs to no tab", () => {
+    expect(litNavKey("/nowhere", "home")).toBe("home");
+  });
+
+  it("leaves aria-current with the committed page, not the light", () => {
+    // the work page is committed, home is pending: home is lit, but only the work tab is current
+    expect(litNavKey("/", "work")).toBe("home");
+    expect(tabCurrent("/", "/work", false)).toBeUndefined(); // the home tab is not current while the work page is committed
+    expect(tabCurrent("/work", "/work", false)).toBe("page");
   });
 });
