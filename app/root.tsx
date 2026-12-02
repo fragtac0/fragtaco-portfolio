@@ -21,6 +21,7 @@ import { useNonce } from "./lib/nonce";
 import GlassFilter from "./components/page-change/glass-filter";
 import { prepareGlassWhenIdle } from "./components/page-change/glass-prepare";
 import { watchPresses } from "./lib/change-finish";
+import { warmCharacterFontInBrowser } from "./lib/character-font";
 import { watchHistory } from "./lib/history-change";
 import { changePage, finishChange, isPageSettled, pageCommitted } from "./lib/page-change";
 import glassHref from "./components/page-change/glass.css?url";
@@ -116,6 +117,8 @@ export default function App() {
   // The glass front's pictures (tiles for its edge, glow and shade, and the bend's): made in idle time once the first page is up,
   // and not at all under reduced motion or without View Transitions.
   useEffect(() => prepareGlassWhenIdle(), []);
+  // The work page's logo is drawn with Space Mono Bold, which a canvas needs loaded: asked for in an idle moment on every page (lib/character-font.ts).
+  useEffect(() => warmCharacterFontInBrowser(), []);
   // A test hook for the audit scripts (set sessionStorage "ft:debug-change" to "1"): runs a page change.
   const navigate = useNavigate();
   useEffect(() => {

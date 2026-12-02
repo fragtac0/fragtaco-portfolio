@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RAMP, alphaFor, charAt, coverageToChar, sampleCoverage } from "./logo-chars";
+import { RAMP, alphaFor, coverageToChar, sampleCoverage } from "./logo-chars";
 
 describe("the character ramp", () => {
   it("runs from a blank to the heaviest mark in ten steps", () => {
@@ -92,45 +92,6 @@ describe("sampleCoverage", () => {
 
   it("returns nothing for an empty grid", () => {
     expect(sampleCoverage(new Uint8ClampedArray(0), 0, 0, 0, 0).length).toBe(0);
-  });
-});
-
-describe("charAt", () => {
-  it("shows the settled character at the end of the climb", () => {
-    for (const c of [0, 0.05, 0.1, 0.5, 0.9, 1]) expect(charAt(c, 1)).toBe(coverageToChar(c));
-  });
-
-  it("is blank for an empty cell at any point of the climb", () => {
-    for (const p of [0, 0.3, 0.7, 1]) expect(charAt(0, p)).toBe(" ");
-  });
-
-  it("is blank before the climb has started", () => {
-    expect(charAt(1, 0)).toBe(" ");
-    expect(charAt(1, -0.5)).toBe(" ");
-  });
-
-  it("climbs the ramp in steps, never getting lighter on the way", () => {
-    let last = 0;
-    for (let i = 0; i <= 100; i++) {
-      const idx = RAMP.indexOf(charAt(1, i / 100));
-      expect(idx).toBeGreaterThanOrEqual(last);
-      last = idx;
-    }
-    expect(last).toBe(9);
-  });
-
-  it("takes six steps up, as the mockup does", () => {
-    const seen = new Set<string>();
-    for (let i = 0; i <= 600; i++) seen.add(charAt(1, i / 600));
-    // blank for the first sixth, then six marks
-    expect(seen.size).toBeLessThanOrEqual(7);
-    expect(seen.has("@")).toBe(true);
-  });
-
-  it("keeps a lighter cell below a heavier one at the same progress", () => {
-    for (const p of [0.2, 0.5, 0.8, 1]) {
-      expect(RAMP.indexOf(charAt(0.3, p))).toBeLessThanOrEqual(RAMP.indexOf(charAt(0.9, p)));
-    }
   });
 });
 

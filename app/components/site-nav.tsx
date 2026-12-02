@@ -3,6 +3,8 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { ComponentType } from "react";
 import type { SiteNavigationItem, SiteSocialLink } from "../types";
 import DockNav from "./react-bits/dock-nav";
+import { commitCount, isPageSettled } from "../lib/change-state";
+import { arrivedByChange, homeDockDown } from "../lib/dock-start";
 import { inertProps } from "../utils/inert";
 import { externalLinkProps } from "../utils/link";
 import { activeNavKey, isHomeSectionId } from "../utils/nav";
@@ -68,9 +70,14 @@ export default function SiteNav({
   );
 
   const activeKey = activeNavKey(location.pathname);
+  // Whether this dock mounted as the result of a page change (read once, as it mounts: the count goes up as soon as the first page is in).
+  // The home page keeps the dock down until its cards rise, which is for the document's first page only (lib/dock-start.ts).
+  const [byChange] = useState(() => arrivedByChange(commitCount()));
   // Until the cards rise, and while the layer is open, the dock is down and out of the tab order.
-  const isDockDown = home ? !home.revealed || home.hidden : false;
+  const isDockDown = home ? homeDockDown(home, byChange) : false;
 
+  // Shows the dock again on a new path. A dock mounts per page and starts shown, so on arrival this sets what it already is (no render, no
+  // movement); it only matters if the scroll hid the dock just before the path changed.
   useEffect(() => {
     const frameId = window.requestAnimationFrame(() => {
       setIsDockHidden(false);
@@ -123,6 +130,11 @@ export default function SiteNav({
 
   useEffect(() => {
     const updateDockVisibility = () => {
+      // The scroll a page change makes (the new page put back to the top or to where it was left) is not the reader's: no dip on arrival.
+      if (!isPageSettled()) {
+        tickingRef.current = false;
+        return;
+      }
       const currentScrollY = window.scrollY;
 
       if (hideTimeoutRef.current) {

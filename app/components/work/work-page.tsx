@@ -23,7 +23,7 @@ interface WorkPageProps {
  * its changing word. Under it the featured work: a grid of long videos led by the showreel, a grid of shorts, each
  * with "Show all", and a closing row of the clients and a way to reach out. The abelian sandpile is the background,
  * a canvas as tall as the page that scrolls with it. The server renders everything but the canvases' drawings: every
- * featured video is a link, the logo is solid and the line holds its first word. The dock belongs to the route.
+ * featured video is a link, the logo's box is empty at its size (the solid logo is inside a noscript) and the line holds its first word. The dock belongs to the route.
  */
 export default function WorkPage({ work, socialLinks }: WorkPageProps) {
   const longFeatured = featuredLong(work.longForm);

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { revealEase } from "./reveal-ease";
 import { CELL } from "./sand-driver";
 import { DRAW_MARGIN, MAX_PIXELS, MAX_RESOLUTION, canvasScale, cellBlocked, cellCovered, cellOf, gridSize, grow, rowRange, stillAreas, wanderShare } from "./sand-layout";
 
@@ -114,25 +113,5 @@ describe("wanderShare", () => {
       expect(y).toBeGreaterThanOrEqual(0.12);
       expect(y).toBeLessThanOrEqual(0.88);
     }
-  });
-});
-
-describe("revealEase", () => {
-  it("runs from 0 to 1 and is steady between", () => {
-    expect(revealEase(0)).toBe(0);
-    expect(revealEase(1)).toBe(1);
-    expect(revealEase(-1)).toBe(0);
-    expect(revealEase(2)).toBe(1);
-    expect(revealEase(0.5)).toBeCloseTo(0.5, 3);
-    let last = 0;
-    for (let t = 0; t <= 1; t += 0.02) {
-      const e = revealEase(t);
-      expect(e).toBeGreaterThanOrEqual(last - 1e-9);
-      last = e;
-    }
-  });
-  it("is slow at the ends", () => {
-    expect(revealEase(0.1)).toBeLessThan(0.1);
-    expect(revealEase(0.9)).toBeGreaterThan(0.9);
   });
 });

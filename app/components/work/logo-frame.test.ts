@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RAMP } from "./engines/logo-chars";
-import { REVEAL_WIDTH, bandX, hash, holdIndex, logoCells, logoMetrics, revealFront, revealGlyph, updateHold } from "./logo-frame";
+import { bandX, hash, holdIndex, logoCells, logoMetrics, updateHold } from "./logo-frame";
 
 describe("logoMetrics", () => {
   it("makes cells about 5 by 9 pixels at the widest logo", () => {
@@ -102,45 +102,6 @@ describe("holdIndex", () => {
     for (let k = 0; k < n; k++) if (holdIndex(5, k % 100, (k / 100) | 0, 3, 10, -1e9, false) !== 5) moved++;
     expect(moved / n).toBeGreaterThan(0.005);
     expect(moved / n).toBeLessThan(0.02);
-  });
-});
-
-describe("revealFront", () => {
-  it("starts off the left edge and ends past the right", () => {
-    expect(revealFront(0, 800)).toBe(0);
-    expect(revealFront(1, 800)).toBe(800 + REVEAL_WIDTH);
-  });
-});
-
-describe("revealGlyph", () => {
-  it("shows nothing for a logo cell the front has not reached", () => {
-    expect(revealGlyph(1, 9, 0.95, 4, 4, 100, 100)).toBeNull();
-    expect(revealGlyph(1, 9, 0.95, 4, 4, 100, 50)).toBeNull();
-  });
-  it("climbs the ramp as the front crosses a logo cell, ending at its own character", () => {
-    const idxAt = (front: number) => {
-      const g = revealGlyph(1, 9, 0.95, 4, 4, 100, front);
-      return g ? RAMP.indexOf(g.ch) : 0;
-    };
-    let last = 0;
-    for (let f = 100; f <= 100 + REVEAL_WIDTH; f += 5) {
-      const now = idxAt(f);
-      expect(now).toBeGreaterThanOrEqual(last);
-      last = now;
-    }
-    expect(RAMP.charAt(last)).toBe("@");
-  });
-  it("keeps the logo cell's own brightness", () => {
-    const g = revealGlyph(1, 9, 0.95, 4, 4, 100, 100 + REVEAL_WIDTH);
-    expect(g?.alpha).toBe(0.95);
-  });
-  it("flashes a faint dot just behind the front on cells outside the logo", () => {
-    const g = revealGlyph(0, 0, 0, 4, 4, 100, 120);
-    expect(g).not.toBeNull();
-    expect([".", ":"]).toContain(g?.ch);
-    expect(g?.alpha).toBe(0.14);
-    expect(revealGlyph(0, 0, 0, 4, 4, 100, 99)).toBeNull();
-    expect(revealGlyph(0, 0, 0, 4, 4, 100, 141)).toBeNull();
   });
 });
 

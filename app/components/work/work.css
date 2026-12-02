@@ -187,7 +187,7 @@
   background: var(--ground);
 }
 
-/* the logo: the solid drawing from the server, replaced by the characters once they are drawn */
+/* the logo: a canvas of characters, drawn from the first frame; the solid drawing (an svg) is only the stand-in inside a noscript, or where the canvas cannot be had */
 .work-logo {
   position: relative;
   width: var(--logo-w);
@@ -204,9 +204,6 @@
 }
 .work-logo svg {
   fill: var(--cream);
-}
-.work-logo[data-drawn] svg {
-  visibility: hidden;
 }
 
 .work-plate {

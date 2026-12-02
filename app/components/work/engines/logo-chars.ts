@@ -8,8 +8,6 @@ export const RAMP = " .:-=+*#%@";
 
 /** Coverage below this is left blank. */
 const FLOOR = 0.06;
-/** The reveal climbs the ramp in this many steps. */
-const CLIMB_STEPS = 6;
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -62,18 +60,6 @@ export function sampleCoverage(
     }
   }
   return out;
-}
-
-/**
- * The character a cell shows when `progress` (0 to 1) of its reveal climb is done: blank at 0, the
- * ramp's steps in between, the settled character at 1. An empty cell stays blank throughout.
- */
-export function charAt(coverage: number, progress: number): string {
-  const own = settledIndex(coverage);
-  if (!own) return " ";
-  const step = Math.floor(clamp01(progress) * CLIMB_STEPS);
-  const idx = Math.round((own * step) / CLIMB_STEPS);
-  return idx < 1 ? " " : RAMP.charAt(idx);
 }
 
 /** How opaque to draw a cell's character (0 to 1); 0 when blank. `floor` lifts faint cells, as the mockup does on the logo's left. */

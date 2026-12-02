@@ -1,14 +1,10 @@
 /**
  * What the character logo draws, cell by cell, as pure functions: how big the cells are, which character and how
- * bright each logo cell is at rest, how it shimmers, where the soft band of brightness is, and what a cell shows
- * while the one reveal sweeps across. The canvas component only draws what these say.
+ * bright each logo cell is at rest, how it shimmers, and where the soft band of brightness is. The canvas code only
+ * draws what these say.
  */
-import { RAMP, alphaFor, charAt, coverageToChar } from "./engines/logo-chars";
+import { RAMP, alphaFor, coverageToChar } from "./engines/logo-chars";
 
-/** The reveal's front is this many pixels wide: a cell climbs the ramp while the front crosses it. */
-export const REVEAL_WIDTH = 90;
-/** How long the one reveal sweep takes, in milliseconds. */
-export const REVEAL_MS = 1000;
 /** A cell is a character about 5 by 9 CSS pixels (4.7 by 8.4 at the widest logo), never narrower than 3. */
 const COLUMNS_ACROSS = 176;
 const MIN_CELL_WIDTH = 3;
@@ -92,27 +88,6 @@ export function holdIndex(rest: number, i: number, j: number, step: number, xCen
     idx = Math.min(RAMP.length - 1, Math.max(1, idx));
   }
   return idx;
-}
-
-/** Where the reveal's front is, in pixels, at `progress` (0 to 1). */
-export function revealFront(progress: number, width: number): number {
-  return progress * (width + REVEAL_WIDTH);
-}
-
-/**
- * What a cell shows while the reveal sweeps: a logo cell climbs the ramp as the front crosses it; just behind the
- * front, cells that are not the logo flash a faint dot. Returns null for a blank cell.
- */
-export function revealGlyph(coverage: number, rest: number, alpha: number, i: number, j: number, xCenter: number, front: number): { ch: string; alpha: number } | null {
-  if (rest > 0) {
-    const s = (front - xCenter) / REVEAL_WIDTH;
-    if (s <= 0) return null;
-    const ch = charAt(coverage, s);
-    return ch === " " ? null : { ch, alpha };
-  }
-  const behind = front - xCenter;
-  if (behind >= 0 && behind < 40) return { ch: hash(i, j, 0) & 1 ? "." : ":", alpha: 0.14 };
-  return null;
 }
 
 /**
