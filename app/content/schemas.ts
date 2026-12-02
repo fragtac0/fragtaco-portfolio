@@ -215,10 +215,10 @@ export const WorkClientSocialSchema = z.object({
 export const WorkClientSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  handle: z.string().min(1),
-  avatar: ImageRefSchema,
-  url: HttpsUrlSchema,
-  socials: z.array(WorkClientSocialSchema),
+  url: HttpsUrlSchema.optional(),
+  handle: z.string().min(1).optional(),
+  avatar: ImageRefSchema.optional(),
+  socials: z.array(WorkClientSocialSchema).optional(),
 });
 
 const hasUniqueIds = (items: { id: string }[]) => new Set(items.map((item) => item.id)).size === items.length;

@@ -3,6 +3,7 @@
  * the views line, which cells follow the featured ones, and how many empty cells finish the last row. No DOM, so
  * the server renders the same answers the browser does.
  */
+import type { WorkClient } from "../../types";
 import { formatViews } from "./work-select";
 
 /** Columns of the long form grid from 1100px, from 760px and below. */
@@ -59,4 +60,63 @@ export function designationSentence(designations: readonly string[]): string {
   if (lower.length === 0) return "Hey I am Aditya.";
   if (lower.length === 1) return `Hey I am Aditya: a ${lower[0]}.`;
   return `Hey I am Aditya: a ${lower.slice(0, -1).join(", ")} and ${lower[lower.length - 1]}.`;
+}
+
+/**
+ * Which side of the column each cell of a grid touches, for each cell in order ("l", "r", "l r" or ""), so the stylesheet can give the
+ * outer sides 20px and the inner sides 10px (and so 20px between neighbours). The cells are placed as the browser places them: row by
+ * row, each after the one before, the reel (the first cell when `reel`) covering 2 by 2 cells from 3 columns and a whole row below that.
+ */
+export function cellEdges(count: number, columns: number, reel: boolean): string[] {
+  const out: string[] = [];
+  if (columns < 1) return out;
+  const taken = new Set<string>();
+  let row = 0;
+  let col = 0;
+  for (let k = 0; k < count; k++) {
+    const isReel = reel && k === 0;
+    const w = isReel ? (columns >= 3 ? 2 : columns) : 1;
+    const h = isReel && columns >= 3 ? 2 : 1;
+    for (;;) {
+      if (col + w > columns) {
+        row++;
+        col = 0;
+        continue;
+      }
+      let free = true;
+      for (let y = 0; y < h && free; y++) for (let x = 0; x < w; x++) if (taken.has(`${row + y}:${col + x}`)) free = false;
+      if (free) break;
+      col++;
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) taken.add(`${row + y}:${col + x}`);
+    out.push([col === 0 ? "l" : "", col + w === columns ? "r" : ""].filter(Boolean).join(" "));
+    col += w;
+  }
+  return out;
+}
+
+/** How a client's tag in the closing row is made: a link to `href` with a name that says it opens in a new tab, or plain text (no link, no focus) with its own name. */
+export function clientTag(client: Pick<WorkClient, "name" | "url">): { href: string; label: string } | { href: null; label: null } {
+  return client.url ? { href: client.url, label: `${client.name}, opens in a new tab` } : { href: null, label: null };
+}
+
+/** The side padding of a cell that touches the column's line, and of one beside a neighbour, in pixels (work.css gives cells these through the edge attributes). */
+export const EDGE_PAD = 20;
+export const INNER_PAD = 10;
+
+/**
+ * How many pixels wider than an equal share of `100% - 20px` each track of a grid of `columns` is. A cell on the column's side has
+ * 10px more padding than one beside neighbours on each side it touches, so for every picture to be the same width its edge
+ * tracks must be 10px wider than the inner ones. (`columns` of 2 or more.)
+ */
+export function trackExtras(columns: number): number[] {
+  const n = Math.max(0, Math.floor(columns));
+  return Array.from({ length: n }, (_, i) => (i === 0 || i === n - 1 ? EDGE_PAD - INNER_PAD : 0));
+}
+
+/** The `grid-template-columns` of a grid of `columns`: each track a share of the width less 20px, the two edge tracks 10px wider. */
+export function gridTracks(columns: number): string {
+  return trackExtras(columns)
+    .map((extra) => `minmax(0, calc((100% - ${2 * INNER_PAD}px) / ${columns}${extra ? ` + ${extra}px` : ""}))`)
+    .join(" ");
 }

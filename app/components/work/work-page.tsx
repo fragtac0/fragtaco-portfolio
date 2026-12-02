@@ -7,7 +7,7 @@ import LogoArt from "./logo-art";
 import Rule from "./rule";
 import SandpileCanvas from "./sandpile-canvas";
 import { ShortCell, ShowreelCell, VideoCell } from "./work-cells";
-import { EAGER_THUMBS, remaining } from "./work-grid";
+import { EAGER_THUMBS, clientTag, remaining } from "./work-grid";
 import { featuredLong, featuredShort, orderByViews } from "./work-select";
 import "./work.css";
 
@@ -87,13 +87,26 @@ export default function WorkPage({ work, socialLinks }: WorkPageProps) {
             {work.clients.length > 0 ? (
               <div className="work-clients">
                 <span className="work-lab">Worked with</span>
-                {work.clients.map((client) => (
-                  <a key={client.id} href={client.url} {...externalLinkProps(client.url)} aria-label={`${client.name}, opens in a new tab`}>
-                    <span aria-hidden="true">[</span>
-                    {client.name}
-                    <span aria-hidden="true">]</span>
-                  </a>
-                ))}
+                {work.clients.map((client) => {
+                  const tag = clientTag(client);
+                  const name = (
+                    <>
+                      <span aria-hidden="true">[</span>
+                      {client.name}
+                      <span aria-hidden="true">]</span>
+                    </>
+                  );
+                  // a client with no address yet is the same tag in plain text: not a link, not focusable
+                  return tag.href === null ? (
+                    <span key={client.id} className="work-client">
+                      {name}
+                    </span>
+                  ) : (
+                    <a key={client.id} className="work-client" href={tag.href} {...externalLinkProps(tag.href)} aria-label={tag.label}>
+                      {name}
+                    </a>
+                  );
+                })}
               </div>
             ) : null}
             {mail ? (

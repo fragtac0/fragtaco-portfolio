@@ -397,6 +397,22 @@ describe("WorkClientSchema", () => {
     expect(WorkClientSchema.safeParse({ ...validWorkClient, avatar: "avatar.png" }).success).toBe(false);
   });
 
+  it("takes a client with no link (its tag is plain text) and with only an id and a name", () => {
+    const { url: _url, ...noLink } = validWorkClient;
+    expect(WorkClientSchema.safeParse(noLink).success).toBe(true);
+    expect(WorkClientSchema.safeParse({ id: "ft-client-09", name: "Frido" }).success).toBe(true);
+  });
+
+  it("takes a client with a link and nothing else, and still rejects a link that is not https", () => {
+    expect(WorkClientSchema.safeParse({ id: "a", name: "Frido", url: "https://www.instagram.com/myfrido/" }).success).toBe(true);
+    expect(WorkClientSchema.safeParse({ id: "a", name: "Frido", url: "http://www.instagram.com/myfrido/" }).success).toBe(false);
+  });
+
+  it("still needs an id and a name", () => {
+    expect(WorkClientSchema.safeParse({ id: "a" }).success).toBe(false);
+    expect(WorkClientSchema.safeParse({ name: "Frido" }).success).toBe(false);
+  });
+
   it("rejects an unknown social type", () => {
     expect(
       WorkClientSchema.safeParse({ ...validWorkClient, socials: [{ type: "tiktok", url: "https://x.com/a" }] }).success,

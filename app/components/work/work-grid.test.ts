@@ -1,10 +1,19 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { WorkVideo } from "../../types";
 import {
+  EDGE_PAD,
+  INNER_PAD,
+  LONG_COLUMNS,
+  SHORT_COLUMNS,
   canShowAll,
+  cellEdges,
+  clientTag,
   commentText,
   designationSentence,
   fillerCount,
+  gridTracks,
+  trackExtras,
   remaining,
   showAllLabel,
   viewsLabel,
@@ -170,5 +179,97 @@ describe("designationSentence", () => {
   it("handles one and none", () => {
     expect(designationSentence(["Video Editor"])).toBe("Hey I am Aditya: a video editor.");
     expect(designationSentence([])).toBe("Hey I am Aditya.");
+  });
+});
+
+describe("cellEdges", () => {
+  it("marks the cells that touch the column's sides on four columns beside the reel", () => {
+    // the reel (columns 1 and 2, rows 1 and 2), then two videos beside it, two more under them, then full rows
+    expect(cellEdges(10, 4, true)).toEqual(["l", "", "r", "", "r", "l", "", "", "r", "l"]);
+  });
+  it("does the same on three columns", () => {
+    // reel, one beside it in each of its rows, then full rows
+    expect(cellEdges(8, 3, true)).toEqual(["l", "r", "r", "l", "", "r", "l", ""]);
+  });
+  it("gives the reel both sides when it takes a whole row (two columns)", () => {
+    expect(cellEdges(5, 2, true)).toEqual(["l r", "l", "r", "l", "r"]);
+  });
+  it("marks a grid with no reel row by row", () => {
+    expect(cellEdges(6, 4, false)).toEqual(["l", "", "", "r", "l", ""]);
+    expect(cellEdges(3, 1, false)).toEqual(["l r", "l r", "l r"]);
+  });
+  it("ends on the column's right side once the empty cells have finished the last row", () => {
+    for (const columns of [2, 3, 4, 6, 9]) {
+      for (const reel of [true, false]) {
+        for (let items = 0; items < 30; items++) {
+          const n = items + fillerCount(items, columns, reel) + (reel ? 1 : 0);
+          if (n === 0) continue;
+          const edges = cellEdges(n, columns, reel);
+          expect(edges[edges.length - 1]).toContain("r");
+        }
+      }
+    }
+  });
+  it("is empty for no columns or no cells", () => {
+    expect(cellEdges(5, 0, false)).toEqual([]);
+    expect(cellEdges(0, 4, true)).toEqual([]);
+  });
+});
+
+describe("clientTag", () => {
+  it("is a link, named as opening in a new tab, when the client has an address", () => {
+    expect(clientTag({ name: "Frido", url: "https://www.instagram.com/myfrido/" })).toEqual({
+      href: "https://www.instagram.com/myfrido/",
+      label: "Frido, opens in a new tab",
+    });
+  });
+  it("is plain text, with no link and no label of its own, when it has none", () => {
+    expect(clientTag({ name: "ishtum" })).toEqual({ href: null, label: null });
+    expect(clientTag({ name: "ishtum", url: "" })).toEqual({ href: null, label: null });
+  });
+});
+
+describe("the tracks of a grid", () => {
+  const widthOf = (column: number, columns: number, total: number) => (total - 20) / columns + trackExtras(columns)[column];
+  const padOf = (column: number, columns: number) => (column === 0 ? EDGE_PAD : INNER_PAD) + (column === columns - 1 ? EDGE_PAD : INNER_PAD);
+
+  it("makes the two edge tracks 10px wider than the inner ones", () => {
+    expect(trackExtras(4)).toEqual([10, 0, 0, 10]);
+    expect(trackExtras(9)).toEqual([10, 0, 0, 0, 0, 0, 0, 0, 10]);
+    expect(trackExtras(2)).toEqual([10, 10]);
+  });
+
+  it("gives every picture the same width, at every column count, once the cell's padding is taken off its track", () => {
+    for (const columns of [...LONG_COLUMNS, ...SHORT_COLUMNS]) {
+      for (const total of [288, 358, 554, 1000]) {
+        const pictures = Array.from({ length: columns }, (_, c) => widthOf(c, columns, total) - padOf(c, columns));
+        for (const p of pictures) expect(p).toBeCloseTo(pictures[0], 9);
+        expect(pictures[0]).toBeCloseTo((total - 20) / columns - 20, 9);
+      }
+    }
+  });
+
+  it("fills the grid's width exactly, so nothing is left over or overflows", () => {
+    for (const columns of [...LONG_COLUMNS, ...SHORT_COLUMNS]) {
+      const sum = Array.from({ length: columns }, (_, c) => widthOf(c, columns, 1000)).reduce((a, b) => a + b, 0);
+      expect(sum).toBeCloseTo(1000, 9);
+    }
+  });
+
+  it("writes one track per column, with the edge ones 10px wider", () => {
+    const tracks = gridTracks(4);
+    expect(tracks.match(/minmax/g)).toHaveLength(4);
+    expect(tracks).toBe(
+      "minmax(0, calc((100% - 20px) / 4 + 10px)) minmax(0, calc((100% - 20px) / 4)) minmax(0, calc((100% - 20px) / 4)) minmax(0, calc((100% - 20px) / 4 + 10px))",
+    );
+    expect(gridTracks(2)).toBe("minmax(0, calc((100% - 20px) / 2 + 10px)) minmax(0, calc((100% - 20px) / 2 + 10px))");
+  });
+
+  it("is read by the stylesheet from the grid's own variables, one per column count, with no track list of its own", () => {
+    const css = readFileSync(new URL("./work.css", import.meta.url), "utf8");
+    expect(css).toContain("grid-template-columns: var(--t0)");
+    expect(css).toContain("grid-template-columns: var(--t1)");
+    expect(css).toContain("grid-template-columns: var(--t2)");
+    expect(css).not.toMatch(/repeat\(\d+, minmax/);
   });
 });

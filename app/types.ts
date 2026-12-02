@@ -165,10 +165,12 @@ export interface WorkVideo {
 export interface WorkClient {
   id: string;
   name: string;
-  handle: string;
-  avatar: string;
-  url: string;
-  socials: { type: "youtube" | "instagram" | "x" | "website"; url: string }[];
+  /** Where the client's tag in the closing row goes. Without one the tag is plain text; adding it is one field. */
+  url?: string;
+  /** The next three are not read by any page yet, so they are optional. */
+  handle?: string;
+  avatar?: string;
+  socials?: { type: "youtube" | "instagram" | "x" | "website"; url: string }[];
 }
 
 export interface WorkStackItem {

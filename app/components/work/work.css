@@ -285,27 +285,75 @@
   outline-offset: 2px;
 }
 
-/* the grids: cells ruled by a one pixel gap over the line colour; each cell is opaque */
+/* the grids. Space is one rule: 20px from the column's line to the first picture, 20px between neighbouring pictures, 20px from the
+   last picture to the column's line. A cell has 10px beside a neighbour and 20px on a side that touches the column (the cell says
+   which with data-e0, data-e1 and data-e2, for the three column counts: work-grid.ts cellEdges), so two neighbours are 20px apart.
+   The hairlines are drawn by the cell itself, on its right and bottom (a bottom line spans the whole cell, so rows are ruled edge
+   to edge; the right line is left off at the column's edge, where the column's own line is). Vertically: 20px from a row's line to
+   the next picture, and 19px (the line included) from the text to the line, so the text's own leading makes the two read alike. */
 .work-grid {
+  --pl: 10px;
+  --pr: 10px;
+  --pb: 19px;
   display: grid;
-  gap: 1px;
-  background: var(--line);
+  gap: 0;
+  margin-bottom: -1px; /* the last row's bottom line is the section's own rule: clipped by .work-gridwrap */
 }
-.work-grid[data-kind="long"] {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.work-gridwrap {
+  overflow: hidden;
+  overflow: clip;
 }
-.work-grid[data-kind="short"] {
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+/* the tracks are set by the grid (work-grid.ts gridTracks, as --t0 to --t2): equal shares, the two edge ones 10px wider, so every picture is the same size */
+.work-grid {
+  grid-template-columns: var(--t0);
 }
 .work-cell {
+  --line-r: 1;
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
   background: var(--ground);
 }
+.work-cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset calc(-1px * var(--line-r)) 0 0 var(--line),
+    inset 0 -1px 0 var(--line);
+}
 .work-cell-reel {
   grid-column: span 2;
   grid-row: span 2;
+}
+@media (min-width: 1100px) {
+  .work-cell[data-e0~="l"] {
+    --pl: 20px;
+  }
+  .work-cell[data-e0~="r"] {
+    --pr: 20px;
+    --line-r: 0;
+  }
+}
+@media (min-width: 760px) and (max-width: 1099.98px) {
+  .work-cell[data-e1~="l"] {
+    --pl: 20px;
+  }
+  .work-cell[data-e1~="r"] {
+    --pr: 20px;
+    --line-r: 0;
+  }
+}
+@media (max-width: 759.98px) {
+  .work-cell[data-e2~="l"] {
+    --pl: 20px;
+  }
+  .work-cell[data-e2~="r"] {
+    --pr: 20px;
+    --line-r: 0;
+  }
 }
 /* the empty cells that finish the last row: only the set that fits the screen's columns shows */
 .work-fill {
@@ -344,7 +392,7 @@
   flex-direction: column;
   flex: 1;
   min-width: 0;
-  padding: 20px;
+  padding: 20px var(--pr, 10px) var(--pb, 19px) var(--pl, 10px);
   text-decoration: none;
   color: inherit;
   transition: background-color 150ms var(--ease-panel);
@@ -453,12 +501,7 @@ a.work-vid:focus-visible .work-pic {
 
 /* a short: a tile, its title and its year; not a link */
 .work-grid[data-kind="short"] .work-cell {
-  padding: 12px;
-}
-@media (min-width: 1300px) {
-  .work-grid[data-kind="short"] .work-cell {
-    padding: 20px;
-  }
+  padding: 20px var(--pr) var(--pb) var(--pl);
 }
 .work-tile {
   width: 100%;
@@ -497,58 +540,58 @@ a.work-vid:focus-visible .work-pic {
 .work-last {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start; /* the pill lines up with the first row of tags */
   justify-content: space-between;
   gap: 8px 24px;
 }
 .work-last > .work-pill {
-  margin-left: auto;
+  margin-left: auto; /* on its own line when the names fill the row: still at the right */
 }
+/* the clients: bracket tags that wrap as whole tags, with the same gaps in every row (the tags are 44px tall, so a row is as tall as its tags) */
 .work-clients {
+  flex: 1 1 0;
+  min-width: min(100%, 16rem);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 16px;
+  gap: 0 20px;
 }
 .work-lab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font: 400 13px/1.4 "Space Mono", monospace;
   color: var(--ink-3);
 }
-.work-clients a {
+.work-client {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   font: 400 12px/1.4 "Space Mono", monospace;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--ink-2);
   text-decoration: none;
+}
+a.work-client {
   transition: color 150ms var(--ease-panel);
 }
-.work-clients a:hover {
+a.work-client:hover {
   color: var(--cream);
 }
 
 @media (max-width: 1099.98px) {
-  .work-grid[data-kind="long"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .work-grid[data-kind="short"] {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+  .work-grid {
+    grid-template-columns: var(--t1);
   }
 }
 @media (max-width: 759.98px) {
-  .work-grid[data-kind="long"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .work-grid[data-kind="short"] {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .work-grid {
+    grid-template-columns: var(--t2);
   }
   .work-cell-reel {
     grid-column: 1 / -1;
     grid-row: span 1;
-  }
-  .work-vid {
-    padding: 16px;
   }
   .work-pad {
     padding: 16px;

@@ -581,14 +581,111 @@
     },
     {
       "id": "ft-client-05",
-      "name": "Samder Khangarot",
-      "handle": "@TheSamderShow",
-      "avatar": "/work/placeholder-avatar.svg",
-      "url": "https://www.youtube.com/@TheSamderShow",
+      "name": "Edit Perfumes",
+      "url": "https://www.instagram.com/editing.everyday/",
+      "socials": [
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/editing.everyday/"
+        }
+      ]
+    },
+    {
+      "id": "ft-client-06",
+      "name": "ishtum",
+      "url": "https://www.instagram.com/ish_tum/",
+      "socials": [
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/ish_tum/"
+        }
+      ]
+    },
+    {
+      "id": "ft-client-07",
+      "name": "Frido",
+      "url": "https://www.instagram.com/myfrido/",
+      "socials": [
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/myfrido/"
+        }
+      ]
+    },
+    {
+      "id": "ft-client-08",
+      "name": "Nykaa",
+      "url": "https://www.instagram.com/mynykaa/",
+      "socials": [
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/mynykaa/"
+        }
+      ]
+    },
+    {
+      "id": "ft-client-09",
+      "name": "Vaseline",
+      "url": "https://www.instagram.com/vaselineindia/",
+      "socials": [
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/vaselineindia/"
+        }
+      ]
+    },
+    {
+      "id": "ft-client-10",
+      "name": "Upstox",
+      "url": "https://www.youtube.com/@UpstoxOfficial",
       "socials": [
         {
           "type": "youtube",
-          "url": "https://www.youtube.com/@TheSamderShow"
+          "url": "https://www.youtube.com/@UpstoxOfficial"
+        }
+      ]
+    },
+    {
+      "id": "ft-client-11",
+      "name": "antimattr",
+      "url": "https://www.instagram.com/antimattr.in/",
+      "socials": [
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/antimattr.in/"
+        }
+      ]
+    },
+    {
+      "id": "ft-client-12",
+      "name": "House of Govinda",
+      "url": "https://www.instagram.com/thehouseofgovinda/",
+      "socials": [
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/thehouseofgovinda/"
+        }
+      ]
+    },
+    {
+      "id": "ft-client-13",
+      "name": "POP UPI",
+      "url": "https://www.instagram.com/popclubofficial/",
+      "socials": [
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/popclubofficial/"
+        }
+      ]
+    },
+    {
+      "id": "ft-client-14",
+      "name": "Terractive",
+      "url": "https://www.instagram.com/terractive.in/",
+      "socials": [
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/terractive.in/"
         }
       ]
     }
