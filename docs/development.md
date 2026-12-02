@@ -1,0 +1,165 @@
+# FragTaco portfolio: how the site is built and run
+
+The personal site of Aditya Bhoir (FragTaco), a video editor in Mumbai. It is live at https://fragtaco-portfolio.vercel.app. It is a Remix and React app, deployed on Vercel, and every word and list on it comes from files in this repository.
+
+The site has three pages:
+
+- **Home (`/`).** A public-domain painting that changes every 10 seconds under the FragTaco logo, with an About card and a Credits card that slide in from the edges. Under the hero is "Inside my head": a pre-made video loop of a brain drawn in particles, with four branches. Two are boxes, "What I'm reading" and "What I'm watching". Each box shows a flat picture made from his real books or videos and opens the 3D bookshelf or the wall of videos by sliding it up over the page. The other two are facts: his Valorant rank (Ascendant 1, with Riot's badge) and "Cat dad".
+- **Work (`/work`).** One scrolling page in a framed column. At the top, the FragTaco logo drawn in cream characters, which shimmer a little while a soft band of light crosses them now and then. Under it the line "I am a ..." whose last words decode through six designations, in the orange accent. Then the featured work: a grid of long form videos (the showreel first, as a placeholder until the reel is delivered) with each video's channel, title and YouTube view count (no year), and a grid of short form tiles. Each grid has "Show all". A "Worked with" list of fourteen names with links and a "Reach out" link close the page. Behind everything is an abelian sandpile on a canvas: grains fall where the pointer moves, the piles topple and scroll with the page. The orange accent appears in five small places only: the plus marks where the hairlines cross, the comment markers, the changing designation in the top line, and a long form cell's channel tag on hover and on focus.
+- **My experience (`/experience`).** A map of Olympus Mons on Mars with a trail of nine milestones climbing it, in two states: Overview and My climb. It is reached from a link at the top of the work page, and the dock's work tab stays lit on it.
+
+Every move between pages is a plain crossfade of 500 ms (120 ms under reduced motion), made with the browser's View Transitions API (where a browser lacks it, the page changes at once). A dock at the bottom has two tabs, home and work, and the social links.
+
+How it was designed and built, round by round, is in [the case study](case-study.md).
+
+## Routes
+
+Every route is in `app/routes/`.
+
+| Route | What it is |
+| --- | --- |
+| `/` | The home page: loader (the intro plays once per session, on a direct landing), hero, cards and the brain section. `/#reading` and `/#watching` open the shelf and the wall directly. The route also has a `clientLoader` that keeps the page's content in the browser, so a move to home from another page needs no request (`app/lib/home-cache.ts`, `home-data.ts`, `warm-up.ts`). |
+| `/work` | The work page (`work.tsx`). Its content may be kept for 15 minutes (`Cache-Control: private, max-age=900`). |
+| `/work/long-form`, `/work/short-form` | Permanent redirects (301) to `/work`. The rings and the two walls are gone. |
+| `/work?view=long`, `short`, `clients` | Permanent redirects (301) to `/work` (round 5 links). |
+| `/experience` | My experience, the Mars map. |
+| `/timeline` | A permanent redirect (301) to `/experience`. |
+| `POST /api/page-view` | Counts a page view in Upstash Redis. Refuses a request that another site's browser makes (403). Other methods answer 405. |
+| `POST /api/csp-report` | Takes content policy reports from the browser. Keeps nothing: one line per report goes to the server log with the query and fragment of every address cut off, and the answer is 204. |
+| any other path | A 404 page. |
+
+## Run, test and check
+
+Needs Node 22 (`engines.node` is `22.x`) and Yarn 1 (`corepack enable` picks the right Yarn from `package.json`).
+
+```bash
+yarn install
+yarn dev            # http://localhost:5173
+yarn test           # vitest, about 2,100 tests
+yarn typecheck      # tsc --noEmit
+yarn lint           # eslint, including jsx-a11y
+yarn build          # production build
+npx remix-serve build/server/nodejs-*/index.js   # serve the build (run yarn build first; set PORT in front to change the port)
+yarn run check      # typecheck, lint and build in one go (plain `yarn check` is a Yarn built-in, not this script)
+```
+
+Scripts that make files (each is described under Content or Fonts and pictures below): `yarn sync:videos`, `yarn sync:work`, `yarn make:brain`, `yarn paintings`, `yarn mars`, `yarn fonts`. `yarn sync:work` needs `yt-dlp` and `yarn make:brain` needs `ffmpeg` (with the libx264 and libvpx-vp9 encoders) on the path. `yarn test:watch` runs the tests as files change.
+
+`yarn install` prints warnings about versions that are pinned on purpose. `resolutions` in `package.json` pin `@remix-run/router` 1.23.4 and `react-router` and `react-router-dom` 6.30.6 (the security fixes that Remix's own exact pins hold back, see [docs/redesign/security-audit-2026-11.md](redesign/security-audit-2026-11.md), "After the upgrade"), plus `qs` and the Vite copies used by the tests. Yarn warns that these are incompatible with what Remix asks for; the build and the tests pass with them. Remove a pin only when Remix itself asks for the fixed version.
+
+The `start` script in `package.json` points at `build/server/index.js`, a path this build does not produce (the Vercel preset writes `build/server/nodejs-*/index.js`), so use the command above instead of `yarn start`.
+
+Timing and animation should be judged on the production build (`yarn build`, then `npx remix-serve build/server/nodejs-*/index.js`), not the dev server. The security headers are sent in production only (Vite's dev client writes inline scripts that a content policy would block).
+
+Environment: copy `.env.example` to `.env.local`. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are only for the page-view counter; without them the counter shows its baseline and nothing else changes (`app/lib/page-views.server.ts`). The Vercel project has no environment variables set as of the release, so the live counter runs at its baseline until the owner sets them.
+
+## Security headers
+
+Every HTML response, including the 404 and error pages, carries a set of security headers. They are set in three places:
+
+| Where | What gets the headers |
+| --- | --- |
+| `app/lib/security-headers.server.ts`, applied in `app/entry.server.tsx` (production only) | Every document: a content policy with a new nonce for each response, `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, `Permissions-Policy`, `Reporting-Endpoints`. |
+| The same file's `INTERNAL_RESPONSE_HEADERS`, used by the two API routes and data responses | `X-Content-Type-Options`, `Cross-Origin-Resource-Policy`, `Referrer-Policy`. |
+| `vercel.json` | The static files in `public/`: `X-Content-Type-Options: nosniff` on every path, `Cross-Origin-Resource-Policy: same-origin` on `/assets/` and on the folders `paintings`, `mars`, `brain`, `portraits` and `stack`, and a day of cache on those five folders (below). |
+
+The content policy lets only scripts that carry the response's nonce run (and what they load, with `'strict-dynamic'`), no inline or eval scripts, fonts and fetches from the site only, and pictures from the site and from three hosts: YouTube's thumbnails, Open Library's covers and the Internet Archive that the covers redirect to. The brain's video comes from the site itself. Trusted Types (`require-trusted-types-for 'script'`) is sent in `Content-Security-Policy-Report-Only`, not enforced; `TRUSTED_TYPES_ENFORCED` in the same file switches it. The reasons, every finding, the full header table and what only the owner can do are in [the security audit](redesign/security-audit-2026-11.md). The proof is `scripts/audit/security.mjs`, which was written before round 8. The log records no run of it in round 8, and parts of it are stale (see the audit tools below).
+
+`Permissions-Policy` switches off 31 browser features, `autoplay` among them. The list comes from the audit's inventory, which was made before the home page's brain video existed. That video is muted and is started by script. It was checked against this policy: on a local production build with the site's real headers, including `Permissions-Policy: autoplay=()`, the muted brain loop started and played in Chromium. In Safari in the iOS simulator it played on the development server. Not checked: Safari with the production headers, a real iPhone, and Low Power Mode.
+
+After a release, watch the server log for lines that start `csp-report`. A few from browser extensions are normal.
+
+## Fonts and pictures
+
+The eleven font families are served from the site's own origin: no request goes to Google's font servers. They come from the Fontsource packages (SIL Open Font License, see `public/font-licences.txt`). `yarn fonts` writes `app/styles/fonts-interface.css` and `app/styles/fonts-spine.css` from those packages; re-run it after changing one, and `app/styles/fonts-generated.test.ts` checks that the committed files match.
+
+The only other origins a visitor's browser talks to are for pictures: YouTube thumbnails (`i.ytimg.com`, on the work page and on the home page's watching box and wall) and Open Library book covers (`covers.openlibrary.org`, which redirects to the Internet Archive). They are listed in the content policy's `img-src` and are requested with no referrer.
+
+The pictures in `public/paintings/`, `mars/`, `portraits/` and `stack/`, and the brain's files in `public/brain/`, are served with `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` (`vercel.json`). A file changed in one of these folders can show to a returning visitor up to a day late, and up to a week later where the browser serves it stale.
+
+### The brain loop (`public/brain/`)
+
+The brain on the home page is a video made once, so the browser computes nothing. `yarn make:brain` (`scripts/brain/make-brain-loop.ts`) draws every frame in Node from a seeded set of particles and writes an 8 second seamless loop at 24 frames a second:
+
+- `brain-loop-v1.mp4` (H.264, 1.4 MB) and `brain-loop-v1.webm` (VP9, 1.0 MB). The page lists the MP4 first, because Safari in the iOS simulator did not play the WebM when it came first.
+- `brain-poster-v1.webp`, the loop's first frame. It is an ordinary lazy picture under the video, and it is what shows with no JavaScript, under reduced motion, on a data-saver connection and wherever the video will not play.
+- `ascendant-1.webp`, Riot's Ascendant rank badge, used by the rank fact. It is Riot's artwork, not made by this script.
+
+The version is in the file names, because these files are cached for a day and may be served stale for a week. After regenerating the loop, raise `BRAIN_VERSION` in `app/components/home/brain/brain-files.ts` and delete the old files; a test checks that the three files exist. The page loads the video only when the brain begins to show on screen, and plays it only while it is on screen, the tab is visible, no layer covers the page and no page change runs (`video-rule.ts`).
+
+Riot Games' trademark notice for the badge is a row ("Trademarks") of the credits card on the home page, written in `content/site/home.json`, and is repeated in [docs/redesign/credits.md](redesign/credits.md).
+
+## Release and deploy
+
+As observed on 18 November 2026, nothing deploys automatically from GitHub. A release is:
+
+1. Merge the work to `main` through a pull request.
+2. Deploy `main` to production with the Vercel CLI, only on the owner's go-ahead.
+3. Check the live site: `/`, `/work` and `/experience` answer 200, `/work/long-form` answers 301 to `/work`, an unknown path answers 404 and the security headers are present.
+
+The release of 18 November 2026 (the redesign, merged as one commit on `main`, then deployed this way) is recorded in [the feedback log](redesign/feedback-log.md). Round 8 (the one-page work page, the brain and the plain fade, 29 November to 2 December) was built on the branch `r8/work-page`, and the log records when it reached `main` and the live site.
+
+## Content
+
+Everything the pages show comes from files, so most edits need no code.
+
+| What | Where |
+| --- | --- |
+| Name, roles line, the about card, the credits card (with its Trademarks row) and the brain's two facts | `content/site/home.json` |
+| Books on the shelf (title, author, ISBN, size, colour, optional picture of the spine, note) | `content/site/books.json` |
+| Videos on the home wall and channel subscriber counts | `content/site/videos.json`, written by `yarn sync:videos` (do not edit by hand) |
+| Hero paintings (title, artist, year, blurred placeholder) | `content/site/hero-paintings.json`; the pictures are in `public/paintings/` |
+| The work page (the six designations, the showreel, long and short form videos, the "Worked with" list) | `content/site/work.json`; the long form list and its view counts are written by `yarn sync:work` |
+| My experience (the words, the moments, the Mars map's route and facts) | `content/site/experience.json` |
+| Reach out, navigation, social links | the other files in `content/site/`; fields and rules are in [content/README.md](../content/README.md) |
+
+Invalid content fails when it is loaded and in the tests (`app/content/schemas.ts`).
+
+### `work.json`
+
+- `longForm`: 21 YouTube videos, each `{ id, title, for, year, url, source, views?, featured? }`. `year` is required but no longer shown on the page. `views` is the YouTube view count, written by `yarn sync:work`. `featured: true` marks a video for the first view of the long form grid; with none marked, the page takes the eight most viewed. None is marked now. A video with no `views` shows no views line.
+- `shortForm`: 35 placeholders (`short-01` to `short-35`) with made-up titles, drawn as plain tiles and not links. The first 18 show before "Show all".
+- `designations`: the words the top line decodes through, in order (six now). The sentence a screen reader hears lists all of them.
+- `showreel`: `length` is required ("1 min" now). `url` and `poster` are optional. With no `url` the cell is a frame that reads "Coming soon" and is not a link. With a `url` it is a link to the reel in a new tab, and with a `poster` (a path under `public/` or an https address) it shows that picture.
+- `clients`: the "Worked with" list, fourteen entries now, each `{ id, name, url? }`. With a `url` the name is a link in a new tab; with none it is plain text and takes no focus. The schema still allows `handle`, `avatar` and `socials`, and the file still holds them, but the page reads only `name` and `url`.
+- `intro` and `stack` (the tools and their icons in `public/stack/`) are still in the file and the schema, and no page reads them.
+
+### Home facts (`home.json`, `brain`)
+
+`brain` holds two facts, `rank` and `cat`, each `{ title, note, image? }`. `image` is a path under `public/` (for example `/brain/ascendant-1.webp`, which the rank uses). With no `image`, or one that fails to load, the rank shows a two-letter chip and the cat shows an outline of its face. The cat's cut-out has not been delivered.
+
+### Videos: `yarn sync:videos`
+
+Reads the YouTube playlist and each channel's page (no API key) and rewrites `content/site/videos.json`: titles, channels, thumbnails and subscriber counts. It never stops for one bad entry (it warns and skips it), keeps the previous value when a check fails, and writes the file atomically. Run it, look at the diff, commit `videos.json`.
+
+### Work videos: `yarn sync:work`
+
+Reads `scripts/work-sources.txt` (video ids, and channel handles for every long form upload of a channel) with yt-dlp and rewrites the long form list in `content/site/work.json`: title, channel, year, link and view count. It keeps a video's `featured` mark, and keeps the old view count when YouTube gives none this time. It writes nothing if any listed video or channel cannot be read. Do not edit those entries by hand. Re-run it to refresh the view counts, look at the diff and commit `work.json`.
+
+### Paintings: `yarn paintings`
+
+Re-encodes the originals in `public/paintings/` into the 1600 px and 2560 px WebP and JPEG copies the site loads, and writes each painting's blurred placeholder into `hero-paintings.json`. To add a painting: put the original in `public/paintings/`, add its entry to `hero-paintings.json`, run `yarn paintings`. It exits non-zero if a file is over its size cap.
+
+### The Mars pictures: `yarn mars`
+
+Rebuilds `public/mars/` (the toned Viking relief in two sizes and the MOLA height picture) from NASA Mars Trek tiles. Only needed if the map's frame changes.
+
+## Audit and performance tools
+
+Round 8 removed what many of these were written for (the rings and the two walls of the old work page, the dock's second row, the liquid glass page change, and the live scenes inside the home boxes), and did not re-run any of them. The groups below come from reading each script's steps against the code as it is now. They were not run, and no server was started to check them.
+
+- `scripts/audit/`: headless Chrome driven over the DevTools protocol, for screenshots, frame timing, load numbers and the security proof. A run is a JSON steps file, for example, after `yarn build`, serve the production build with `PORT=5180 npx remix-serve build/server/nodejs-*/index.js` and run `BASE=http://localhost:5180 node scripts/audit/cdp.mjs scripts/audit/measure.json /tmp/out` (`BASE` names that server). Use the production build: `yarn dev` does not hydrate in headless Chrome. How it works, and the quirks of headless timers, are in [scripts/audit/README.md](../scripts/audit/README.md), which starts with the same status list and then describes the tools as they were before round 8.
+- **Stale, the page change's glass:** `make-page-change.mjs`, `make-glass-cost.mjs`, `make-glass-frames.mjs`, `make-tile-swaps.mjs`, `sum-tile-swaps.mjs`, `make-edge-look.mjs`, `make-change-sheet.mjs`, `make-arrival.mjs`, `make-arrival-steps.mjs`, `arrival-browser.mjs`, `arrival-page.mjs`, `arrival-pixels.mjs`, `glass-constants.mjs`, `make-hero-return.mjs`, `make-experience-entrance.mjs`, `entrance-page.mjs`, and the steps files `arrival.json`, `glass-*.json`, `page-change*.json`, `transition.json`, `tile-swaps.json`, `edge-look-*.json`, `change-beside-*.json`, `hero-return.json`, `experience-entrance.json`. They time or look for the radial reveal and its bend. Every change is now a 500 ms crossfade.
+- **Stale, the old work page and the dock's second row:** `make-rings.mjs`, `make-gallery.mjs`, `gallery-init.mjs`, `make-nav.mjs`, `make-dock-pill.mjs`, `make-dock-before-after.mjs`, `make-dock-over-tiles.mjs`, `dock-over-tiles-*.mjs`, `dock-foot-page.mjs`, and the steps files `rings*.json`, `gallery.json`, `nav.json`, `dock-row.json`, `dock-before-after.json`, `dock-over-tiles.json`, `ground.json`.
+- **Stale, the live home boxes:** `make-box-open.mjs`, `box-open-*.mjs`, `box-open.json`, `make-frame-compare.mjs`, `frame-compare.json`, `live-thumbs.json`, `make-wall-edges.mjs`, `wall-edges.json`. The boxes now hold flat pictures and no scene runs in them.
+- **Partly stale:** `security.mjs` and its helpers (`security-walk.mjs`, `security-checks.mjs`, `security-resilience.mjs`, `security-events.mjs`) list `/work/long-form`, `/work/short-form`, the old route ids and the `grounds` folder, and wait for a glass warm-up that no longer exists. `web-vitals.mjs`, `web-vitals-table.mjs`, `text-boxes.mjs` and `repeat-visit.mjs` list the two removed work addresses (which now redirect) and, in `repeat-visit.mjs`, the `grounds` folder. `experience.json`, `make-experience.mjs` and `make-experience-chart.mjs` use the glass change's hooks in some steps. `home-scroll.json` and `make-home-scroll.mjs` measure the section under the hero, which is now the brain. `mood.json` takes pictures of `/work`, which is a different page now. `logo-compare.mjs`, `long-frames.mjs` and `make-web-pass-pictures.mjs` name removed addresses, the glass or the old grounds in some steps.
+- **Read as still applying:** the driver `cdp.mjs`, `capture-desktop.json`, `capture-phone.json`, `smoke.json`, `measure.json`, `fonts.json`, `load-metrics.json`, `loader-throttled.json`, `history.json`, `home-edge.json`, `home-tabs.json`, `experience-fallback.json`, the shelf and wall steps (`shelf*.json`, `wall.json`, `wall-fallback.json`, which open the layers by their deep links), and the proxies and helpers (`chrome-lite.mjs`, `https-proxy.mjs`, `vercel-headers-proxy.mjs`). These use the home page, the hero, the layers, the loader and My experience, which round 8 did not change in what they drive. Treat even these as unproven until one is run.
+- `scripts/perf/sample-frames.js`: a snippet to paste into the DevTools console. `await sampleFrames(5000)` resolves `{ n, avg, p95, max, over20 }` for the frames drawn in those 5 seconds. Use it on a phone or a slow laptop through remote debugging.
+
+## How this was built
+
+The site was redesigned in seven rounds of feedback between 1 and 17 November 2026, then given a modern web pass (fonts, security, performance, modernize) and released on 18 November. Each part was one pull request, built from a written spec and plan and reviewed before it was merged. Round 8, from 29 November to 2 December, redid the work page as one page, replaced the home page's two shelf blocks with the brain, and replaced the liquid glass page change with a plain fade. It began with a long series of layout previews (A to L, then N), of which N was chosen, and it was built on one branch (`r8/work-page`) by Sonnet and reviewed by Opus, as the owner asked. [The case study](case-study.md) tells the story: what was asked for, what was built, what was tried and taken out, and what is left for the owner. The record behind it is in [docs/redesign/](redesign/README.md): the feedback log, the audits, the specs and plans, the mockups and the before and after pictures.
+
+## Note on `@vercel/remix`
+
+`yarn install` prints peer-version warnings for `@vercel/remix` 2.16.7-patch.1, whose peers are Remix 2.16.7, against Remix 2.17.5. They are harmless: the build, the tests and the deployments all work. It is left as it is (audit item K-10) and should be revisited when a `@vercel/remix` preset for Remix 2.17 exists.

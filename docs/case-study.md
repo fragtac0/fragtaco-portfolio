@@ -2,7 +2,7 @@
 
 This is the story of how the personal site of Aditya Bhoir (FragTaco), a video editor in Mumbai, went from an older Remix site to the redesigned one that went live on 18 November 2026, and how round 8 (29 November to 2 December) then redid the work page, the home page's two blocks and the page change. It is written for someone who was not there: what Aditya asked for in each round, what was built in response, what was tried and taken out, and how the site changed along the way.
 
-The site is live at https://fragtaco-portfolio.vercel.app. The code is a Remix and React app; [the README](../README.md) says how to run it. The 18 November release is the story's first ending. Round 8 is built and is not part of that release: it sits on the branch `r8/work-page`, and [the log](redesign/feedback-log.md) records when it reaches the live site. Where a section below describes the site "as released", it means 18 November.
+The site is live at https://fragtaco-portfolio.vercel.app. The code is a Remix and React app; [the technical notes](development.md) say how to run it. The 18 November release is the story's first ending. Round 8 is built and is not part of that release: it sits on the branch `r8/work-page`, and [the log](redesign/feedback-log.md) records when it reaches the live site. Where a section below describes the site "as released", it means 18 November.
 
 Every number below comes from a file in this repository, and each section says which. Where two files disagree, the later one is used and the text says so. The full record is [the feedback log](redesign/feedback-log.md) (about 1,450 lines, one section per round). This page is the short version of it. [The docs index](redesign/README.md) lists everything else.
 
@@ -213,7 +213,7 @@ First, every page was measured at two sizes, cold, three runs each (`scripts/aud
 
 ### Task 34: security
 
-The site had no security headers anywhere. The pass added the full set (listed in [the README](../README.md#security-headers)), a content policy that lets only the site's own scripts run (each response gets a new nonce), a small endpoint that logs a violation if one ever happens, a page-view counter that refuses requests from other sites, a logo no longer written as HTML, tightened links and picture requests, and dependency patches. `yarn audit` went from 274 advisory paths (4 critical, 134 high, 114 moderate, 22 low) to 60 (3 critical, 20 high, 35 moderate, 2 low). Everything left is in build and test tools or needs a new major version of Remix, with the reasons in the report.
+The site had no security headers anywhere. The pass added the full set (listed in [the technical notes](development.md#security-headers)), a content policy that lets only the site's own scripts run (each response gets a new nonce), a small endpoint that logs a violation if one ever happens, a page-view counter that refuses requests from other sites, a logo no longer written as HTML, tightened links and picture requests, and dependency patches. `yarn audit` went from 274 advisory paths (4 critical, 134 high, 114 moderate, 22 low) to 60 (3 critical, 20 high, 35 moderate, 2 low). Everything left is in build and test tools or needs a new major version of Remix, with the reasons in the report.
 
 The proof is a script anyone can run (`scripts/audit/security.mjs`): every page, both home boxes, the wall, the shelf and all page changes with the policy enforced. No violation, no console error, no failed picture or font. Run against the build from before, it fails 107 header checks, as it should.
 
@@ -367,7 +367,7 @@ As he asked ("execute with sonnet 5.5 not fable / build it and review only once 
 
 ## The three pages, as released (18 November)
 
-Where the sections above follow time, this one follows the pages. The routes are listed in [the README](../README.md#routes). **This is the site as released on 18 November.** Round 8 replaced the work page and the two blocks of the home page, and removed the page change described here. The section after this one says what is there now.
+Where the sections above follow time, this one follows the pages. The routes are listed in [the technical notes](development.md#routes). **This is the site as released on 18 November.** Round 8 replaced the work page and the two blocks of the home page, and removed the page change described here. The section after this one says what is there now.
 
 ### Home (`/`)
 
@@ -395,7 +395,7 @@ Where the sections above follow time, this one follows the pages. The routes are
 
 ## The pages after round 8
 
-The same three pages, as the code has them on `r8/work-page`. The routes are in [the README](../README.md#routes).
+The same three pages, as the code has them on `r8/work-page`. The routes are in [the technical notes](development.md#routes).
 
 ### Home (`/`)
 
