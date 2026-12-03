@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { WorkSchema } from "../../content/schemas";
 import ReachOut from "./reach-out-block";
-import { CALL_SUBJECT, REACH_OUT_DEFAULTS, bookCallHref, linkLabel, reachOutLinks, withMailSubject } from "./reach-out";
+import { CALL_SUBJECT, REACH_OUT_DEFAULTS, bookCallHref, linkLabel, reachOutLinks, safeMail, withMailSubject } from "./reach-out";
 
 const gmail = "https://mail.google.com/mail/?view=cm&fs=1&to=someone%40example.com";
 
@@ -69,6 +69,29 @@ describe("reachOutLinks", () => {
   it("gives neither with no links", () => {
     expect(reachOutLinks(undefined, undefined)).toEqual({ call: null, email: null });
   });
+  it("does not draw a mail link that is neither mailto: nor https:", () => {
+    expect(reachOutLinks(undefined, "javascript:alert(1)")).toEqual({ call: null, email: null });
+    expect(reachOutLinks(undefined, "http://example.com/mail")).toEqual({ call: null, email: null });
+    expect(reachOutLinks("https://cal.example.com/me", "javascript:alert(1)")).toEqual({ call: "https://cal.example.com/me", email: null });
+  });
+});
+
+describe("safeMail", () => {
+  it("keeps a mailto: or an https: address, in any case, and drops the rest", () => {
+    expect(safeMail("mailto:someone@example.com")).toBe("mailto:someone@example.com");
+    expect(safeMail("MAILTO:someone@example.com")).toBe("MAILTO:someone@example.com");
+    expect(safeMail(gmail)).toBe(gmail);
+    expect(safeMail("javascript:alert(1)")).toBeUndefined();
+    expect(safeMail("data:text/html,x")).toBeUndefined();
+    expect(safeMail(undefined)).toBeUndefined();
+  });
+});
+
+describe("linkLabel and the case of the scheme", () => {
+  it("says a link opens in a new tab whatever the case of its scheme", () => {
+    expect(linkLabel("Email me", "HTTPS://mail.google.com/mail/?view=cm")).toBe("Email me, opens in a new tab");
+    expect(linkLabel("Email me", "mailto:someone@example.com")).toBe("Email me");
+  });
 });
 
 describe("linkLabel", () => {
@@ -84,7 +107,7 @@ describe("the reach out block", () => {
 
   it("has the heading, the comment line with its marker hidden from assistive technology, and the two buttons in order", () => {
     const html = render(reachOutLinks(undefined, gmail));
-    expect(html).toContain('<h2 id="work-reach" class="work-fh">Reach out</h2>');
+    expect(html).toContain('<h2 class="work-fh">Reach out</h2>');
     expect(html).toContain('<span class="work-mark" aria-hidden="true">// </span>Have something to make? Pick one.');
     const call = html.indexOf(">Book a call</a>");
     const email = html.indexOf(">Email me</a>");

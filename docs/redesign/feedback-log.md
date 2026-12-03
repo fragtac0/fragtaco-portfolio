@@ -1550,3 +1550,11 @@ What was built (R80):
 - Ohshin's row in `docs/redesign/credits.md` now reads "Design inspiration" with ohshin.dev, Nina has a row, and the three rows for the removed facts are gone. `content/README.md` describes the new fields.
 
 Checks: typecheck, lint and the tests pass, with new tests for more than three links, no people, and a person with no photo. Not checked: the page by eye, whether the content now fits the card at 1440 by 900 without scrolling, the phone sizes, or the first-letter tile in a browser.
+
+After the build, both changes were looked at in Chromium and reviewed once (R80.1):
+
+- Seen at 1440 by 900, 375 and 320 wide: the Reach out block sits in one row on a wide screen and stacks on a phone, both buttons carry the mail link (the call button with the subject "Book a call"), and the orange pill reads clearly at the top. The credits card's content is 807 px tall where it was 1,011: both people show without scrolling at 1440 by 900, and only the two facts need a short scroll. On a phone the card scrolls as before.
+- The review's fixes. The mail link is drawn only when it is a `mailto:` or an `https:` address, so a bad value in the content can no longer become a script link on the two buttons. On screens under 760 px the orange pill is the size of the page's other pills (44 px tall, 13 px type); at its full size it ran past the column's line at 320 wide. A photo in the credits card has an empty alternative text, because the name is the heading right beside it and was read twice. List keys in the card carry their position, so two entries with the same name or address do not clash. A link whose scheme is written in capitals still opens in a new tab and says so. An unused id on the block's heading was removed.
+- Left as they are, from the same review: content objects do not refuse unknown keys, a Gmail address that routes after a `#` gets no subject (the site's own does not), and the credits card has no render test of its own.
+
+Checks: typecheck, lint and 2,190 tests pass. Not checked: Safari, a real phone, and Gmail opening with the subject filled in.

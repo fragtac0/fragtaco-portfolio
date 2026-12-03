@@ -311,6 +311,15 @@
   font-size: 14px;
   color: var(--ground);
 }
+/* on a phone the pill is the size of the others, so the breadcrumb beside it keeps its room */
+@media (max-width: 759.98px) {
+  .work-pill.work-pill-go {
+    gap: 8px;
+    height: 44px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+}
 .work-pill-arrow {
   display: inline-block;
   transition: transform 150ms var(--ease-panel);

@@ -20,7 +20,7 @@ export default function ReachOut({ title, line, links }: ReachOutProps) {
     <>
       <div className="work-col work-pad work-reach">
         <div className="work-reach-text">
-          <h2 id="work-reach" className="work-fh">
+          <h2 className="work-fh">
             {title}
           </h2>
           <p className="work-cmt">

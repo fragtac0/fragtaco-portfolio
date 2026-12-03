@@ -30,7 +30,7 @@ function CreditsPerson({ person }: { person: SiteCreditsPerson }) {
             src={picture}
             width={52}
             height={52}
-            alt={person.name}
+            alt=""
             decoding="async"
             onError={() => setBroken(true)}
           />
@@ -47,8 +47,8 @@ function CreditsPerson({ person }: { person: SiteCreditsPerson }) {
       <p className="cr-blurb">{person.blurb}</p>
       {person.links.length > 0 && (
         <div className="cr-links">
-          {person.links.map((link) => (
-            <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
+          {person.links.map((link, i) => (
+            <a key={`${i}-${link.url}`} href={link.url} target="_blank" rel="noopener noreferrer">
               <span>{creditLinkLabel(link.type)}</span>
               <span>{creditLinkValue(link)}</span>
             </a>
@@ -83,8 +83,8 @@ export default function CreditsCard({ credits, cardRef, mode, hot }: CreditsCard
         aria-hidden={!open}
         {...inertProps(!open)}
       >
-        {credits.people.map((person) => (
-          <CreditsPerson key={person.name} person={person} />
+        {credits.people.map((person, i) => (
+          <CreditsPerson key={`${i}-${person.name}`} person={person} />
         ))}
         <dl className="cr-facts">
           {credits.facts.map((fact) => (

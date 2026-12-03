@@ -58,9 +58,15 @@ export interface ReachOutLinks {
   email: string | null;
 }
 
+/** A mail link the page will draw: a `mailto:` or an `https:` address. Anything else (a `javascript:` address, for one) is not a mail link. */
+export function safeMail(mail: string | undefined): string | undefined {
+  return mail && /^(mailto:|https:\/\/)/i.test(mail) ? mail : undefined;
+}
+
 /** The two buttons' addresses. A button with no address is not drawn; with neither, the whole block is not. */
 export function reachOutLinks(callUrl: string | undefined, mail: string | undefined): ReachOutLinks {
-  return { call: bookCallHref(callUrl, mail), email: mail ? mail : null };
+  const safe = safeMail(mail);
+  return { call: bookCallHref(callUrl, safe), email: safe ?? null };
 }
 
 /** The accessible name of a button: its words, plus "opens in a new tab" when the link leaves in a new tab (a mailto: link does not). */
