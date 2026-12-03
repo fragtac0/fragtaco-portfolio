@@ -9,7 +9,7 @@
   --t-micro: 12px; /* key hints, the artist line of the caption */
   --t-meta: 13px; /* labels, counts, pills, hints, the cue, list rows */
   --t-body: 15px; /* all running text: cards, block copy, notes */
-  --t-lead: 18px; /* the small name, the credits blurb */
+  --t-lead: 18px; /* the small name */
   --t-title: clamp(24px, 2.4vw, 38px); /* layer titles */
   --t-display: clamp(40px, 3.6vw, 56px); /* block titles */
   --t-hero: clamp(46px, 4vw, 80px); /* card headings */

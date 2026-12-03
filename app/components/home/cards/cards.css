@@ -135,17 +135,9 @@ html.cards-open {
   white-space: nowrap;
 }
 .home-hero .pill:focus-visible,
-.home-hero .links a:focus-visible {
+.home-hero .cr-links a:focus-visible {
   outline: 2px solid var(--cream);
   outline-offset: 2px;
-}
-.home-hero .placeholder {
-  border: 1px dashed rgba(217, 164, 65, 0.45);
-  border-radius: 14px;
-  padding: 14px 16px;
-  color: rgba(217, 164, 65, 0.9);
-  font-size: var(--t-meta);
-  line-height: 1.75;
 }
 /* the intro card: the photo fills a full-height column on the left, the words scroll on the right */
 .home-hero .intro-body {
@@ -203,78 +195,100 @@ html.cards-open {
   font-size: var(--t-micro);
   color: var(--ink-3);
 }
+/* the credits card: each person is a compact entry (photo, name, role, paragraph, links), a hairline between them, and the
+   facts last in smaller, dimmer type */
+.home-hero .cr-person + .cr-person,
+.home-hero .cr-facts {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
 .home-hero .cr-head {
   display: flex;
-  gap: 16px;
+  gap: 12px;
   align-items: center;
-  margin-bottom: 18px;
+  margin-bottom: 10px;
 }
 .home-hero .cr-ph {
-  width: clamp(86px, 6vw, 110px);
-  aspect-ratio: 1;
+  display: block;
+  width: 52px;
+  height: 52px;
   flex: none;
-  border-radius: 22px 10px 22px 10px;
-  background: var(--surface-1) center / cover;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+  border-radius: 12px 6px 12px 6px; /* the old photo's shape (22 / 10) at half its size */
+  background: var(--surface-1);
+  object-fit: cover;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+}
+.home-hero .cr-tile {
+  background: var(--surface-2);
+  font: 900 22px/52px Doto, monospace;
+  text-align: center;
+  color: var(--cream);
 }
 .home-hero .cr-head > div {
   min-width: 0;
 }
-.home-hero .cr-head .display {
-  font-size: clamp(28px, 2.5vw, 46px);
+.home-hero .cr-name {
+  font-size: 22px;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .home-hero .cr-role {
-  font-size: var(--t-meta);
-  color: var(--ink-2);
-  margin-top: 9px;
+  font-size: var(--t-micro);
+  color: var(--ink-3);
+  margin-top: 6px;
 }
 .home-hero .cr-blurb {
-  font-family: "Space Mono", monospace;
-  font-style: italic;
-  font-size: var(--t-lead);
-  line-height: 1.6;
-  color: var(--ink-1);
-  margin: 0 0 16px;
-}
-.home-hero .dl {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 9px 18px;
-  margin: 20px 0 0;
   font-size: var(--t-meta);
+  line-height: 1.55;
+  color: var(--ink-1);
+  margin: 0;
 }
-.home-hero .dl-row {
-  display: contents;
+.home-hero .cr-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 8px;
 }
-.home-hero .dl dt {
+.home-hero .cr-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: var(--t-micro);
+}
+.home-hero .cr-links a span:first-child {
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--ink-rgb) / 0.3);
+  text-underline-offset: 3px;
+}
+.home-hero .cr-links a span:last-child {
   color: var(--ink-3);
 }
-.home-hero .dl dd {
-  margin: 0;
-  color: var(--ink-1);
+.home-hero .cr-links a:hover span:first-child {
+  text-decoration-color: currentColor;
 }
-.home-hero .links {
+.home-hero .cr-facts {
   display: grid;
   gap: 8px;
-  margin-top: 20px;
+  margin-bottom: 0;
+  font-size: 11px;
+  line-height: 1.5;
 }
-.home-hero .links a {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  outline: 1px solid rgba(253, 252, 230, 0.14);
-  text-decoration: none;
-  font-size: var(--t-meta);
-  transition: background 0.3s;
+.home-hero .cr-fact {
+  display: grid;
+  gap: 1px;
 }
-.home-hero .links a span:last-child {
+.home-hero .cr-facts dt {
+  color: var(--ink-2);
+}
+.home-hero .cr-facts dd {
+  margin: 0;
   color: var(--ink-3);
-}
-.home-hero .links a:hover {
-  background: rgba(253, 252, 230, 0.06);
 }
 
 /* reduced motion: a card opens in place with a fade (home-fade in tokens.css) and closes with one: it holds its open pose

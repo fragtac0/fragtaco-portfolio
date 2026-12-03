@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { WorkVideo } from "../../types";
+import { contrast } from "../../styles/contrast";
 import FeaturedGrid from "./featured-grid";
 import { ConceptLine, Marker } from "./marks";
 import { ShortCell, VideoCell } from "./work-cells";
@@ -64,16 +65,24 @@ describe("the accent in the stylesheet", () => {
   const css = readFileSync(new URL("./work.css", import.meta.url), "utf8");
   const uses = [...css.matchAll(/var\(--accent\)/g)].length;
 
-  it("is used in exactly five places: the plus marks, the changing designation, the comment markers, and the channel tag on hover and on focus", () => {
-    expect(uses).toBe(5);
+  it("is used in exactly six places: the plus marks, the changing designation, the comment markers, the My experience pill, and the channel tag on hover and on focus", () => {
+    expect(uses).toBe(6);
     const rules = [...css.matchAll(/([^{}]+)\{([^{}]*var\(--accent\)[^{}]*)\}/g)].map((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, "").trim());
     expect(rules).toEqual([
       ".work-x::before,\n.work-x::after",
       ".work-hey-chg",
       ".work-mark",
+      ".work-pill.work-pill-go,\n.work-pill.work-pill-go:hover",
       ".work-page a.work-vid:not(.work-reel):focus-visible .work-tags",
       ".work-page a.work-vid:not(.work-reel):hover .work-tags",
     ]);
+  });
+
+  it("puts the ground's dark on the My experience pill at more than 4.5 to 1", () => {
+    const tokens = readFileSync(new URL("../../styles/tokens.css", import.meta.url), "utf8");
+    const token = (name: string) => new RegExp(`${name}:\\s*(#[0-9a-f]{6});`, "i").exec(tokens)?.[1] as string;
+    expect(contrast(token("--ground"), token("--accent"))).toBeGreaterThan(4.5);
+    expect(css).toMatch(/\.work-pill\.work-pill-go\s*\{[^}]*color: var\(--ground\);/);
   });
 
   it("never writes the orange as a colour of its own", () => {

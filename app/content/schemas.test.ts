@@ -5,6 +5,8 @@ import {
   BooksSectionSchema,
   BrainFactSchema,
   BrainSchema,
+  CreditsPersonSchema,
+  CreditsSchema,
   HeroPaintingSchema,
   HeroPaintingsSchema,
   HomeContentSchema,
@@ -96,6 +98,28 @@ describe("home.json", () => {
     );
   });
 
+  it("credits Ohshin and Nina as design inspiration, Nina with no photo and only her site", () => {
+    const { people } = HomeContentSchema.parse(raw).credits;
+    expect(people.map((p) => [p.name, p.role])).toEqual([
+      ["Ohshin Bhat", "Design inspiration"],
+      ["Nina", "Design inspiration"],
+    ]);
+    expect(people[0]?.links.map((l) => l.url)).toEqual([
+      "https://ohshin.dev/",
+      "https://github.com/ohshinbhat",
+      "https://x.com/ohshinbhat",
+    ]);
+    expect(people[1]?.image).toBeUndefined();
+    expect(people[1]?.links.map((l) => l.url)).toEqual(["https://niinale.com/"]);
+  });
+
+  it("points the credits photo at a file that is in public/", () => {
+    const { people } = HomeContentSchema.parse(raw).credits;
+    for (const person of people) {
+      if (person.image) expect(existsSync(path.join(process.cwd(), "public", person.image)), person.name).toBe(true);
+    }
+  });
+
   it("points the badge at a file that is in public/", () => {
     const home = HomeContentSchema.parse(raw);
     expect(existsSync(path.join(process.cwd(), "public", home.brain.rank.image ?? "missing"))).toBe(true);
@@ -131,6 +155,41 @@ describe("BrainFactSchema", () => {
   it("needs both facts on the brain", () => {
     expect(BrainSchema.safeParse({ rank: fact, cat: fact }).success).toBe(true);
     expect(BrainSchema.safeParse({ rank: fact }).success).toBe(false);
+  });
+});
+
+describe("CreditsSchema", () => {
+  const link = { type: "website" as const, url: "https://example.com/" };
+  const person = { name: "Nina", role: "Design inspiration", blurb: "A paragraph.", links: [link] };
+  const facts = [{ label: "Paintings", value: "Public domain" }];
+
+  it("accepts a person with no image, and one with a picture under public/", () => {
+    expect(CreditsPersonSchema.safeParse(person).success).toBe(true);
+    expect(CreditsPersonSchema.safeParse({ ...person, image: "/portraits/ohshin.jpg" }).success).toBe(true);
+    expect(CreditsSchema.safeParse({ people: [person], facts }).success).toBe(true);
+  });
+
+  it("rejects a person with more than three links, and accepts none to three", () => {
+    expect(CreditsPersonSchema.safeParse({ ...person, links: [link, link, link, link] }).success).toBe(false);
+    expect(CreditsPersonSchema.safeParse({ ...person, links: [link, link, link] }).success).toBe(true);
+    expect(CreditsPersonSchema.safeParse({ ...person, links: [] }).success).toBe(true);
+  });
+
+  it("rejects a picture that is not a path to an image file", () => {
+    for (const image of ["", "ohshin.jpg", "https://example.com/a.jpg", "/portraits/ohshin"]) {
+      expect(CreditsPersonSchema.safeParse({ ...person, image }).success, image).toBe(false);
+    }
+  });
+
+  it("needs between one and four people", () => {
+    expect(CreditsSchema.safeParse({ people: [], facts }).success).toBe(false);
+    expect(CreditsSchema.safeParse({ people: [person, person, person, person], facts }).success).toBe(true);
+    expect(CreditsSchema.safeParse({ people: [person, person, person, person, person], facts }).success).toBe(false);
+  });
+
+  it("has no placeholder note any more", () => {
+    expect("note" in CreditsSchema.shape).toBe(false);
+    expect("note" in CreditsPersonSchema.shape).toBe(false);
   });
 });
 

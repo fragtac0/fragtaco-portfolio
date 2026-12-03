@@ -1520,3 +1520,41 @@ His words: "also in vercel, delete the deployments which are no longer needed / 
 - The README: rewritten in his voice, about fifty lines: who he is, what he does, five videos with their views, who he has worked with, where to find him, and two links for the rest. What it said before is kept whole in `docs/development.md`.
 - The README's opening (R78.2): he sent his own words for it, used as written: "I'm Aditya Bhoir. Most of the internet knows me as FragTaco. I am a freelance creative strategist from Mumbai. The site brings together who I am, what I have worked on, and how to reach me." They replace the opening that called him a video editor with six years of cutting. The site itself and the repository's description still say "video editor"; they were left as they are until he says otherwise.
 
+## A way to reach out, and the way to My experience (2 December 2026, night)
+
+His words, with a picture of another site's large "Reach out" section with three cards: "at the end of work / I want a section like this but very minimal / only two button / book a call / email me / also my expreience button should be orange and slightly prominent to guide people theree".
+
+He was asked how the section should look, and answered: "similar style to work page - not copy this". For Book a call he chose "Build it, link later". For the experience button he chose "Solid orange pill".
+
+What was built (R79):
+
+- The closing block: under the "Worked with" row and a hairline, a "Reach out" heading in the same style as "Featured work", one comment line under it ("Have something to make? Pick one.", with the page's orange comment marker), and two buttons on the right, stacked under the words on a phone. No cards, no new colours. "Book a call" is the filled one (cream with the dark ground on it) and "Email me" is the page's outline pill. Both are at least 44 px tall, keep the page's focus ring, change only their colour on hover and do not move.
+- Where they go: "Email me" opens the same Mail link as the dock. "Book a call" opens a booking link when the content has one; it has none yet, so for now it opens the Mail link with the subject "Book a call". The booking link is one optional field, `reachOut.callUrl` in `work.json` (https only), which also holds the block's heading and line. With no Mail link only a booking link button shows, and with neither the block is left out.
+- The old "Reach out" pill in the clients' row is removed, so the list of names stands alone.
+- The "My experience" button is now a solid orange pill with the dark ground's colour on it (5.7 to 1), a step larger than the other pills, with a small ">" after the label. On hover or focus the ">" moves 2 px and nothing else changes; with reduced motion it does not move. The orange now appears in six places, and the test that counts them was changed on purpose.
+
+Checks: typecheck, lint and the tests pass. Not checked: the page by eye, the buttons on a phone, the Gmail window opening with the subject filled in, and the arrow in a real browser.
+
+## The credits card (2 December 2026, night)
+
+His words: "also make the credits section smaller / give credits to both ohshin and nina / ohshin's new website is ohshin.dev".
+
+He was asked how it should get smaller, and answered: "Keep Photo, a nice pragrah to each of them, their socials as well, 3 at most". He was asked how Nina's credit should read, and answered: "both are design inspiration".
+
+What was built (R80):
+
+- The card holds two people and then two small facts. `credits` in `home.json` is now `people` (one to four, each with a name, a role, a paragraph, an optional photo and up to three links) and `facts`. The placeholder note (the dashed box) is gone from the content, the types and the styles, and the Framework, Styling and Type rows are gone. The Paintings and Trademarks rows are unchanged, and the Riot Games notice is word for word as before.
+- Each person is a compact entry: a 52 px square photo with the old photo's rounded corners at half their size, the name on one line in the dot matrix face at 22 px (the old heading was two lines at 28 to 46 px), the role as a small 12 px label, the paragraph as 13 px body text instead of the large italic lead, and the links in one row that wraps only when it has to. Each link is at least 28 px tall. A hairline separates the two people and sets off the facts, which are last, at 11 px and dimmer than the people.
+- Ohshin's entry reads "Design inspiration", links to ohshin.dev, his GitHub and his X, and keeps his photo. Nina's entry reads "Design inspiration" and links to niinale.com. It has no photo because none was supplied, so it shows a tile of the same size with her first letter. The tile is also what any entry shows when its photo is missing or fails to load, as the brain's facts do. Her site shows no social links, so only the site is linked. Both paragraphs were written for him and are his to change.
+- The card's height was left alone: it keeps the shared size of the cards, so a card that needs less room simply ends early and the slide in and out and the rail are untouched. On a phone the card still scrolls when its content needs more room.
+- Ohshin's row in `docs/redesign/credits.md` now reads "Design inspiration" with ohshin.dev, Nina has a row, and the three rows for the removed facts are gone. `content/README.md` describes the new fields.
+
+Checks: typecheck, lint and the tests pass, with new tests for more than three links, no people, and a person with no photo. Not checked: the page by eye, whether the content now fits the card at 1440 by 900 without scrolling, the phone sizes, or the first-letter tile in a browser.
+
+After the build, both changes were looked at in Chromium and reviewed once (R80.1):
+
+- Seen at 1440 by 900, 375 and 320 wide: the Reach out block sits in one row on a wide screen and stacks on a phone, both buttons carry the mail link (the call button with the subject "Book a call"), and the orange pill reads clearly at the top. The credits card's content is 807 px tall where it was 1,011: both people show without scrolling at 1440 by 900, and only the two facts need a short scroll. On a phone the card scrolls as before.
+- The review's fixes. The mail link is drawn only when it is a `mailto:` or an `https:` address, so a bad value in the content can no longer become a script link on the two buttons. On screens under 760 px the orange pill is the size of the page's other pills (44 px tall, 13 px type); at its full size it ran past the column's line at 320 wide. A photo in the credits card has an empty alternative text, because the name is the heading right beside it and was read twice. List keys in the card carry their position, so two entries with the same name or address do not clash. A link whose scheme is written in capitals still opens in a new tab and says so. An unused id on the block's heading was removed.
+- Left as they are, from the same review: content objects do not refuse unknown keys, a Gmail address that routes after a `#` gets no subject (the site's own does not), and the credits card has no render test of its own.
+
+Checks: typecheck, lint and 2,190 tests pass. Not checked: Safari, a real phone, and Gmail opening with the subject filled in.

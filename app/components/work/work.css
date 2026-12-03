@@ -288,6 +288,50 @@
   outline: 2px solid var(--cream);
   outline-offset: 2px;
 }
+/* "Book a call": the filled pill, the cream with the ground's dark on it. Only its colours change, so it is the same box as the outline one. */
+.work-pill.work-pill-solid {
+  background: var(--cream);
+  outline-color: var(--cream);
+  color: var(--ground);
+}
+.work-pill.work-pill-solid:hover {
+  background: var(--ink-1);
+}
+/* "My experience": the one orange pill, a step bigger than the others to lead the eye there, with the ground's dark on the orange
+   (5.7 to 1; work-marks.test.ts keeps it above 4.5). Its hover keeps the orange: only its arrow moves. */
+.work-pill.work-pill-go,
+.work-pill.work-pill-go:hover {
+  background: var(--accent);
+}
+.work-pill.work-pill-go {
+  gap: 10px;
+  height: 48px;
+  padding: 0 22px;
+  outline: 0;
+  font-size: 14px;
+  color: var(--ground);
+}
+/* on a phone the pill is the size of the others, so the breadcrumb beside it keeps its room */
+@media (max-width: 759.98px) {
+  .work-pill.work-pill-go {
+    gap: 8px;
+    height: 44px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+}
+.work-pill-arrow {
+  display: inline-block;
+  transition: transform 150ms var(--ease-panel);
+}
+.work-pill-go:focus-visible .work-pill-arrow {
+  transform: translateX(2px);
+}
+@media (hover: hover) {
+  .work-pill-go:hover .work-pill-arrow {
+    transform: translateX(2px);
+  }
+}
 
 /* the grids. Space is one rule: 20px from the column's line to the first picture, 20px between neighbouring pictures, 20px from the
    last picture to the column's line. A cell has 10px beside a neighbour and 20px on a side that touches the column (the cell says
@@ -544,16 +588,10 @@ a.work-vid:focus-visible .work-pic {
   outline: none;
 }
 
-/* the closing row */
+/* the closing row: the clients alone */
 .work-last {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start; /* the pill lines up with the first row of tags */
-  justify-content: space-between;
-  gap: 8px 24px;
-}
-.work-last > .work-pill {
-  margin-left: auto; /* on its own line when the names fill the row: still at the right */
+  align-items: flex-start;
 }
 /* the clients: bracket tags that wrap as whole tags, with the same gaps in every row (the tags are 44px tall, so a row is as tall as its tags) */
 .work-clients {
@@ -588,6 +626,25 @@ a.work-client:hover {
   color: var(--cream);
 }
 
+/* the reach out block: the words on the left, the two buttons on the right, under the words when the row is too narrow for both */
+.work-pad.work-reach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 24px;
+  padding-block: 32px;
+}
+.work-reach-text {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.work-reach-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 @media (max-width: 1099.98px) {
   .work-grid {
     grid-template-columns: var(--t1);
@@ -617,5 +674,9 @@ a.work-client:hover {
   .work-page *::after {
     transition: none !important;
     animation: none !important;
+  }
+  .work-pill-go:hover .work-pill-arrow,
+  .work-pill-go:focus-visible .work-pill-arrow {
+    transform: none;
   }
 }
