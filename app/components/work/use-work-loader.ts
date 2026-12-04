@@ -36,11 +36,12 @@ function holdTab(): () => void {
  * script's clock `__introT0`, whether html.intro is present) and does one of three things (startWorkLoader):
  * - join: the head script ran and the page is still locked. It makes the opening's canvas at once (work-glass.ts). When the cover's animations have
  *   reached WORK_LOADER.open (and the fonts are loaded, so the logo in characters can be drawn behind the cover, but never more than
- *   WORK_LOADER.readyMaxWait past that on the head script's clock: workCueDue) the black opens from the centre with home's glass edge, the solid
- *   logo flies up into the page's logo and dissolves into it (work-logo-travel.ts), and when the opening is over it takes html.intro off and marks
- *   the loader seen (the flag home reads, so neither page plays it again in this tab session). Where the canvas cannot be had, has no first
- *   frame, or the opening could no longer end inside the lock bound (workOpenFits), the black fades out instead at WORK_LOADER.lift
- *   (workLiftPlan). The Tab key is held meanwhile.
+ *   WORK_LOADER.readyMaxWait past that on the head script's clock: workCueDue) the black opens from the centre with home's glass edge. When it
+ *   is open the solid logo drifts slowly up to the page's logo (work-logo-travel.ts), and as it all but arrives `intro-landed` starts a soft
+ *   wipe, top to bottom, from the solid logo to the logo in characters (work-loader.css). When that is done (3.8 s after the opening started) it
+ *   takes html.intro off and marks the loader seen (the flag home reads, so neither page plays it again in this tab session). Where the canvas
+ *   cannot be had, has no first frame, or the opening could no longer end inside the lock bound (workOpenFits), the black fades out instead at
+ *   WORK_LOADER.lift (workLiftPlan). The Tab key is held meanwhile.
  * - late: the failsafe already took the class off, the lock bound (WORK_LOCK_MS) has passed, or the head script never ran (a client-side arrival
  *   from another page, which has nothing to play). The classes are gone and the loader is marked seen.
  * - skip: seen, reduced motion or a deep link. The classes are gone and nothing else.

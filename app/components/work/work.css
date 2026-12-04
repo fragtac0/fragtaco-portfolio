@@ -3,7 +3,8 @@
  * whole page and across the whole width between sections, with a small plus where they cross. Fonts and colours are
  * the home page's (tokens.css; Doto, IBM Plex Mono, Space Mono). The page is light on purpose: no backdrop-filter, no
  * mix-blend-mode, no CSS mask, no WebGL and nothing driven by scrolling; what moves does so by opacity, transform and
- * colour, and only because the reader did something or it is the logo's one small animation (round 8 spec).
+ * colour, and only because the reader did something or it is the logo's one small animation (round 8 spec). The first-visit loader's wipe
+ * (work-loader.css) is the one mask, plays once, and the logo's edge layer below is a still svg filter, shown on small screens only.
  */
 
 .work-page {
@@ -32,6 +33,8 @@
 @media (max-width: 759.98px) {
   .work-page {
     --col: calc(100vw - 32px);
+    /* on a phone the logo takes the column's whole width (its box keeps the logo's proportions), so the characters have the most room there is */
+    --logo-w: var(--col);
   }
 }
 
@@ -203,6 +206,25 @@
 }
 .work-logo svg {
   fill: var(--cream);
+}
+/*
+ * The edge layer (logo-art.tsx), under the canvas: the logo's drawing as a faint cream fill with a crisp cream outline just outside the letters, so
+ * that where the grid of characters is too coarse to carry the letterforms (the cells are never narrower than 3 px, so below a 528 px logo, a
+ * viewport under 1056 px, the grid has fewer than its designed 176 columns) the shapes can still be read. It is not there above that, where the
+ * logo looks as it always did, and not before the characters are drawn (the script sets data-drawn on the box then): not on the server's empty box,
+ * not while the face is awaited, not when the solid logo stands in. It has the canvas's own 200 ms fade-in on a hard load (inline, from the script).
+ */
+.work-logo .work-logo-edge {
+  display: none;
+}
+@media (max-width: 1055.98px) {
+  .work-logo[data-drawn] .work-logo-edge {
+    display: block;
+  }
+}
+.work-logo .edge-flood {
+  flood-color: var(--cream);
+  flood-opacity: 0.6;
 }
 
 .work-plate {

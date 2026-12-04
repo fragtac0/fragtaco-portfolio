@@ -9,8 +9,8 @@ export type Rect = { left: number; top: number; width: number; height: number };
 /** What to apply to the solid logo, with its transform-origin at its centre: first the shift of its centre, then the scale about it. */
 export type Flight = { dx: number; dy: number; scale: number };
 
-/** The curve of the flight: home's `--ease` (the cover's own, in work-loader.css, which the css test keeps equal to this). */
-export const FLIGHT_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+/** The curve of the flight: a gentle in-out drift (slow to set off, slow to arrive), not home's fast-out ease. The cover's `--ease` (home's, for the name and the logo's rise) is another curve. */
+export const FLIGHT_EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
 
 const usable = (r: Rect) => [r.left, r.top, r.width, r.height].every(Number.isFinite) && r.width > 0 && r.height > 0;
 

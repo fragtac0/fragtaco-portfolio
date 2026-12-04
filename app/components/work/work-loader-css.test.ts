@@ -80,10 +80,11 @@ describe("work-loader.css: every value it names exists on the work page", () => 
   it.each(used)("%s is set on :root or in the file", (name) => {
     expect(defined(name), name).toBe(true);
   });
-  it("its ease is the home page's, and the logo's flight (work-logo-travel.ts, which cannot read a custom property) uses the same curve", () => {
+  it("its ease is the home page's (the name's and the logo's rise); the logo's flight (work-logo-travel.ts) has a gentler in-out curve of its own, which is not in this file", () => {
     const homePage = /\.home-page\s*\{([^}]*)\}/.exec(strip(tokens))?.[1] ?? "";
     expect(prop(rule(work, ".work-loader"), "--ease")).toBe(prop(homePage.replace(/\s+/g, " ").trim(), "--ease"));
-    expect(prop(rule(work, ".work-loader"), "--ease")).toBe(FLIGHT_EASE);
+    expect(prop(rule(work, ".work-loader"), "--ease")).not.toBe(FLIGHT_EASE);
+    expect(work).not.toContain(FLIGHT_EASE);
   });
 });
 
@@ -189,10 +190,19 @@ describe("work-loader.css: the cover", () => {
     // and home's are all scoped to the hero, so none can reach /work
     for (const selector of home.match(/html\.intro-timeout[^{]*/g) ?? []) expect(selector).toContain(".home-hero");
   });
-  it("switches every animation off under reduced motion, belt and braces", () => {
-    expect(work).toMatch(
-      /@media \(prefers-reduced-motion: reduce\) \{[^@]*html\.intro \.work-loader \.name-big,[^@]*html\.intro \.work-loader \.name-big span,[^@]*html\.intro \.work-loader \.logo \.gw,[^@]*html\.intro \.work-loader \.logo \.gl \{\s*animation: none !important;/,
-    );
+  it("switches every animation off under reduced motion, belt and braces (the wipes too)", () => {
+    const block = /@media \(prefers-reduced-motion: reduce\) \{([^@]*)\}\s*(?=@|$)/.exec(work)?.[1] ?? "";
+    expect(block).toMatch(/\{\s*animation: none !important;/);
+    for (const selector of [
+      "html.intro .work-loader .name-big",
+      "html.intro .work-loader .name-big span",
+      "html.intro .work-loader .logo .gw",
+      "html.intro .work-loader .logo .gl",
+      "html.intro.intro-landed .work-logo",
+      "html.intro.intro-landed .work-loader .logo",
+    ]) {
+      expect(block, selector).toContain(`${selector}`);
+    }
   });
 });
 
@@ -231,23 +241,20 @@ describe("work-loader.css: the opening's canvas", () => {
 });
 
 describe("work-loader.css: the page's own logo while the solid one is on screen", () => {
-  // every rule that names the page's logo box, as [selector, declarations]
-  const rules = Array.from(work.matchAll(/([^{}]*\.work-logo[^{}]*)\{([^}]*)\}/g), (m) => [m[1].replace(/\s+/g, " ").trim(), m[2].replace(/\s+/g, " ").trim()] as const);
-  it("has the two rules, and every one of them hangs off html.intro (so when the failsafe takes intro off, the page's logo is simply there)", () => {
-    expect(rules.map(([selector]) => selector)).toEqual(["html.intro:not(.intro-landed) .work-logo", "html.intro .work-logo"]);
-    for (const [selector] of rules) expect(selector.startsWith("html.intro"), selector).toBe(true);
-  });
-  it("hides the box until the solid logo has landed, and lets it fade in over the dissolve's length", () => {
+  it("is hidden until the solid logo has landed (intro-landed), by opacity alone, and every rule that names the box hangs off html.intro (so when the failsafe takes intro off, it is simply there)", () => {
     expect(prop(rule(work, "html.intro:not(.intro-landed) .work-logo"), "opacity")).toBe("0");
-    expect(prop(rule(work, "html.intro .work-logo"), "transition")).toBe(`opacity ${WORK_LOADER.dissolveMs}ms ease`);
+    expect(rule(work, "html.intro:not(.intro-landed) .work-logo").split(";").filter(Boolean)).toHaveLength(1);
+    const selectors = Array.from(work.matchAll(/([^{}]*\.work-logo[^{}]*)\{/g), (m) => m[1].replace(/\s+/g, " ").trim());
+    expect(selectors.length).toBeGreaterThan(0);
+    for (const selector of selectors) expect(selector.startsWith("html.intro"), selector).toBe(true);
   });
-  it("names no other property of the box (it only fades; its size and place are the page's, where the solid logo lands)", () => {
-    expect(rules[0][1].split(";").filter(Boolean)).toHaveLength(1);
-    expect(rules[1][1].split(";").filter(Boolean)).toHaveLength(1);
+  it("has no opacity transition on the box any more: the wipe brings the logo in, not a fade", () => {
+    expect(work).not.toMatch(/\.work-logo\s*\{[^}]*transition/);
+    expect(work).not.toMatch(/html\.intro \.work-logo/);
   });
   it("hides the box, not its canvas: the canvas has its own inline fade-in on a hard load, and nothing else on the page sets the box's opacity", () => {
     expect(work).not.toMatch(/\.work-logo canvas/);
-    expect(workCss).not.toMatch(/\.work-logo[^{]*\{[^}]*opacity/);
+    expect(workCss).not.toMatch(/\.work-logo[^{]*\{[^}]*(?<![-\w])opacity:/);
     expect(logoArtTsx).toContain("art.style.opacity");
     expect(logoArtTsx).not.toMatch(/host\.style|box\.current\.style/);
   });
@@ -257,5 +264,116 @@ describe("work-loader.css: the page's own logo while the solid one is on screen"
   });
   it("is in the same file as the cover, so it is loaded when the cover is (a first visit to /work)", () => {
     expect(loaderTsx).toContain('import "./work-loader.css";');
+  });
+});
+
+describe("work-loader.css: the soft wipe from the solid logo to the page's logo", () => {
+  const PAGE = "html.intro.intro-landed .work-logo";
+  const SOLID = "html.intro.intro-landed .work-loader .logo";
+  const gradient = (decls: string) => /(?:^|[;\s])mask-image:\s*(linear-gradient\([^;]*\));/.exec(decls)?.[1] ?? "";
+  /** A gradient's stops as [colour, position%]. */
+  const stops = (g: string) =>
+    Array.from(g.matchAll(/(#000|transparent)\s+(\d+)(%?)/g), (m) => [m[1] as "#000" | "transparent", Number(m[2])] as const);
+
+  it("is started by the one class, intro-landed, on both: they are in step, and neither plays without html.intro", () => {
+    expect(rule(work, PAGE)).toContain("animation:");
+    expect(rule(work, SOLID)).toContain("animation:");
+    // each animation is named by its rule and its keyframes alone
+    expect(work.match(/work-logo-wipe-in/g)).toHaveLength(2);
+    expect(work.match(/work-solid-wipe-out/g)).toHaveLength(2);
+  });
+  it("is linear, and as long as WORK_LOADER.wipeMs, for both (and both end held: fill both, so the first frame is already masked)", () => {
+    for (const [selector, name] of [
+      [PAGE, "work-logo-wipe-in"],
+      [SOLID, "work-solid-wipe-out"],
+    ] as const) {
+      expect(prop(rule(work, selector), "animation"), selector).toBe(`${name} ${ms(WORK_LOADER.wipeMs)} linear both`);
+    }
+    expect(WORK_LOADER.wipeMs).toBe(800);
+  });
+  it("mirrors WORK_LOADER.wipeMs in the fallback too, and in nothing else of the page's logo", () => {
+    const fallback = /@supports not[^{]*\{([\s\S]*?\n\})\n/.exec(work)?.[1] ?? "";
+    expect(fallback.match(/\d+ms/g)).toEqual([ms(WORK_LOADER.wipeMs), ms(WORK_LOADER.wipeMs)]);
+    expect(work.match(/\b\d+ms linear both/g)).toHaveLength(4);
+    for (const t of work.match(/\b(\d+)ms linear both/g) ?? []) expect(t).toBe(`${ms(WORK_LOADER.wipeMs)} linear both`);
+  });
+  it("masks with a gradient three times the box's height, no repeat, with the -webkit- properties written too", () => {
+    for (const selector of [PAGE, SOLID]) {
+      const decls = rule(work, selector);
+      for (const [name, value] of [
+        ["mask-size", "100% 300%"],
+        ["mask-repeat", "no-repeat"],
+      ]) {
+        expect(prop(decls, name), `${selector} ${name}`).toBe(value);
+        expect(prop(decls, `-webkit-${name}`), `${selector} -webkit-${name}`).toBe(value);
+      }
+      expect(prop(decls, "-webkit-mask-image")).toBe(prop(decls, "mask-image"));
+    }
+  });
+  it("shows the page's logo by a black-to-clear gradient (black to 45%, clear from 55%) and hides the solid logo by its complement", () => {
+    expect(gradient(rule(work, PAGE))).toBe("linear-gradient(to bottom, #000 0, #000 45%, transparent 55%, transparent 100%)");
+    expect(gradient(rule(work, SOLID))).toBe("linear-gradient(to bottom, transparent 0, transparent 45%, #000 55%, #000 100%)");
+  });
+  it("has the two gradients complementary: the same stops, black and clear swapped, so the two alphas add up to one along the soft band", () => {
+    const a = stops(gradient(rule(work, PAGE)));
+    const b = stops(gradient(rule(work, SOLID)));
+    expect(a).toHaveLength(4);
+    expect(b.map(([, at]) => at)).toEqual(a.map(([, at]) => at));
+    expect(b.map(([colour]) => colour)).toEqual(a.map(([colour]) => (colour === "#000" ? "transparent" : "#000")));
+    // the band between 45% and 55% of a mask three boxes tall is 30% of the logo's height
+    const from = a[1][1];
+    const to = a[2][1];
+    expect(((to - from) / 100) * 3).toBeCloseTo(0.3, 6);
+  });
+  it("slides each from the window on the last third to the window on the first third, for both prefixes, so the line travels from the top down", () => {
+    for (const name of ["work-logo-wipe-in", "work-solid-wipe-out"]) {
+      const body = new RegExp(`@keyframes ${name} \\{\\s*from \\{([^}]*)\\}\\s*to \\{([^}]*)\\}`).exec(work);
+      expect(body, name).not.toBeNull();
+      const from = (body?.[1] ?? "").replace(/\s+/g, " ").trim();
+      const to = (body?.[2] ?? "").replace(/\s+/g, " ").trim();
+      for (const name2 of ["mask-position", "-webkit-mask-position"]) {
+        expect(prop(from, name2), `${name} from ${name2}`).toBe("0 100%");
+        expect(prop(to, name2), `${name} to ${name2}`).toBe("0 0%");
+      }
+    }
+  });
+  it("falls back, where masks are not supported, to a plain cross-fade by opacity under the same class", () => {
+    expect(work).toContain("@supports not ((mask-image: linear-gradient(#000, #000)) or (-webkit-mask-image: linear-gradient(#000, #000))) {");
+    expect(work).toMatch(/html\.intro\.intro-landed \.work-logo \{\s*animation: work-logo-fade-in 800ms linear both;/);
+    expect(work).toMatch(/html\.intro\.intro-landed \.work-loader \.logo \{\s*animation: work-solid-fade-out 800ms linear both;/);
+    expect(work).toMatch(/@keyframes work-logo-fade-in \{\s*from \{\s*opacity: 0;\s*\}\s*to \{\s*opacity: 1;/);
+    expect(work).toMatch(/@keyframes work-solid-fade-out \{\s*from \{\s*opacity: 1;\s*\}\s*to \{\s*opacity: 0;/);
+    // the fallback comes after the masked rules, at the same specificity, so it wins where it applies
+    expect(work.indexOf("@supports not")).toBeGreaterThan(work.indexOf(`${PAGE} {`));
+  });
+  it("keeps the solid logo hidden when intro comes off while the cover fades out over the page, but only for a cover that opened (the plain fade's logo goes with the cover)", () => {
+    expect(prop(rule(work, "html:not(.intro) .work-loader.opening .logo"), "opacity")).toBe("0");
+    expect(work).not.toMatch(/html:not\(\.intro\) \.work-loader \.logo/);
+  });
+});
+
+describe("work-loader.css: the top block's lines wait for the logo", () => {
+  it("hides the 'I am a ...' line and the quiet line under it until intro-landed, by opacity alone (they keep their place)", () => {
+    expect(work).toMatch(/html\.intro:not\(\.intro-landed\) \.work-hey,\s*html\.intro:not\(\.intro-landed\) \.work-cmt \{\s*opacity: 0;\s*\}/);
+  });
+  it("brings them in over 600 ms by a transition declared under html.intro, so with no loader they are simply there", () => {
+    expect(work).toMatch(/html\.intro \.work-hey,\s*html\.intro \.work-cmt \{\s*transition: opacity 600ms ease;\s*\}/);
+  });
+  it("names classes the page uses", () => {
+    expect(read("./hey-line.tsx")).toContain('className="work-hey"');
+    expect(read("./work-page.tsx")).toContain('className="work-cmt"');
+  });
+  it("every rule that names them hangs off html.intro", () => {
+    const selectors = Array.from(work.matchAll(/([^{}]*\.work-(?:hey|cmt)\b[^{}]*)\{/g), (m) => m[1].replace(/\s+/g, " ").trim());
+    for (const selector of selectors.flatMap((s2) => s2.split(","))) expect(selector.trim().startsWith("html.intro"), selector).toBe(true);
+  });
+});
+
+describe("work-loader.css: the cover's mask is not in the plain fade", () => {
+  it("puts no mask on the cover or its logo at rest or under html.intro alone: only the intro-landed rules have one", () => {
+    for (const selector of [".work-loader", "html.intro .work-loader", ".work-loader .logo", "html:not(.intro) .work-loader.opening .logo"]) {
+      expect(rule(work, selector), selector).not.toContain("mask");
+    }
+    expect(rule(work, "html.intro:not(.intro-landed) .work-logo")).not.toContain("mask");
   });
 });

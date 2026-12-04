@@ -1631,3 +1631,74 @@ After the build it was reviewed once (R81.3), and these were fixed:
 Left as they are, and recorded: the opening's shader is compiled the moment the loader starts, which on a slow device could cost a frame or two during the name; a browser with only software graphics still gets the opening (home's painting behaves the same way); and resizing the window during the glide lands the solid logo slightly off for the last moment before it dissolves.
 
 Checks after the fixes: typecheck, lint and 2,425 tests pass, and the loader was looked at again in Chromium on the local server at 1440 by 900 (opening at about 2.9 seconds, the dissolve complete before the page unlocks at about 4.5). The late-script and cut-short cases are covered by tests, not seen in a browser.
+
+## Real shorts, and the work page's logo (4 December 2026, evening)
+
+His words, sent while the fixes above were being finished:
+
+"Links to Short Forms" (21 links, listed below) "Add these for short form"
+
+Under the seventh link: "(don't keep this and the one above side by side)"
+
+"Also for the logo
+can you move the logo up slightly slowly after the page reveal
+and then add a linear vertical reveal for the page when it finally bblends"
+
+"also fragtaco in ascii looks illegible on phones so we need to make the pattern borders proper"
+
+"also when fragtaco moves up in it's place, do a simple fade effect rather than a hard cut for a smooth transition"
+
+The links, in his order, with the share tracking after the question mark left off:
+
+1. instagram.com/reel/DfXC6IBOmiy
+2. instagram.com/reel/DcGh1SijcRN
+3. instagram.com/reel/DdBBp3eIiZ7
+4. instagram.com/reel/DWTqSygDSdS
+5. youtube.com/shorts/lRohArXMeJ8
+6. instagram.com/reel/DWY-H3pS-mB
+7. instagram.com/reel/DYXO8t0s-Ia (not beside the sixth)
+8. instagram.com/reel/DPoUQ0lDMad
+9. instagram.com/reel/DPWURCjDKlg
+10. instagram.com/reel/DAqenHOo0Xu
+11. instagram.com/reel/C-IKYTaS69Q
+12. youtube.com/shorts/s75uHy9C-Zg
+13. instagram.com/reel/DIRIzigSczh
+14. instagram.com/reel/DRugNdnDDUT
+15. instagram.com/reel/DIWb6Y1yAy5
+16. instagram.com/reel/C_afUweBetO
+17. instagram.com/reel/DNQkPcdyhZl
+18. instagram.com/reel/DKpOBwSyTvL
+19. youtube.com/shorts/s4VzS7wJTSo
+20. instagram.com/reel/DV_PbmpCNk-
+21. instagram.com/reel/DQySTIFDM_e
+
+He was asked four things before anything was built.
+
+- How the short tiles should look, since Instagram gives no picture a site can load for long (its picture links expire within days). Of text tiles, his own cover frames, and a mix, he chose "My own cover frames": he exports one still per short and sends them, and until they arrive the tiles are text tiles.
+- When the logo's move should start and how slow it should be. Of three, he chose "After the opening, slow": the black opens fully with the logo resting in the centre, then the logo drifts up over about 1.6 seconds.
+- Which blend he wanted when the solid logo becomes the logo in characters. He chose "Soft wipe, top to bottom": a soft-edged line travels down the logo over about 0.8 seconds, the characters above it and the solid logo below.
+- How the logo in characters should be made readable on phones. His answer, in his own words: "Fogure it out to just make sure that everyone can read it".
+
+### What was built (R82)
+
+**The shorts.** The 21 links are in `content/site/work.json` in his order, with one change: the seventh and eighth swap places, so the two Atique Kudchi reels sit two apart and are never beside or above each other at any column count the grid uses (9, 6 and 4). A test holds that. Each short is one link that opens in a new tab: a 9:16 tile, the client's name in brackets under it, then a title. Until his cover stills arrive the tile is plain with a small "IG" or "YT" mark in its corner. No picture was taken from Instagram or YouTube. A cover is a file under `public/work/shorts/` named after the short's id, and the tile shows it once the entry names it (`content/README.md` says how).
+
+Calls made here, his to change:
+
+- The titles are written from each reel's caption, since reels carry no title. He can reword any of them.
+- His own four reels are tagged "FragTaco".
+- Savaari and Atique Kudchi are new names. They are on their shorts but were not added to the "Worked with" list.
+
+**The logo's move.** The black opens with the logo resting in the centre. As the opening finishes (1.5 s in) the logo drifts up to its place over 1.6 s on an ease that starts and ends slowly. The glow round the logo fades out on the way up, so there is none left for the wipe to cut in a straight line.
+
+**The blend.** When the logo lands, a soft-edged line travels down it over 0.8 s. Above the line is the logo in characters, below it the solid logo, and the two add up to one whole logo at every moment, so nothing cuts or doubles. Browsers that cannot do the wipe cross-fade instead. The line under the logo ("I am a ...") and the comment line are hidden until the logo lands and fade in over 0.6 s, so the logo never travels over them.
+
+**The length.** The opening now runs 3.8 s after its cue, about 6.6 s from the first paint, and the page stays locked until the logo lands. The safety unlock moved to 8.3 s. If the script arrives too late for the full opening to fit (after about 4.4 s), the plain fade plays as before.
+
+**The logo in characters on phones and tablets.** Under 1056 px wide a thin cream outline of the logo's shape and a faint fill sit under the characters, so the word reads at any size even where the characters are too coarse to carry it. Under 760 px the logo also spans the full column (343 px on a 375 px phone, up from 280). The wide layout is unchanged.
+
+### What was checked, and what was not
+
+Checked in Chromium on the dev server at 1440 by 900, 900 by 1000 and 375 by 812: the opening, the drift, the wipe frozen at four points, the landing within a pixel of the page's own logo, the top lines fading in, the lock ending and the visit being remembered. No sideways scroll at any of the three. Typecheck and lint are clean and all 2,470 tests pass.
+
+Not checked: Safari, a real phone, a slow connection, a browser without WebGL, and the built site.

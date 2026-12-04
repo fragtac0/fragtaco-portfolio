@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { INTRO_KEY } from "../../lib/intro-session";
 import { LIFT_POLL_MS } from "../home/hero/loader-timeline";
 import { startWorkLoader, type Glass, type LogoTravel, type WorkLoaderEnv } from "./work-loader-run";
-import { WORK_LOADER, WORK_LOCK_MS } from "./work-loader-timeline";
+import { WORK_LOADER, WORK_LOCK_MS, WORK_SEQUENCE_MS } from "./work-loader-timeline";
 
 /** A fake browser: a clock, timers that run when the clock is moved, <html>'s classes, sessionStorage and the fonts. */
 function fake(opts: {
@@ -142,7 +142,7 @@ describe("startWorkLoader: join (the head script ran and the page is locked)", (
     expect(f.present.has("intro")).toBe(false);
     expect(f.store.get(INTRO_KEY)).toBe("1");
   });
-  it("lifts regardless 1.5 s past the nominal time when the fonts never come, and before the head script's failsafe (6.1 s)", async () => {
+  it("lifts regardless 1.5 s past the nominal time when the fonts never come, and before the head script's failsafe (8.3 s)", async () => {
     const f = fake({ ...playing, fonts: "pending" });
     startWorkLoader(f.env);
     await f.advance(WORK_LOADER.lift - 50 + WORK_LOADER.readyMaxWait - 1);
@@ -417,60 +417,113 @@ describe("startWorkLoader: the glass opening", () => {
     expect(o.held).toEqual(["hold"]);
     expect(o.f.store.size).toBe(0);
   });
-  it("sends the logo off 500 ms into the opening for 900 ms, and dissolves it, and lets the page's logo in, at 1300 ms", async () => {
+  it("sends the logo off 1500 ms into the opening, once the black is open, and not before; it is never faded by script when it flies", async () => {
     const o = opening();
-    await o.f.advance(WORK_LOADER.open - 50 + WORK_LOADER.openMs);
     const start = 100 + WORK_LOADER.open;
-    expect(o.l.log).toEqual([
-      { at: start + WORK_LOADER.logoAt, call: "fly", ms: WORK_LOADER.logoMs },
-      { at: start + WORK_LOADER.dissolveAt, call: "fade", ms: WORK_LOADER.dissolveMs },
-    ]);
-    expect(o.f.added).toEqual(["intro-landed"]);
+    await o.f.advance(start - 150 + WORK_LOADER.logoAt - 1);
+    expect(o.l.log).toEqual([]);
+    await o.f.advance(1);
+    expect(o.l.log).toEqual([{ at: start + WORK_LOADER.logoAt, call: "fly", ms: WORK_LOADER.logoMs }]);
+    await o.f.advance(WORK_SEQUENCE_MS);
+    expect(o.l.log.map((e) => e.call)).toEqual(["fly"]);
   });
-  it("lets the page's logo in at the same moment the solid one starts to fade, and not before", async () => {
+  it("lets the page's logo in (which starts both wipes in CSS) at 3000 ms, 100 ms before the glide's end, and not before", async () => {
     const o = opening();
     const start = 100 + WORK_LOADER.open;
-    await o.f.advance(start - 150 + WORK_LOADER.dissolveAt - 1);
+    await o.f.advance(start - 150 + WORK_LOADER.wipeAt - 1);
     expect(o.f.added).toEqual([]);
+    expect(o.f.present.has("intro-landed")).toBe(false);
     await o.f.advance(1);
     expect(o.f.added).toEqual(["intro-landed"]);
-  });
-  it("ends at the opening's end: intro, intro-timeout and intro-landed come off, marked seen, Tab let go, clock forgotten, canvas given back: 4.4 s in all", async () => {
-    const o = opening();
-    await o.f.advance(WORK_LOADER.open - 50 + WORK_LOADER.openMs - 1);
+    expect(o.f.env.now()).toBe(start + WORK_LOADER.logoAt + WORK_LOADER.logoMs - 100);
     expect(o.f.present.has("intro")).toBe(true);
-    expect(o.g.state.disposed).toBe(0);
+  });
+  it("ends 3.8 s after the opening starts, 6.6 s on the head script's clock: intro, intro-timeout and intro-landed come off, marked seen, Tab let go, clock forgotten, nothing left", async () => {
+    const o = opening({ classes: ["intro", "intro-timeout"] });
+    await o.f.advance(WORK_LOADER.open - 50 + WORK_SEQUENCE_MS - 1);
+    expect(o.f.present.has("intro")).toBe(true);
+    expect(o.f.present.has("intro-landed")).toBe(true);
+    expect(o.held).toEqual(["hold"]);
+    expect(o.f.store.size).toBe(0);
     await o.f.advance(1);
-    expect(o.f.env.now() - 100).toBe(4400);
-    expect(o.f.present.has("intro")).toBe(false);
-    expect(o.f.present.has("intro-landed")).toBe(false);
+    expect(onHead(o.f.env.now())).toBe(6600);
+    expect(o.f.present.size).toBe(0);
+    expect([...o.f.removed].sort()).toEqual(["intro", "intro-landed", "intro-timeout"]);
     expect(o.f.store.get(INTRO_KEY)).toBe("1");
     expect(o.f.win.__introT0).toBeUndefined();
     expect(o.held).toEqual(["hold", "release"]);
-    expect(o.g.state.disposed).toBe(1);
     expect(o.f.timers.size).toBe(0);
+    expect(o.l.log.map((e) => e.call)).toEqual(["fly"]);
+  });
+  it("does not end when the black has finished opening: the canvas is only given back (the cover stays transparent), and the logo's drift and the wipe go on", async () => {
+    const o = opening();
+    await o.f.advance(WORK_LOADER.open - 50 + 1000);
+    o.g.state.onEnd?.(true);
+    expect(o.g.state.disposed).toBe(1);
+    expect(o.f.present.has("intro")).toBe(true);
+    expect(o.held).toEqual(["hold"]);
+    expect(o.f.store.size).toBe(0);
+    expect(o.f.timers.size).toBeGreaterThan(0);
+    await o.f.advance(WORK_SEQUENCE_MS - 1000 - 1);
+    expect(o.f.present.has("intro")).toBe(true);
+    expect(o.l.log.map((e) => e.call)).toEqual(["fly"]);
+    expect(o.f.added).toEqual(["intro-landed"]);
+    await o.f.advance(1);
+    expect(o.f.present.has("intro")).toBe(false);
+    expect(o.g.state.disposed).toBe(1);
+    expect(o.f.writes).toEqual([INTRO_KEY]);
+  });
+  it("gives the canvas back anyway when its time is up and it has said nothing (it stopped drawing in a hidden tab), without ending the loader", async () => {
+    const o = opening();
+    await o.f.advance(WORK_LOADER.open - 50 + WORK_LOADER.openMs - 1);
+    expect(o.g.state.disposed).toBe(0);
+    await o.f.advance(1);
+    expect(o.g.state.disposed).toBe(1);
+    expect(o.f.present.has("intro")).toBe(true);
+    await o.f.advance(WORK_SEQUENCE_MS - WORK_LOADER.openMs);
+    expect(o.f.present.has("intro")).toBe(false);
+    expect(o.g.state.disposed).toBe(1);
+  });
+  it("whichever comes first gives the canvas back: its own report, then the timer does not give it back again", async () => {
+    const o = opening();
+    await o.f.advance(WORK_LOADER.open - 50 + WORK_LOADER.openMs - 20);
+    o.g.state.onEnd?.(true);
+    await o.f.advance(100);
+    expect(o.g.state.disposed).toBe(1);
   });
   it("removes intro-landed whenever it removes intro", async () => {
     const o = opening({ classes: ["intro", "intro-timeout"] });
-    await o.f.advance(WORK_LOADER.open - 50 + WORK_LOADER.openMs);
+    await o.f.advance(WORK_LOADER.open - 50 + WORK_SEQUENCE_MS);
     expect(o.f.added).toEqual(["intro-landed"]);
     expect([...o.f.removed].sort()).toEqual(["intro", "intro-landed", "intro-timeout"]);
     expect(o.f.present.size).toBe(0);
   });
-  it("does not fly the logo when the page's logo cannot be found: the solid one fades at its own cue and the page's logo is let in when that is done", async () => {
+  it("does not fly the logo when the page's logo cannot be found: the solid one fades at its own cue (300 ms), the page's logo is wiped in when that is done, and the loader ends when that wipe does, earlier", async () => {
     const o = opening({}, {}, false);
     const start = 100 + WORK_LOADER.open;
     await o.f.advance(start - 150 + WORK_LOADER.logoAt);
     expect(o.l.log).toEqual([
       { at: start + WORK_LOADER.logoAt, call: "fly", ms: WORK_LOADER.logoMs },
-      { at: start + WORK_LOADER.logoAt, call: "fade", ms: WORK_LOADER.dissolveMs },
+      { at: start + WORK_LOADER.logoAt, call: "fade", ms: WORK_LOADER.logoFadeMs },
     ]);
     expect(o.f.added).toEqual([]);
-    await o.f.advance(WORK_LOADER.dissolveMs);
+    await o.f.advance(WORK_LOADER.logoFadeMs - 1);
+    expect(o.f.added).toEqual([]);
+    await o.f.advance(1);
     expect(o.f.added).toEqual(["intro-landed"]);
-    await o.f.advance(WORK_LOADER.openMs);
+    const landed = o.f.env.now() - start;
+    expect(landed).toBe(WORK_LOADER.logoAt + WORK_LOADER.logoFadeMs);
+    await o.f.advance(WORK_LOADER.wipeMs - 1);
+    expect(o.f.present.has("intro")).toBe(true);
+    await o.f.advance(1);
     expect(o.f.present.has("intro")).toBe(false);
+    expect(o.f.env.now() - start).toBe(landed + WORK_LOADER.wipeMs);
+    expect(o.f.env.now() - start).toBeLessThan(WORK_SEQUENCE_MS);
+    expect(o.f.timers.size).toBe(0);
     expect(o.l.log.filter((e) => e.call === "fade")).toHaveLength(1);
+    await o.f.advance(WORK_SEQUENCE_MS);
+    expect(o.l.log.filter((e) => e.call === "fade")).toHaveLength(1);
+    expect(o.f.writes).toEqual([INTRO_KEY]);
   });
   it("gives up at the cue on a canvas that has no first frame (it is drawn as the canvas is made, or never): the canvas is given back at once and the plain fade lifts at 3.3 s", async () => {
     const o = opening({}, { ready: false });
@@ -526,10 +579,10 @@ describe("startWorkLoader: the glass opening", () => {
     await o.f.advance(LIFT_POLL_MS);
     expect(o.g.state.started).toHaveLength(1);
     const start = o.g.state.started[0].at;
-    await o.f.advance(WORK_LOADER.openMs);
-    expect(o.l.log.map((e) => e.at - start)).toEqual([WORK_LOADER.logoAt, WORK_LOADER.dissolveAt]);
+    await o.f.advance(WORK_SEQUENCE_MS);
+    expect(o.l.log.map((e) => e.at - start)).toEqual([WORK_LOADER.logoAt]);
     expect(o.f.present.has("intro")).toBe(false);
-    expect(o.f.env.now() - start).toBe(WORK_LOADER.openMs);
+    expect(o.f.env.now() - start).toBe(WORK_SEQUENCE_MS);
   });
   it("opens regardless 1.5 s past the cue when the fonts never come, and ends before the head script's failsafe", async () => {
     const o = opening({ fonts: "pending" });
@@ -537,7 +590,7 @@ describe("startWorkLoader: the glass opening", () => {
     expect(o.g.state.started).toEqual([]);
     await o.f.advance(LIFT_POLL_MS);
     expect(o.g.state.started).toHaveLength(1);
-    await o.f.advance(WORK_LOADER.openMs);
+    await o.f.advance(WORK_SEQUENCE_MS);
     expect(o.f.present.has("intro")).toBe(false);
     expect(onHead(o.f.env.now())).toBeLessThan(WORK_LOCK_MS);
   });
@@ -558,17 +611,8 @@ describe("startWorkLoader: the glass opening", () => {
       startWorkLoader({ ...f.env, glass: () => g.glass, logo: fakeLogo(f).logo, shown: () => 0 });
       await f.advance(WORK_LOCK_MS - 100 - 1 - 50);
       expect(f.present.has("intro"), JSON.stringify(glassOpts)).toBe(false);
+      expect(onHead(f.env.now()), JSON.stringify(glassOpts)).toBeLessThan(WORK_LOCK_MS - 100);
     }
-  });
-  it("ends the moment the canvas says it has finished (it can only be a few ms before the timer)", async () => {
-    const o = opening();
-    await o.f.advance(WORK_LOADER.open - 50 + 1000);
-    o.g.state.onEnd?.(true);
-    expect(o.f.present.has("intro")).toBe(false);
-    expect(o.f.timers.size).toBe(0);
-    expect(o.g.state.disposed).toBe(1);
-    await o.f.advance(5000);
-    expect(o.f.writes).toEqual([INTRO_KEY]);
   });
   it("ends at once when the canvas is lost on the way: nothing is left locked or on the screen", async () => {
     const o = opening();
@@ -578,8 +622,10 @@ describe("startWorkLoader: the glass opening", () => {
     expect(o.f.store.get(INTRO_KEY)).toBe("1");
     expect(o.held).toEqual(["hold", "release"]);
     expect(o.g.state.disposed).toBe(1);
-    await o.f.advance(5000);
-    expect(o.l.log.map((e) => e.call)).toEqual(["fly", "fade"]);
+    expect(o.f.timers.size).toBe(0);
+    await o.f.advance(10000);
+    expect(o.l.log.map((e) => e.call)).toEqual(["fade"]);
+    expect(o.f.added).toEqual([]);
   });
 });
 
@@ -587,11 +633,11 @@ describe("startWorkLoader: an opening cut short", () => {
   const start = 100 + WORK_LOADER.open;
   it("fades the solid logo out, mid-flight, when the canvas is lost on the way (the page's own logo shows from that moment)", async () => {
     const o = opening();
-    await o.f.advance(start - 150 + 700);
+    await o.f.advance(start - 150 + 2000);
     o.g.state.onEnd?.(false);
     expect(o.l.log).toEqual([
       { at: start + WORK_LOADER.logoAt, call: "fly", ms: WORK_LOADER.logoMs },
-      { at: start + 700, call: "fade", ms: WORK_LOADER.dissolveMs },
+      { at: start + 2000, call: "fade", ms: WORK_LOADER.logoFadeMs },
     ]);
     expect(o.f.added).toEqual([]);
   });
@@ -599,11 +645,21 @@ describe("startWorkLoader: an opening cut short", () => {
     const o = opening();
     await o.f.advance(start - 150 + 200);
     o.g.state.onEnd?.(false);
-    expect(o.l.log).toEqual([{ at: start + 200, call: "fade", ms: WORK_LOADER.dissolveMs }]);
+    expect(o.l.log).toEqual([{ at: start + 200, call: "fade", ms: WORK_LOADER.logoFadeMs }]);
   });
-  it("does not fade it a second time when the dissolve has already begun", async () => {
+  it("leaves it to the CSS once the wipe has begun (intro-landed is on): no fade by script, the classes come off at once", async () => {
     const o = opening();
-    await o.f.advance(start - 150 + WORK_LOADER.dissolveAt + 100);
+    await o.f.advance(start - 150 + WORK_LOADER.wipeAt + 200);
+    expect(o.f.added).toEqual(["intro-landed"]);
+    o.g.state.onEnd?.(false);
+    expect(o.l.log.map((e) => e.call)).toEqual(["fly"]);
+    expect(o.f.present.size).toBe(0);
+    await o.f.advance(5000);
+    expect(o.l.log.map((e) => e.call)).toEqual(["fly"]);
+  });
+  it("does not fade it a second time when it has already been told to (it could not fly, and faded at its own cue)", async () => {
+    const o = opening({}, {}, false);
+    await o.f.advance(start - 150 + WORK_LOADER.logoAt + 100);
     o.g.state.onEnd?.(false);
     expect(o.l.log.filter((e) => e.call === "fade")).toHaveLength(1);
     await o.f.advance(5000);
@@ -634,22 +690,47 @@ describe("startWorkLoader: the head script's failsafe gets there first", () => {
     f.present.delete("intro");
     f.present.add("intro-timeout");
   };
-  it("mid-opening: the run ends at its next step, Tab is let go, the canvas goes, the solid logo fades and intro-landed is never added without intro", async () => {
+  it("before the logo's cue: the run ends at the cue, Tab is let go, the canvas goes, the solid logo fades and intro-landed is never added without intro", async () => {
     const o = opening();
     const start = 100 + WORK_LOADER.open;
     await o.f.advance(start - 150 + 700);
     failsafe(o.f);
-    await o.f.advance(WORK_LOADER.dissolveAt - 700);
-    expect(o.f.env.now()).toBe(start + WORK_LOADER.dissolveAt);
+    await o.f.advance(WORK_LOADER.logoAt - 700);
+    expect(o.f.env.now()).toBe(start + WORK_LOADER.logoAt);
     expect(o.held).toEqual(["hold", "release"]);
     expect(o.g.state.disposed).toBe(1);
     expect(o.f.added).toEqual([]);
     expect(o.f.present.size).toBe(0);
     expect(o.f.timers.size).toBe(0);
     expect(o.f.store.get(INTRO_KEY)).toBe("1");
-    expect(o.l.log.map((e) => e.call)).toEqual(["fly", "fade"]);
+    expect(o.l.log.map((e) => e.call)).toEqual(["fade"]);
     await o.f.advance(5000);
     expect(o.f.added).toEqual([]);
+  });
+  it("mid-flight: the run ends at the wipe's step instead of starting it, and the solid logo is faded out where it is", async () => {
+    const o = opening();
+    const start = 100 + WORK_LOADER.open;
+    await o.f.advance(start - 150 + 2000);
+    failsafe(o.f);
+    await o.f.advance(WORK_LOADER.wipeAt - 2000);
+    expect(o.f.env.now()).toBe(start + WORK_LOADER.wipeAt);
+    expect(o.held).toEqual(["hold", "release"]);
+    expect(o.f.added).toEqual([]);
+    expect(o.f.present.size).toBe(0);
+    expect(o.f.timers.size).toBe(0);
+    expect(o.l.log.map((e) => e.call)).toEqual(["fly", "fade"]);
+  });
+  it("during the wipe: the run ends at its own end, with no fade by script (the CSS owns the solid logo then)", async () => {
+    const o = opening();
+    const start = 100 + WORK_LOADER.open;
+    await o.f.advance(start - 150 + WORK_LOADER.wipeAt + 200);
+    failsafe(o.f);
+    await o.f.advance(WORK_SEQUENCE_MS - WORK_LOADER.wipeAt - 200);
+    expect(o.f.env.now()).toBe(start + WORK_SEQUENCE_MS);
+    expect(o.held).toEqual(["hold", "release"]);
+    expect(o.f.present.size).toBe(0);
+    expect(o.l.log.map((e) => e.call)).toEqual(["fly"]);
+    expect(o.f.store.get(INTRO_KEY)).toBe("1");
   });
   it("before the logo's cue: the logo does not set off for a page that is already unlocked", async () => {
     const o = opening();
@@ -702,15 +783,23 @@ describe("startWorkLoader: a bundle that comes late in the loader", () => {
     expect(j.held).toEqual(["hold", "release"]);
     expect(j.f.added).toEqual([]);
   });
-  it("at the latest moment an opening still fits (a poll past the cue's cap) it opens at once and ends 100 ms inside the lock bound", async () => {
+  it("at the latest moment an opening still fits (a poll past the cue's cap, WORK_LOCK_MS - 100 - 3800) it opens at once and ends 100 ms inside the lock bound", async () => {
     const latest = WORK_LOADER.open + WORK_LOADER.readyMaxWait + LIFT_POLL_MS;
+    expect(latest).toBe(WORK_LOCK_MS - 100 - WORK_SEQUENCE_MS);
     const j = joinAt(latest);
     expect(j.made()).toBe(1);
     await j.f.advance(0);
     expect(j.g.state.started).toEqual([{ at: latest, ms: WORK_LOADER.openMs }]);
-    await j.f.advance(WORK_LOADER.openMs);
+    await j.f.advance(WORK_SEQUENCE_MS - 1);
+    expect(j.f.present.has("intro")).toBe(true);
+    await j.f.advance(1);
     expect(j.f.present.has("intro")).toBe(false);
     expect(j.f.env.now()).toBe(WORK_LOCK_MS - 100);
+    expect(j.l.log.map((e) => e.call)).toEqual(["fly"]);
+  });
+  it("an opening that would end inside the lock bound but whose wipe would not is refused: no canvas, the plain fade", () => {
+    const tooLate = WORK_LOCK_MS - 100 - WORK_LOADER.openMs; // fits the black's opening alone
+    expect(joinAt(tooLate).made()).toBe(0);
   });
   it("a millisecond after that it makes no canvas", () => {
     expect(joinAt(WORK_LOADER.open + WORK_LOADER.readyMaxWait + LIFT_POLL_MS + 1).made()).toBe(0);
@@ -727,7 +816,7 @@ describe("startWorkLoader: a bundle that comes late in the loader", () => {
     expect(f.present.has("intro")).toBe(false);
     expect(l.log).toEqual([]);
   });
-  it("one late timer does not push the next: the dissolve is timed from the opening's start, not from the logo's cue", async () => {
+  it("one late timer does not push the next: the wipe is timed from the opening's start, not from the logo's cue", async () => {
     const f = fake(playing);
     const g = fakeGlass(f);
     const l = fakeLogo(f);
@@ -740,18 +829,21 @@ describe("startWorkLoader: a bundle that comes late in the loader", () => {
     const cue = [...f.timers.entries()].find(([, t]) => t.at === start + WORK_LOADER.logoAt);
     if (!cue) throw new Error("no logo cue");
     cue[1].at += 60;
-    await f.advance(WORK_LOADER.openMs);
-    expect(l.log.map((e) => [e.call, e.at - start])).toEqual([
-      ["fly", WORK_LOADER.logoAt + 60],
-      ["fade", WORK_LOADER.dissolveAt],
-    ]);
+    await f.advance(WORK_LOADER.wipeAt - 1);
+    expect(l.log.map((e) => [e.call, e.at - start])).toEqual([["fly", WORK_LOADER.logoAt + 60]]);
+    expect(f.added).toEqual([]);
+    await f.advance(1);
+    expect(f.added).toEqual(["intro-landed"]);
+    await f.advance(WORK_LOADER.wipeMs);
+    expect(f.present.has("intro")).toBe(false);
+    expect(f.env.now() - start).toBe(WORK_SEQUENCE_MS);
   });
 });
 
 describe("startWorkLoader: leaving or restarting during the opening", () => {
   it("leaving mid-opening gives back the canvas, stops every timer, lets Tab go, takes the logo's animations off and unlocks the page", async () => {
     const o = opening({ classes: ["intro"] });
-    await o.f.advance(WORK_LOADER.open - 50 + 700);
+    await o.f.advance(WORK_LOADER.open - 50 + 2000);
     o.f.present.add("intro-landed");
     o.run.stop();
     expect(o.f.timers.size).toBe(0);
@@ -775,7 +867,7 @@ describe("startWorkLoader: leaving or restarting during the opening", () => {
   });
   it("stopping after the end does not touch the logo (the cover is fading out over it) or give the canvas back twice", async () => {
     const o = opening();
-    await o.f.advance(WORK_LOADER.open - 50 + WORK_LOADER.openMs);
+    await o.f.advance(WORK_LOADER.open - 50 + WORK_SEQUENCE_MS);
     o.run.stop();
     o.run.leave();
     expect(o.l.log.some((e) => e.call === "reset")).toBe(false);
@@ -807,7 +899,7 @@ describe("startWorkLoader: leaving or restarting during the opening", () => {
     expect(f.timers.size).toBe(1);
     await f.advance(WORK_LOADER.open - 50);
     expect(canvases.map((c) => c.state.started.length)).toEqual([0, 1]);
-    await f.advance(WORK_LOADER.openMs);
+    await f.advance(WORK_SEQUENCE_MS);
     expect(f.present.has("intro")).toBe(false);
     expect(held).toEqual(["hold", "release", "hold", "release"]);
     expect(canvases.map((c) => c.state.disposed)).toEqual([1, 1]);

@@ -71,7 +71,8 @@ describe("flightTransform", () => {
 });
 
 describe("FLIGHT_EASE", () => {
-  it("is home's ease", () => {
-    expect(FLIGHT_EASE).toBe("cubic-bezier(0.16, 1, 0.3, 1)");
+  it("is a gentle in-out drift, not home's fast-out ease", () => {
+    expect(FLIGHT_EASE).toBe("cubic-bezier(0.65, 0, 0.35, 1)");
+    expect(FLIGHT_EASE).not.toBe("cubic-bezier(0.16, 1, 0.3, 1)");
   });
 });

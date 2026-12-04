@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { commitCount } from "../../lib/change-state";
 import { awaitCharacterFont, characterFontReady } from "../../lib/character-font";
 import { usePageArrived } from "../../lib/use-page-settled";
 import { useReducedMotion } from "../../utils/use-reduced-motion";
-import { logoNodes } from "./logo-mask";
+import { EDGE_MASK_ID, logoNodes } from "./logo-mask";
 import { LOGO_VIEW_BOX } from "./logo-raster";
 import { HOLD_FRAME_MS, createScene, type LogoScene } from "./logo-scene";
 
@@ -15,6 +15,43 @@ const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : 
 /** The logo's elements, with this page's mask id, made once. */
 const NODES = logoNodes();
 
+/** The edge layer's copy of the logo, with a mask id of its own (the page's solid logo, the loader's and home's are in the document too). */
+const EDGE_NODES = logoNodes(EDGE_MASK_ID);
+/** The id of the edge layer's filter, unique in the document like the mask ids. */
+const EDGE_FILTER_ID = "fragEdgeFx";
+/** How far the outline reaches, in the logo's own units (the drawing is 1228 wide): about one CSS pixel at the widths where the layer shows (343 to 528 px: 0.84 to 1.3 px). */
+const EDGE_RADIUS = 3;
+/** How much of the faint fill the logo keeps in the layer, as the filter's alpha scale. */
+const EDGE_FILL_ALPHA = 0.14;
+/** Set on the box once the characters are on the canvas (never on the server's empty box, while the face is awaited, or while the solid logo stands in); work.css shows the edge layer by it. */
+const DRAWN_ATTR = "data-drawn";
+
+/**
+ * The edge layer: the logo's own drawing under the characters, as a faint cream fill with a crisp cream outline just outside the letters, so that on
+ * a small screen, where the grid of characters is too coarse to carry the letterforms, the shapes can still be read. work.css shows it only below 1056
+ * px, and only once the characters are drawn. The outline is made by a filter on the group, so the cut-outs of the masked group get one too: the
+ * letters' alpha is grown (feMorphology), the letters taken out of it, and what is left (a ring) is flooded with the cream (the colour and its strength
+ * are CSS, `.edge-flood` in work.css, from the cream token) and laid over the letters' faint fill. Hidden from assistive technology, never focusable.
+ */
+function Edge({ edgeRef }: { edgeRef: Ref<SVGSVGElement> }) {
+  return (
+    <svg ref={edgeRef} className="work-logo-edge" viewBox={LOGO_VIEW_BOX} aria-hidden="true" focusable="false">
+      <filter id={EDGE_FILTER_ID} x="-5%" y="-10%" width="110%" height="120%" colorInterpolationFilters="sRGB">
+        <feMorphology in="SourceAlpha" operator="dilate" radius={EDGE_RADIUS} result="grown" />
+        <feComposite in="grown" in2="SourceAlpha" operator="out" result="ring" />
+        <feFlood className="edge-flood" result="paint" />
+        <feComposite in="paint" in2="ring" operator="in" result="outline" />
+        <feColorMatrix in="SourceGraphic" type="matrix" values={`1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${EDGE_FILL_ALPHA} 0`} result="fill" />
+        <feMerge>
+          <feMergeNode in="fill" />
+          <feMergeNode in="outline" />
+        </feMerge>
+      </filter>
+      <g filter={`url(#${EDGE_FILTER_ID})`}>{EDGE_NODES}</g>
+    </svg>
+  );
+}
+
 /** The solid drawing: for a visitor without JavaScript (inside a noscript) and where the characters cannot be had. */
 function Solid() {
   return (
@@ -24,11 +61,11 @@ function Solid() {
   );
 }
 
-/** The canvas appears with a short fade (on a hard load only): the opacity is set to 0 and resolved, then released to 1 with the transition. */
-function fadeIn(art: HTMLCanvasElement) {
+/** The canvas (and the edge layer with it) appears with a short fade (on a hard load only): the opacity is set to 0 and resolved, then released to 1 with the transition. */
+function fadeIn(art: HTMLElement | SVGElement) {
   art.style.transition = "none";
   art.style.opacity = "0";
-  void art.offsetWidth; // the style at 0 is settled before the transition starts
+  void getComputedStyle(art).opacity; // the style at 0 is settled before the transition starts
   art.style.transition = `opacity ${FADE_MS}ms ease-out`;
   art.style.opacity = "1";
 }
@@ -51,6 +88,7 @@ function fadeIn(art: HTMLCanvasElement) {
 export default function LogoArt() {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const edge = useRef<SVGSVGElement>(null);
   const scene = useRef<LogoScene | null>(null);
   // the solid logo stands in (never the first thing a visitor with JavaScript sees)
   const [solid, setSolid] = useState(false);
@@ -86,10 +124,15 @@ export default function LogoArt() {
         ok = false; // the browser would not let the picture be read
       }
       if (ok) {
-        if (!drawn && fade) fadeIn(art);
+        if (!drawn && fade) {
+          fadeIn(art);
+          if (edge.current) fadeIn(edge.current);
+        }
         drawn = true;
+        host.setAttribute(DRAWN_ATTR, "");
         setSolid(false);
       } else if (!drawn) {
+        host.removeAttribute(DRAWN_ATTR);
         setSolid(true);
       }
     };
@@ -124,6 +167,7 @@ export default function LogoArt() {
 
     return () => {
       disposed = true;
+      host.removeAttribute(DRAWN_ATTR);
       scene.current = null;
       cancelAnimationFrame(frame);
       observer.disconnect();
@@ -169,6 +213,7 @@ export default function LogoArt() {
 
   return (
     <div ref={box} className="work-logo" role="img" aria-label="FragTaco" data-sand-clear="">
+      <Edge edgeRef={edge} />
       <canvas ref={canvas} aria-hidden="true" />
       {solid ? <Solid /> : null}
       <noscript>

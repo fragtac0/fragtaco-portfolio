@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createLogoTravel } from "./work-logo-travel";
+import { readFileSync } from "node:fs";
+import { GLOW_GONE, createLogoTravel } from "./work-logo-travel";
 import { FLIGHT_EASE } from "./work-loader-flip";
 
 type Rect = { left: number; top: number; width: number; height: number };
@@ -23,11 +24,16 @@ function el(rect: Rect, canAnimate = true) {
 }
 
 let found: Record<string, ReturnType<typeof el> | null>;
+/** What the browser reports as the solid logo's filter. */
+let glow = "";
+const GLOW = "drop-shadow(rgba(0, 0, 0, 0.55) 0px 6px 26px) drop-shadow(rgba(253, 252, 230, 0.14) 0px 0px 22px)";
 
 beforeEach(() => {
   found = {};
+  glow = GLOW;
   vi.stubGlobal("document", { querySelector: (sel: string) => found[sel]?.node ?? null });
   vi.stubGlobal("window", { innerWidth: 1440, innerHeight: 900 });
+  vi.stubGlobal("getComputedStyle", () => ({ filter: glow }));
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -37,7 +43,7 @@ const solidRect = { left: 310, top: 280, width: 820, height: 197.6 };
 const pageRect = { left: 300, top: 120, width: 600, height: 144.6 };
 
 describe("createLogoTravel: fly", () => {
-  it("moves the solid logo over the page's logo with a transform alone, on home's ease, about its centre, with will-change for the flight only", () => {
+  it("moves the solid logo over the page's logo with a transform alone, on the gentle in-out ease, about its centre, with will-change for the flight only", () => {
     found[SOLID] = el(solidRect);
     found[PAGE] = el(pageRect);
     const travel = createLogoTravel();
@@ -65,6 +71,33 @@ describe("createLogoTravel: fly", () => {
     expect(found[SOLID]?.animations ?? []).toEqual([]);
     expect(found[SOLID]?.node.style.willChange ?? "").toBe("");
     expect(found[SOLID]?.node.style.transformOrigin ?? "").toBe("");
+  });
+});
+
+describe("createLogoTravel: the glow goes during the flight", () => {
+  it("fades the logo's two shadows to nothing over the flight and keeps them gone, so the wipe's mask has no glow to cut", () => {
+    found[SOLID] = el(solidRect);
+    found[PAGE] = el(pageRect);
+    createLogoTravel().fly(1600);
+    const [, fade] = found[SOLID]?.animations ?? [];
+    expect(fade.keyframes).toEqual([{ filter: GLOW }, { filter: GLOW_GONE }]);
+    expect(fade.options).toMatchObject({ duration: 1600, fill: "forwards" });
+  });
+  it("leaves the filter alone where the logo has none, or the browser cannot say", () => {
+    for (const reported of ["none", ""]) {
+      glow = reported;
+      found[SOLID] = el(solidRect);
+      found[PAGE] = el(pageRect);
+      expect(createLogoTravel().fly(1600)).toBe(true);
+      expect(found[SOLID]?.animations).toHaveLength(1);
+    }
+  });
+  it("ends on the stylesheet's own two shadows with their colours fully transparent (the same list, so the browser can blend one into the other)", () => {
+    const css = readFileSync(new URL("./work-loader.css", import.meta.url), "utf8");
+    const filter = /\.work-loader \.logo \{[^}]*?filter: ([^;]+);/.exec(css)?.[1] ?? "";
+    expect(filter).toContain("drop-shadow");
+    const gone = filter.replace(/rgba\(([^)]*?),\s*[\d.]+\)/g, "rgba($1, 0)");
+    expect(GLOW_GONE).toBe(gone);
   });
 });
 
@@ -96,7 +129,7 @@ describe("createLogoTravel: fade and reset", () => {
     travel.fly(900);
     travel.fade(300);
     travel.reset();
-    expect(found[SOLID]?.animations.map((a) => a.cancelled)).toEqual([true, true]);
+    expect(found[SOLID]?.animations.map((a) => a.cancelled)).toEqual([true, true, true]);
     expect(found[SOLID]?.node.style.willChange).toBe("");
     travel.reset();
   });

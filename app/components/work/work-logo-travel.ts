@@ -1,7 +1,7 @@
 /**
  * The solid logo's flight to the page's logo, in the browser: the cover's logo (a svg with two drop-shadow filters) moves by a transform
  * alone, which a browser can run on the compositor, from its place in the middle of the screen to exactly over the page's logo box
- * (LogoArt's `.work-logo`), and then dissolves. The measuring and the maths are work-loader-flip.ts.
+ * (LogoArt's `.work-logo`) on a slow in-out ease, and the CSS wipe (work-loader.css) then turns it into the page's logo. The measuring and the maths are work-loader-flip.ts.
  *
  * Nothing here is needed for the page to work: if anything cannot be measured or animated, `fly` says no and the loader fades the solid logo out instead
  * (by a transition where there is no Web Animations API).
@@ -13,6 +13,9 @@ import { FLIGHT_EASE, flightBetween, flightTransform } from "./work-loader-flip"
 /** The cover's solid logo, and the box of the logo in characters that the page's LogoArt draws. */
 const SOLID = ".work-loader .logo";
 const PAGE_LOGO = ".work-logo";
+
+/** The cover's logo's filter (work-loader.css) with both shadows fully transparent. */
+export const GLOW_GONE = "drop-shadow(0 6px 26px rgba(0, 0, 0, 0)) drop-shadow(0 0 22px rgba(253, 252, 230, 0))";
 
 const rectOf = (el: Element) => {
   const r = el.getBoundingClientRect();
@@ -39,6 +42,10 @@ export function createLogoTravel(): LogoTravel {
         el.style.willChange = "";
       };
       animations.push(glide);
+      // The glow goes on the way (its two shadows fade to nothing, the same list so it can be interpolated): the page's logo has none, and the wipe
+      // that follows masks the svg to its own box, which would cut what is left of the glow off in a straight line round the logo.
+      const glow = typeof getComputedStyle === "function" ? getComputedStyle(el).filter : "";
+      if (glow && glow !== "none") animations.push(el.animate([{ filter: glow }, { filter: GLOW_GONE }], { duration: ms, easing: "ease-in", fill: "forwards" }));
       return true;
     },
     fade(ms) {
