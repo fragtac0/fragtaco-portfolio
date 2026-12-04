@@ -1717,3 +1717,17 @@ One Opus review of the shorts and R82. It found nothing serious: no way for the 
 Left as it is: the finished animations stay on the hidden cover's logo after a normal end. Nothing shows, and clearing them would need one more timer.
 
 Checked again in Chromium at 1440 by 900: the wipe frozen near its start and its end, no glow left at the landing, the cover hidden and the visit remembered at the end. Typecheck and lint are clean and all 2,484 tests pass. The background-tab case is covered by tests only.
+
+## The work page's loader: logo first, then the whole page (5 December 2026)
+
+After the final preview of R82 he wrote:
+
+> the logo goes up very slow
+> make it slightly faster and after the logo goes up the page appears all of the oage appears after that not just the top part
+
+### What was asked back, and his answers
+
+Two questions, with options.
+
+1. **How the whole page appears once the logo is up.** The new order was put to him first: black screen with the logo, the logo glides up to its place, and only then the whole page appears (in R82 the page opened first and only the "I am a ..." line waited). Options: a top to bottom wipe of the whole screen (recommended; the glass opening would no longer play on this page), the glass opening moved later, or a plain fade. His answer: **"Top to bottom wipe (Recommended)"**.
+2. **How fast the logo glides up** (1.6 s in R82). Options: 1.2 s (recommended), 1.0 s, 0.8 s. His answer: **"1.0 second"**.
