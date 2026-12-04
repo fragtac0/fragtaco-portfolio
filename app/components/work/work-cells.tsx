@@ -48,16 +48,34 @@ export function VideoCell({ video, eager }: VideoCellProps) {
   );
 }
 
+/** What a short is called in its link's name, by where it lives. */
+const SHORT_KIND: Record<WorkVideo["source"], string> = {
+  instagram: "Instagram reel",
+  youtube: "YouTube short",
+  vimeo: "short on Vimeo",
+  other: "short",
+};
+/** The two letters in the tile's corner that say where the short opens. */
+const SHORT_MARK: Partial<Record<WorkVideo["source"], string>> = { instagram: "IG", youtube: "YT" };
+
 /**
- * One short: a 9 to 16 tile and the title. Not a link (the shorts are placeholders until real ones arrive);
- * it takes focus only when "Show all" moves it here.
+ * One short: a single link to the reel or short in a new tab, holding a 9 to 16 tile, the bracket tag of who it was made for and
+ * the title (two lines at most each). The tile shows the short's `cover` when it has one (a still the owner supplies, a file under
+ * public/); until then it is a plain tile. Either way two letters in its corner say where it opens (IG, YT). No picture is taken
+ * from Instagram or YouTube: a reel's own picture address expires within days. The cover has no alt text: the title is in the same link.
  */
 export function ShortCell({ video }: { video: WorkVideo }) {
+  const mark = SHORT_MARK[video.source];
+  const name = [video.title, video.for, SHORT_KIND[video.source], "opens in a new tab"].join(", ");
   return (
-    <>
-      <div className="work-tile" aria-hidden="true" />
-      <p className="work-st">{video.title}</p>
-    </>
+    <a className="work-short" href={video.url} {...OUTSIDE} aria-label={name}>
+      <span className="work-tile">
+        {video.cover ? <img className="work-tile-pic" src={video.cover} width={180} height={320} alt="" loading="lazy" decoding="async" /> : null}
+        {mark ? <span className="work-tile-src">{mark}</span> : null}
+      </span>
+      <span className="work-short-tag">[{channelTag(video.for)}]</span>
+      <span className="work-st">{video.title}</span>
+    </a>
   );
 }
 

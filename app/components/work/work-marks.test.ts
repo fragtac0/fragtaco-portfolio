@@ -32,11 +32,55 @@ describe("the cells show no year", () => {
   });
 
   it("a short has its title and nothing under it", () => {
-    const html = renderToStaticMarkup(createElement(ShortCell, { video: video({ id: "short-01", title: "Cut in 30", year: 2023 }) }));
+    const html = renderToStaticMarkup(createElement(ShortCell, { video: video({ id: "ig-abc", title: "Cut in 30", year: 2023 }) }));
     expect(html).toContain("Cut in 30");
     expect(html).not.toContain("2023");
     expect(html).not.toContain("work-sy");
-    expect(html.match(/<p /g)).toHaveLength(1);
+    expect(html.match(/class="work-st"/g)).toHaveLength(1);
+  });
+});
+
+describe("a short's cell", () => {
+  const reel = video({ id: "ig-abc", title: "The real Black Forest cake", for: "Bharat in Germany!", url: "https://www.instagram.com/reel/abc/", source: "instagram" });
+
+  it("is one link to the reel in a new tab, named by its title, who it was for and where it opens", () => {
+    const html = renderToStaticMarkup(createElement(ShortCell, { video: reel }));
+    expect(html.match(/<a /g)).toHaveLength(1);
+    expect(html).toContain('href="https://www.instagram.com/reel/abc/"');
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener noreferrer"');
+    expect(html).toContain('aria-label="The real Black Forest cake, Bharat in Germany!, Instagram reel, opens in a new tab"');
+  });
+
+  it("without a cover is a plain tile with the two letters of where it opens, the bracket tag under it, and loads no picture", () => {
+    const html = renderToStaticMarkup(createElement(ShortCell, { video: reel }));
+    expect(html).toContain('<span class="work-short-tag">[BHARAT IN GERMANY!]</span>');
+    expect(html).toContain('<span class="work-tile-src">IG</span>');
+    expect(html).not.toContain("<img");
+  });
+
+  it("a YouTube short says so, and takes no thumbnail from YouTube", () => {
+    const html = renderToStaticMarkup(
+      createElement(ShortCell, { video: video({ id: "yt-x", url: "https://www.youtube.com/shorts/lRohArXMeJ8", source: "youtube" }) }),
+    );
+    expect(html).toContain("YouTube short, opens in a new tab");
+    expect(html).toContain('<span class="work-tile-src">YT</span>');
+    expect(html).not.toContain("ytimg");
+  });
+
+  it("with a cover shows the owner's still in the tile, lazily, with no alt text, and keeps the tag under it", () => {
+    const html = renderToStaticMarkup(createElement(ShortCell, { video: { ...reel, cover: "/work/shorts/ig-abc.webp" } }));
+    expect(html).toContain('src="/work/shorts/ig-abc.webp"');
+    expect(html).toContain('alt=""');
+    expect(html).toContain('loading="lazy"');
+    expect(html).toContain('<span class="work-short-tag">[BHARAT IN GERMANY!]</span>');
+    expect(html).toContain('<span class="work-tile-src">IG</span>');
+  });
+
+  it("a short from somewhere else has no letters in the corner", () => {
+    const html = renderToStaticMarkup(createElement(ShortCell, { video: video({ id: "o", url: "https://example.com/v", source: "other" }) }));
+    expect(html).not.toContain("work-tile-src");
+    expect(html).toContain("short, opens in a new tab");
   });
 });
 

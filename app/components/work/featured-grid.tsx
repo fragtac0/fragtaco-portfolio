@@ -51,12 +51,11 @@ export default function FeaturedGrid<T extends { id: string }>({ kind, name, fea
   const tracks = Object.fromEntries(columns.map((cols, t) => [`--t${t}`, gridTracks(cols)])) as CSSProperties;
   const edges = columns.map((cols, t) => cellEdges(lead + shown.length + fills[t], cols, Boolean(reel)));
 
-  // after "Show all" is pressed, focus goes to the first cell added (its link, or the cell itself when it has none)
+  // after "Show all" is pressed, focus goes to the link of the first cell added (every cell of both grids is one link)
   useEffect(() => {
     if (!open || !movesFocus.current) return;
     movesFocus.current = false;
-    const first = grid.current?.querySelector<HTMLElement>("[data-added]");
-    (first?.querySelector<HTMLElement>("a") ?? first)?.focus();
+    grid.current?.querySelector<HTMLElement>("[data-added] a")?.focus();
   }, [open]);
 
   const toggle = () => {
@@ -85,14 +84,7 @@ export default function FeaturedGrid<T extends { id: string }>({ kind, name, fea
             const added = index >= featured.length;
             const style = added ? ({ "--i": index - featured.length } as CSSProperties) : undefined;
             return (
-              <li
-                key={item.id}
-                className="work-cell"
-                data-added={added ? "" : undefined}
-                style={style}
-                tabIndex={added && kind === "short" ? -1 : undefined}
-                {...edgeAttrs(edges, lead + index)}
-              >
+              <li key={item.id} className="work-cell" data-added={added ? "" : undefined} style={style} {...edgeAttrs(edges, lead + index)}>
                 {renderItem(item, index)}
               </li>
             );

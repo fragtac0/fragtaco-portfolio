@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { WorkSchema } from "./schemas";
+import { SHORT_COLUMNS } from "../components/work/work-grid";
 import { youtubeId } from "./work-media";
 
 const readWorkJson = (): unknown =>
@@ -17,17 +18,66 @@ const collectStrings = (value: unknown): string[] => {
 describe("work.json", () => {
   const work = WorkSchema.parse(readWorkJson());
 
-  it("parses and holds the real long form list and the placeholders", () => {
+  it("parses and holds the real long form and short form lists", () => {
     expect(work.stack).toHaveLength(8);
     expect(work.longForm).toHaveLength(21);
-    expect(work.shortForm).toHaveLength(35);
+    expect(work.shortForm).toHaveLength(21);
     expect(work.clients).toHaveLength(14);
   });
 
-  it("numbers the short form placeholders short-01..short-35", () => {
-    const ids = Array.from({ length: 35 }, (_, i) => `short-${String(i + 1).padStart(2, "0")}`);
+  it("makes every short an Instagram reel or a YouTube short, with its id from its address and no placeholder left", () => {
+    for (const v of work.shortForm) {
+      const url = new URL(v.url);
+      if (v.source === "instagram") {
+        expect(url.hostname).toBe("www.instagram.com");
+        expect(url.pathname).toMatch(/^\/reel\/[A-Za-z0-9_-]+\/$/);
+        expect(v.id).toBe(`ig-${url.pathname.split("/")[2]}`);
+      } else {
+        expect(v.source).toBe("youtube");
+        expect(url.pathname).toMatch(/^\/shorts\//);
+        expect(v.id).toBe(`yt-${youtubeId(v.url)}`);
+      }
+      expect(v.for).not.toBe("Placeholder");
+    }
+    expect(work.shortForm.filter((v) => v.source === "youtube")).toHaveLength(3);
+    expect(new Set(work.shortForm.map((v) => v.url)).size).toBe(work.shortForm.length);
+  });
 
-    expect(work.shortForm.map((v) => v.id)).toEqual(ids);
+  it("keeps the share tracking off every short's address (nothing after the path)", () => {
+    for (const v of work.shortForm) {
+      const url = new URL(v.url);
+      expect(url.search).toBe("");
+      expect(url.hash).toBe("");
+    }
+  });
+
+  it("never puts the two Atique Kudchi reels beside or above each other, at any of the grid's column counts (the owner's note)", () => {
+    const at = (id: string) => work.shortForm.findIndex((v) => v.id === id);
+    const a = at("ig-DWY-H3pS-mB");
+    const b = at("ig-DYXO8t0s-Ia");
+    expect(a).toBeGreaterThanOrEqual(0);
+    expect(b).toBeGreaterThanOrEqual(0);
+    for (const cols of SHORT_COLUMNS) {
+      const sameRow = Math.floor(a / cols) === Math.floor(b / cols);
+      expect(sameRow && Math.abs(a - b) === 1, `side by side at ${cols} columns`).toBe(false);
+      expect(Math.abs(a - b) === cols, `one above the other at ${cols} columns`).toBe(false);
+    }
+  });
+
+  it("keeps the owner's order for the shorts, but for the one he asked to move", () => {
+    expect(work.shortForm.map((v) => v.id.replace(/^(ig|yt)-/, ""))).toEqual([
+      "DfXC6IBOmiy", "DcGh1SijcRN", "DdBBp3eIiZ7", "DWTqSygDSdS", "lRohArXMeJ8", "DWY-H3pS-mB", "DPoUQ0lDMad",
+      "DYXO8t0s-Ia", "DPWURCjDKlg", "DAqenHOo0Xu", "C-IKYTaS69Q", "s75uHy9C-Zg", "DIRIzigSczh", "DRugNdnDDUT",
+      "DIWb6Y1yAy5", "C_afUweBetO", "DNQkPcdyhZl", "DKpOBwSyTvL", "s4VzS7wJTSo", "DV_PbmpCNk-", "DQySTIFDM_e",
+    ]);
+  });
+
+  it("points every short's cover, when it has one, at a file that exists under public", () => {
+    for (const v of work.shortForm) {
+      if (v.cover === undefined) continue;
+      expect(v.cover.startsWith("/")).toBe(true);
+      expect(existsSync(path.join(process.cwd(), "public", v.cover))).toBe(true);
+    }
   });
 
   it("makes every long form item a YouTube video with its own 11-character id, none twice", () => {
