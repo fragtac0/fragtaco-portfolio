@@ -8,8 +8,9 @@
  * cue `start` makes the cover's own background transparent (the class `opening`), in the same frame as the first frame of the opening, and from
  * then on the canvas is the black. It is a premultiplied canvas (see the shader).
  *
- * It returns null where WebGL is not to be had, where the shader does not build, or where the context is lost on the way in; the loader then ends
- * in the plain fade. It never throws.
+ * It returns null where WebGL is not to be had or the shader does not build. Where the first frame could not be drawn (the context was lost on
+ * the way in, or the canvas has no size) it returns a canvas that is not `ready` and never will be. Either way the loader ends in the plain
+ * fade. It never throws.
  */
 
 import type { Glass } from "./work-loader-run";

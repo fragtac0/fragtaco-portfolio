@@ -22,8 +22,6 @@ export const WORK_LOADER = {
   dissolveAt: 1300,
   /** How long the cross-fade takes, and how long the page's logo takes to fade in (work-loader.css). */
   dissolveMs: 300,
-  /** How long past its cue the opening waits for the canvas's first frame; after that the plain fade takes over. */
-  graceMs: 200,
   /** The plain fade's cue (the fallback, and what the loader did before the opening): when the cover lifts, on the cover's clock. The logo's last group has faded in by about 3.2 s. */
   lift: 3300,
   /**
@@ -36,13 +34,26 @@ export const WORK_LOADER = {
   fadeMs: 450,
 } as const;
 
+/** How long before the lock bound an opening must be over, so that its own end (a timer) comes before the head script's failsafe (another timer). */
+const LOCK_SPARE_MS = 100;
+
 /**
  * The longest the work page may stay scroll-locked, on the head script's clock: the opening's cue, the longest the cue can wait, the
- * opening's length, a poll more (the cue is found by polling) and 100 ms to spare (6.1 s). The hook's own end therefore always comes first. The head
- * script's failsafe removes html.intro here, so a slow or failed bundle can only ever delay the visuals, never the page. The plain fade
- * ends well inside it too: it lifts by `lift + readyMaxWait` plus a poll.
+ * opening's length, a poll more (the cue is found by polling) and 100 ms to spare (6.1 s). The head script's failsafe removes html.intro
+ * here, so a slow or failed bundle can only ever delay the visuals, never the page. An opening is only ever started when it can end before
+ * this (workOpenFits); a bundle that joins too late for that, or a cue found too late, takes the plain fade, which lifts by
+ * `lift + readyMaxWait` plus a poll, or at once when that has passed. Should the failsafe get there first all the same (timers held back
+ * in a hidden tab), the run ends the moment it next looks (work-loader-run.ts).
  */
-export const WORK_LOCK_MS = WORK_LOADER.open + WORK_LOADER.readyMaxWait + WORK_LOADER.openMs + LIFT_POLL_MS + 100;
+export const WORK_LOCK_MS = WORK_LOADER.open + WORK_LOADER.readyMaxWait + WORK_LOADER.openMs + LIFT_POLL_MS + LOCK_SPARE_MS;
+
+/**
+ * Whether an opening started at `now` (the head script's clock) would be over before the lock bound, with the spare. The latest start is
+ * a poll past the cue's cap. A later one would have the failsafe take html.intro off in the middle of it.
+ */
+export function workOpenFits(now: number): boolean {
+  return now + WORK_LOADER.openMs + LOCK_SPARE_MS <= WORK_LOCK_MS;
+}
 
 /**
  * Whether the cover may lift in the plain fade (remove html.intro, which starts the fade; this is the fallback when the opening cannot be had). `now` is the head script's clock (ms since it ran). `shown` is how
@@ -69,15 +80,6 @@ export function workCueDue(s: { now: number; shown: number | null; fontsReady: b
   if (s.now >= WORK_LOADER.open + WORK_LOADER.readyMaxWait) return true;
   const played = s.shown === null ? s.now : Math.min(s.now, s.shown);
   return played >= WORK_LOADER.open && s.fontsReady;
-}
-
-/**
- * What to do at the opening's cue, by the canvas: ready (its first full-black frame is drawn): open. Not ready yet: wait, until `waited` (ms since the cue
- * came) reaches the grace, and then give up on it, which is the plain fade. A canvas that cannot be had at all never gets here (that is the plain fade from the start).
- */
-export function workOpenPlan(s: { glass: "ready" | "pending"; waited: number }): "open" | "wait" | "fade" {
-  if (s.glass === "ready") return "open";
-  return s.waited >= WORK_LOADER.graceMs ? "fade" : "wait";
 }
 
 /**

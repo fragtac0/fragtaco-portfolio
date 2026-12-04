@@ -1600,3 +1600,34 @@ After the build it was reviewed once (R81.1), and these were fixed:
 Left as it is, and worth knowing: a visit that starts on My experience and then goes to home or work by the dock sees no loader at all in that tab, because moving to either page from inside the site counts it as seen. The home page already worked this way.
 
 Checks after the fixes: typecheck, lint and 2,286 tests pass, and the loader was looked at again in Chromium on the local server. The slow-connection case was reasoned from the code and covered by tests, not seen on a slow connection.
+
+## The work page's loader opens like home's (4 December 2026, later)
+
+His words, on seeing the loader on the work page: "Openings animation like the reveal on home page is missing here".
+
+On home the painting opens from the centre behind a wobbling glass edge that bends the picture. That bend only works on a picture, and the work page is live text and videos, so he was asked how the page should open. Of a soft round opening and the plain fade as built, he chose "Glass edge from the centre". He was asked what the loader's logo should do meanwhile, and of fading out as the page opens and staying in the middle, he chose "Moves up into the page's logo".
+
+What was built (R81.2):
+
+- After the logo has risen, the black opens from the centre with the home reveal's own edge: the same uneven, moving outline, the same glint of light and the same warm rim, slowing as it nears the corners the way home's does. It takes 1.6 seconds. The one thing it does not do is bend what is behind the edge.
+- Half a second into the opening, the solid logo glides up to where the page's logo in characters sits and dissolves into it, so one becomes the other. The page's own logo stays hidden until the solid one lands, so there is never a moment with two.
+- The whole loader is now 4.4 seconds, up from 3.3, because the opening needs time to cross the screen. The page shows through the centre from about 3 seconds. Scrolling, clicks and the Tab key are held until the end.
+- Where the browser has no graphics support, or the opening is not ready in time, the loader ends with the plain fade as before. The page unlocks by itself at 6.1 seconds if the site's script never arrives.
+- The home loader is unchanged. Its opening's easing is now shared by both pages from one place.
+
+Seen in Chromium on the local server at 1440 by 900 and 375 wide: the opening with its edge and glints, the logo's glide, the dissolve into the characters, and the page unlocked at the end. For about a third of a second the gliding logo passes over the line "I am a ..." under the page's logo; that is the path between the two places.
+
+Checks: typecheck, lint and 2,408 tests pass. Not checked: Safari, a real phone, a slow connection, a browser without graphics support (covered by tests only), and the built site.
+
+After the build it was reviewed once (R81.3), and these were fixed:
+
+- A script that arrives very late (five seconds or more after the page) could start the opening with too little time left, and the safety timer would unlock the page in the middle of it: two logos for a moment, and the Tab key held a little past the unlock. Now an opening only starts when it can finish before the safety timer; otherwise the loader ends with the plain fade. If the safety timer does get there first, the loader stops at its next step and lets the Tab key go.
+- If the opening is cut short (the graphics context is lost on the way), the solid logo used to stay where its glide had reached while the page's own logo appeared. It now fades out at once.
+- On a browser that cannot animate the solid logo, it could sit over the page's logo. It now fades by a plain transition there.
+- The dissolve is timed from the start of the opening, so a late timer earlier on does not push it past the end.
+- The opening used to wait 200 milliseconds for a first frame that could never arrive after that point. The wait is gone: with no first frame, the plain fade takes over at once.
+- Three notes in the code and one in the technical notes said things that were not true, and were corrected.
+
+Left as they are, and recorded: the opening's shader is compiled the moment the loader starts, which on a slow device could cost a frame or two during the name; a browser with only software graphics still gets the opening (home's painting behaves the same way); and resizing the window during the glide lands the solid logo slightly off for the last moment before it dissolves.
+
+Checks after the fixes: typecheck, lint and 2,425 tests pass, and the loader was looked at again in Chromium on the local server at 1440 by 900 (opening at about 2.9 seconds, the dissolve complete before the page unlocks at about 4.5). The late-script and cut-short cases are covered by tests, not seen in a browser.

@@ -9,7 +9,7 @@ type Anim = { keyframes: unknown; options: Record<string, unknown>; cancelled: b
 function el(rect: Rect, canAnimate = true) {
   const animations: Anim[] = [];
   const node = {
-    style: { transformOrigin: "", willChange: "" },
+    style: { transformOrigin: "", willChange: "", transition: "", opacity: "" },
     getBoundingClientRect: () => ({ ...rect, right: rect.left + rect.width, bottom: rect.top + rect.height }),
     animate: canAnimate
       ? (keyframes: unknown, options: Record<string, unknown>) => {
@@ -75,11 +75,19 @@ describe("createLogoTravel: fade and reset", () => {
     expect(found[SOLID]?.animations[0].keyframes).toEqual([{ opacity: 1 }, { opacity: 0 }]);
     expect(found[SOLID]?.animations[0].options).toMatchObject({ duration: 300, fill: "forwards" });
   });
-  it("does nothing, quietly, when there is no solid logo or no animation API", () => {
+  it("does nothing, quietly, when there is no solid logo", () => {
     found[SOLID] = null;
     expect(() => createLogoTravel().fade(300)).not.toThrow();
+  });
+  it("fades by a transition where there is no Web Animations API, so the solid logo is never left over the page's own, and reset takes that off", () => {
     found[SOLID] = el(solidRect, false);
-    expect(() => createLogoTravel().fade(300)).not.toThrow();
+    found[PAGE] = el(pageRect);
+    const travel = createLogoTravel();
+    expect(travel.fly(900)).toBe(false);
+    travel.fade(300);
+    expect(found[SOLID]?.node.style).toMatchObject({ transition: "opacity 300ms ease", opacity: "0" });
+    travel.reset();
+    expect(found[SOLID]?.node.style).toMatchObject({ transition: "", opacity: "", willChange: "" });
   });
   it("reset takes the flight and the fade off, and the will-change", () => {
     found[SOLID] = el(solidRect);

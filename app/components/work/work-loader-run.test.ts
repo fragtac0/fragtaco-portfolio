@@ -472,24 +472,15 @@ describe("startWorkLoader: the glass opening", () => {
     expect(o.f.present.has("intro")).toBe(false);
     expect(o.l.log.filter((e) => e.call === "fade")).toHaveLength(1);
   });
-  it("opens when the canvas is ready within the grace after the cue, and not before it is", async () => {
+  it("gives up at the cue on a canvas that has no first frame (it is drawn as the canvas is made, or never): the canvas is given back at once and the plain fade lifts at 3.3 s", async () => {
     const o = opening({}, { ready: false });
-    await o.f.advance(WORK_LOADER.open - 50 + LIFT_POLL_MS);
-    expect(o.g.state.started).toEqual([]);
-    o.g.state.ready = true;
-    await o.f.advance(LIFT_POLL_MS);
-    expect(o.g.state.started).toHaveLength(1);
-    expect(o.g.state.disposed).toBe(0);
-  });
-  it("gives up on a canvas that has no first frame 200 ms past the cue: the canvas is given back at once and the plain fade lifts at 3.3 s", async () => {
-    const o = opening({}, { ready: false });
-    await o.f.advance(WORK_LOADER.open - 50 + WORK_LOADER.graceMs - 1);
+    await o.f.advance(WORK_LOADER.open - 50 - 1);
     expect(o.g.state.disposed).toBe(0);
     await o.f.advance(1);
     expect(o.g.state.disposed).toBe(1);
     expect(o.g.state.started).toEqual([]);
     expect(o.f.present.has("intro")).toBe(true);
-    await o.f.advance(WORK_LOADER.lift - WORK_LOADER.open - WORK_LOADER.graceMs - 1);
+    await o.f.advance(WORK_LOADER.lift - WORK_LOADER.open - 1);
     expect(o.f.present.has("intro")).toBe(true);
     await o.f.advance(1);
     expect(o.f.env.now() - 100).toBe(WORK_LOADER.lift);
@@ -588,7 +579,172 @@ describe("startWorkLoader: the glass opening", () => {
     expect(o.held).toEqual(["hold", "release"]);
     expect(o.g.state.disposed).toBe(1);
     await o.f.advance(5000);
-    expect(o.l.log.map((e) => e.call)).toEqual(["fly"]);
+    expect(o.l.log.map((e) => e.call)).toEqual(["fly", "fade"]);
+  });
+});
+
+describe("startWorkLoader: an opening cut short", () => {
+  const start = 100 + WORK_LOADER.open;
+  it("fades the solid logo out, mid-flight, when the canvas is lost on the way (the page's own logo shows from that moment)", async () => {
+    const o = opening();
+    await o.f.advance(start - 150 + 700);
+    o.g.state.onEnd?.(false);
+    expect(o.l.log).toEqual([
+      { at: start + WORK_LOADER.logoAt, call: "fly", ms: WORK_LOADER.logoMs },
+      { at: start + 700, call: "fade", ms: WORK_LOADER.dissolveMs },
+    ]);
+    expect(o.f.added).toEqual([]);
+  });
+  it("fades it out too when the canvas is lost before the logo has set off", async () => {
+    const o = opening();
+    await o.f.advance(start - 150 + 200);
+    o.g.state.onEnd?.(false);
+    expect(o.l.log).toEqual([{ at: start + 200, call: "fade", ms: WORK_LOADER.dissolveMs }]);
+  });
+  it("does not fade it a second time when the dissolve has already begun", async () => {
+    const o = opening();
+    await o.f.advance(start - 150 + WORK_LOADER.dissolveAt + 100);
+    o.g.state.onEnd?.(false);
+    expect(o.l.log.filter((e) => e.call === "fade")).toHaveLength(1);
+    await o.f.advance(5000);
+    expect(o.l.log.filter((e) => e.call === "fade")).toHaveLength(1);
+  });
+  it("a canvas that reports its end inside start ends the loader there and schedules nothing", async () => {
+    const f = fake(playing);
+    const l = fakeLogo(f);
+    let disposed = 0;
+    const glass: Glass = { ready: () => true, lost: () => false, start: (_ms, onEnd) => onEnd(false), dispose: () => void disposed++ };
+    startWorkLoader({ ...f.env, glass: () => glass, logo: l.logo });
+    await f.advance(WORK_LOADER.open - 50);
+    expect(f.present.has("intro")).toBe(false);
+    expect(f.timers.size).toBe(0);
+    expect(disposed).toBe(1);
+  });
+  it("the plain fade leaves the solid logo alone: it goes with the cover", async () => {
+    const o = opening({}, { ready: false });
+    await o.f.advance(WORK_LOADER.lift);
+    expect(o.f.present.has("intro")).toBe(false);
+    expect(o.l.log).toEqual([]);
+  });
+});
+
+describe("startWorkLoader: the head script's failsafe gets there first", () => {
+  /** What the failsafe does (lib/intro-session.ts): intro off, intro-timeout on. */
+  const failsafe = (f: ReturnType<typeof fake>) => {
+    f.present.delete("intro");
+    f.present.add("intro-timeout");
+  };
+  it("mid-opening: the run ends at its next step, Tab is let go, the canvas goes, the solid logo fades and intro-landed is never added without intro", async () => {
+    const o = opening();
+    const start = 100 + WORK_LOADER.open;
+    await o.f.advance(start - 150 + 700);
+    failsafe(o.f);
+    await o.f.advance(WORK_LOADER.dissolveAt - 700);
+    expect(o.f.env.now()).toBe(start + WORK_LOADER.dissolveAt);
+    expect(o.held).toEqual(["hold", "release"]);
+    expect(o.g.state.disposed).toBe(1);
+    expect(o.f.added).toEqual([]);
+    expect(o.f.present.size).toBe(0);
+    expect(o.f.timers.size).toBe(0);
+    expect(o.f.store.get(INTRO_KEY)).toBe("1");
+    expect(o.l.log.map((e) => e.call)).toEqual(["fly", "fade"]);
+    await o.f.advance(5000);
+    expect(o.f.added).toEqual([]);
+  });
+  it("before the logo's cue: the logo does not set off for a page that is already unlocked", async () => {
+    const o = opening();
+    await o.f.advance(WORK_LOADER.open - 50 + 100);
+    failsafe(o.f);
+    await o.f.advance(WORK_LOADER.logoAt - 100);
+    expect(o.l.log.map((e) => e.call)).toEqual(["fade"]);
+    expect(o.held).toEqual(["hold", "release"]);
+    expect(o.f.present.size).toBe(0);
+  });
+  it("while the cue is still waited for: the next poll ends the run, and nothing opens", async () => {
+    const o = opening({ fonts: "pending" });
+    await o.f.advance(WORK_LOADER.open - 50 + 250);
+    failsafe(o.f);
+    await o.f.advance(LIFT_POLL_MS);
+    expect(o.g.state.started).toEqual([]);
+    expect(o.g.state.disposed).toBe(1);
+    expect(o.held).toEqual(["hold", "release"]);
+    expect(o.f.present.size).toBe(0);
+    expect(o.f.timers.size).toBe(0);
+    expect(o.l.log).toEqual([]);
+  });
+});
+
+describe("startWorkLoader: a bundle that comes late in the loader", () => {
+  /** Joined at `at` on the head script's clock (t0 is 0), with a ready canvas on offer. */
+  const joinAt = (at: number, over: Parameters<typeof fake>[0] = {}) => {
+    const f = fake({ classes: ["intro"], t0: 0, now: at, ...over });
+    const g = fakeGlass(f);
+    const l = fakeLogo(f);
+    let made = 0;
+    const held: string[] = [];
+    startWorkLoader({ ...f.env, glass: () => (made++, g.glass), logo: l.logo, holdTab: () => (held.push("hold"), () => void held.push("release")) });
+    return { f, g, l, held, made: () => made };
+  };
+  it("at 5 s: no canvas is made, nothing opens, and the plain fade lifts at once, long before the lock bound", async () => {
+    const j = joinAt(5000);
+    expect(j.made()).toBe(0);
+    await j.f.advance(0);
+    expect(j.f.present.has("intro")).toBe(false);
+    expect(j.held).toEqual(["hold", "release"]);
+    expect(j.l.log).toEqual([]);
+    expect(j.f.env.now()).toBeLessThan(WORK_LOCK_MS);
+  });
+  it.each([5000, 5500, 6000, WORK_LOCK_MS - 1])("joined at %i ms it is over before the lock bound, with no opening under way at it", async (at) => {
+    const j = joinAt(at, { fonts: "pending" });
+    await j.f.advance(WORK_LOCK_MS - at - 1);
+    expect(j.f.present.has("intro")).toBe(false);
+    expect(j.g.state.started).toEqual([]);
+    expect(j.held).toEqual(["hold", "release"]);
+    expect(j.f.added).toEqual([]);
+  });
+  it("at the latest moment an opening still fits (a poll past the cue's cap) it opens at once and ends 100 ms inside the lock bound", async () => {
+    const latest = WORK_LOADER.open + WORK_LOADER.readyMaxWait + LIFT_POLL_MS;
+    const j = joinAt(latest);
+    expect(j.made()).toBe(1);
+    await j.f.advance(0);
+    expect(j.g.state.started).toEqual([{ at: latest, ms: WORK_LOADER.openMs }]);
+    await j.f.advance(WORK_LOADER.openMs);
+    expect(j.f.present.has("intro")).toBe(false);
+    expect(j.f.env.now()).toBe(WORK_LOCK_MS - 100);
+  });
+  it("a millisecond after that it makes no canvas", () => {
+    expect(joinAt(WORK_LOADER.open + WORK_LOADER.readyMaxWait + LIFT_POLL_MS + 1).made()).toBe(0);
+  });
+  it("a cue found too late (timers running slow, fonts never) gives the canvas up and takes the plain fade, inside the lock bound", async () => {
+    const f = fake({ ...playing, fonts: "pending" });
+    const g = fakeGlass(f);
+    const l = fakeLogo(f);
+    // every timer fires 90 ms late: the polls drift until the cue's cap is found more than a poll past it
+    startWorkLoader({ ...f.env, setTimeout: (fn, ms) => f.env.setTimeout(fn, ms + 90), glass: () => g.glass, logo: l.logo });
+    await f.advance(WORK_LOCK_MS - 50 - 1);
+    expect(g.state.started).toEqual([]);
+    expect(g.state.disposed).toBe(1);
+    expect(f.present.has("intro")).toBe(false);
+    expect(l.log).toEqual([]);
+  });
+  it("one late timer does not push the next: the dissolve is timed from the opening's start, not from the logo's cue", async () => {
+    const f = fake(playing);
+    const g = fakeGlass(f);
+    const l = fakeLogo(f);
+    let late = 0;
+    startWorkLoader({ ...f.env, setTimeout: (fn, ms) => f.env.setTimeout(fn, ms + late), glass: () => g.glass, logo: l.logo });
+    await f.advance(WORK_LOADER.open - 50);
+    const start = g.state.started[0].at;
+    late = 0;
+    // the logo's cue itself comes 60 ms late (it was scheduled before `late` could be set, so move the clock past it by hand)
+    const cue = [...f.timers.entries()].find(([, t]) => t.at === start + WORK_LOADER.logoAt);
+    if (!cue) throw new Error("no logo cue");
+    cue[1].at += 60;
+    await f.advance(WORK_LOADER.openMs);
+    expect(l.log.map((e) => [e.call, e.at - start])).toEqual([
+      ["fly", WORK_LOADER.logoAt + 60],
+      ["fade", WORK_LOADER.dissolveAt],
+    ]);
   });
 });
 

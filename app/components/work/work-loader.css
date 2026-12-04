@@ -2,7 +2,7 @@
  * The work page's first-visit loader: a black cover over the whole viewport with the home loader's opening (the big name grows and comes
  * into focus, rolls away, then the logo rises group by group). It then opens: a canvas inside the cover (work-glass.ts) takes over the black
  * and opens it from the centre with the home painting's liquid-glass edge, while the solid logo glides up into the page's own logo (the
- * characters of LogoArt) and dissolves into it. About 4.4 s in all. Where the canvas cannot be had, the black fades out instead, at 3.3 s.
+ * characters of LogoArt) and dissolves into it. About 4.4 s in all. Where the canvas cannot be had, or the script came too late to open it, the black fades out instead, at 3.3 s.
  * The name and the logo's rise run from CSS from the first paint, under html.intro (set by the head script, lib/intro-session.ts, before
  * first paint), so they need no JavaScript to start; use-work-loader.ts decides how the cover ends and when html.intro comes off, and
  * the cover's opacity transition below is the plain fade. Without html.intro (a returning visitor, reduced motion, a deep link, no JavaScript at all,

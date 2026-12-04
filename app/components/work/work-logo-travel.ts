@@ -3,7 +3,8 @@
  * alone, which a browser can run on the compositor, from its place in the middle of the screen to exactly over the page's logo box
  * (LogoArt's `.work-logo`), and then dissolves. The measuring and the maths are work-loader-flip.ts.
  *
- * Nothing here is needed for the page to work: if anything cannot be measured or animated, `fly` says no and the loader fades the solid logo out instead.
+ * Nothing here is needed for the page to work: if anything cannot be measured or animated, `fly` says no and the loader fades the solid logo out instead
+ * (by a transition where there is no Web Animations API).
  */
 
 import type { LogoTravel } from "./work-loader-run";
@@ -42,14 +43,24 @@ export function createLogoTravel(): LogoTravel {
     },
     fade(ms) {
       const el = solid ?? document.querySelector<SVGElement>(SOLID);
-      if (!el || typeof el.animate !== "function") return;
+      if (!el) return;
+      solid = el;
+      if (typeof el.animate !== "function") {
+        // No Web Animations here (so it did not fly either): a transition does the same, or it would sit solid over the page's own logo.
+        el.style.transition = `opacity ${ms}ms ease`;
+        el.style.opacity = "0";
+        return;
+      }
       // fill: forwards keeps it gone while the cover fades out after it; the cover is hidden at the end of that
       animations.push(el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: "ease", fill: "forwards" }));
     },
     reset() {
       for (const a of animations) a.cancel();
       animations.length = 0;
-      if (solid) solid.style.willChange = "";
+      if (!solid) return;
+      solid.style.willChange = "";
+      solid.style.transition = "";
+      solid.style.opacity = "";
     },
   };
 }

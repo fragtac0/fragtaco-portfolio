@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LIFT_POLL_MS } from "../home/hero/loader-timeline";
 import { LOADER } from "../home/hero/loader-timeline";
-import { WORK_LOADER, WORK_LOCK_MS, dissolvePlan, workCueDue, workLiftPlan, workOpenPlan } from "./work-loader-timeline";
+import { WORK_LOADER, WORK_LOCK_MS, dissolvePlan, workCueDue, workLiftPlan, workOpenFits } from "./work-loader-timeline";
 
 /** y of a CSS cubic-bezier(x1, y1, x2, y2) at time x (by bisection on x), to check a curve's progress. */
 function bezier(x1: number, y1: number, x2: number, y2: number, x: number): number {
@@ -41,9 +41,6 @@ describe("WORK_LOADER", () => {
     expect(WORK_LOADER.fadeMs).toBe(450);
     expect(WORK_LOADER.readyMaxWait).toBe(1500);
   });
-  it("gives the opening's first frame 200 ms past the cue", () => {
-    expect(WORK_LOADER.graceMs).toBe(200);
-  });
   it("takes 4.4 s in all when nothing waits", () => {
     expect(WORK_LOADER.open + WORK_LOADER.openMs).toBe(4400);
   });
@@ -60,10 +57,9 @@ describe("WORK_LOCK_MS", () => {
     expect(t + WORK_LOADER.openMs).toBeLessThan(WORK_LOCK_MS);
   });
   it("is after the end of the slowest plain fade too (a canvas that never drew, then fonts that never came)", () => {
-    // the cue is found at the cap, the grace runs out two polls later, and then the plain fade lifts at its own cap
+    // the cue is found at the cap, the canvas is given up there, and then the plain fade lifts at its own cap
     let t: number = WORK_LOADER.open;
     while (!workCueDue({ now: t, shown: 0, fontsReady: false })) t += LIFT_POLL_MS;
-    t += WORK_LOADER.graceMs;
     while (workLiftPlan({ now: t, shown: 0, fontsReady: false }) === "wait") t += LIFT_POLL_MS;
     expect(t).toBeLessThan(WORK_LOCK_MS);
   });
@@ -90,15 +86,20 @@ describe("workCueDue", () => {
   });
 });
 
-describe("workOpenPlan", () => {
-  it("opens when the canvas is ready, at once", () => {
-    expect(workOpenPlan({ glass: "ready", waited: 0 })).toBe("open");
-    expect(workOpenPlan({ glass: "ready", waited: 5000 })).toBe("open");
+describe("workOpenFits", () => {
+  it("fits at the cue and at the cue's cap, and a poll past the cap, which is the latest a cue is found", () => {
+    expect(workOpenFits(WORK_LOADER.open)).toBe(true);
+    expect(workOpenFits(WORK_LOADER.open + WORK_LOADER.readyMaxWait)).toBe(true);
+    expect(workOpenFits(WORK_LOADER.open + WORK_LOADER.readyMaxWait + LIFT_POLL_MS)).toBe(true);
   });
-  it("waits for a canvas that is not ready for 200 ms after the cue, and then gives up on it", () => {
-    expect(workOpenPlan({ glass: "pending", waited: 0 })).toBe("wait");
-    expect(workOpenPlan({ glass: "pending", waited: WORK_LOADER.graceMs - 1 })).toBe("wait");
-    expect(workOpenPlan({ glass: "pending", waited: WORK_LOADER.graceMs })).toBe("fade");
+  it("does not fit a millisecond later: the opening would still be running when the head script's failsafe unlocks the page", () => {
+    expect(workOpenFits(WORK_LOADER.open + WORK_LOADER.readyMaxWait + LIFT_POLL_MS + 1)).toBe(false);
+    expect(workOpenFits(5000)).toBe(false);
+  });
+  it("leaves 100 ms between the end of the latest opening and the lock bound", () => {
+    let latest = 0;
+    for (let t = 0; t <= WORK_LOCK_MS; t++) if (workOpenFits(t)) latest = t;
+    expect(WORK_LOCK_MS - (latest + WORK_LOADER.openMs)).toBe(100);
   });
 });
 

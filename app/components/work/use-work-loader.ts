@@ -38,8 +38,9 @@ function holdTab(): () => void {
  *   reached WORK_LOADER.open (and the fonts are loaded, so the logo in characters can be drawn behind the cover, but never more than
  *   WORK_LOADER.readyMaxWait past that on the head script's clock: workCueDue) the black opens from the centre with home's glass edge, the solid
  *   logo flies up into the page's logo and dissolves into it (work-logo-travel.ts), and when the opening is over it takes html.intro off and marks
- *   the loader seen (the flag home reads, so neither page plays it again in this tab session). Where the canvas cannot be had, or has no
- *   first frame within WORK_LOADER.graceMs of the cue, the black fades out instead at WORK_LOADER.lift (workLiftPlan). The Tab key is held meanwhile.
+ *   the loader seen (the flag home reads, so neither page plays it again in this tab session). Where the canvas cannot be had, has no first
+ *   frame, or the opening could no longer end inside the lock bound (workOpenFits), the black fades out instead at WORK_LOADER.lift
+ *   (workLiftPlan). The Tab key is held meanwhile.
  * - late: the failsafe already took the class off, the lock bound (WORK_LOCK_MS) has passed, or the head script never ran (a client-side arrival
  *   from another page, which has nothing to play). The classes are gone and the loader is marked seen.
  * - skip: seen, reduced motion or a deep link. The classes are gone and nothing else.
