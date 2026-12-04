@@ -1731,3 +1731,37 @@ Two questions, with options.
 
 1. **How the whole page appears once the logo is up.** The new order was put to him first: black screen with the logo, the logo glides up to its place, and only then the whole page appears (in R82 the page opened first and only the "I am a ..." line waited). Options: a top to bottom wipe of the whole screen (recommended; the glass opening would no longer play on this page), the glass opening moved later, or a plain fade. His answer: **"Top to bottom wipe (Recommended)"**.
 2. **How fast the logo glides up** (1.6 s in R82). Options: 1.2 s (recommended), 1.0 s, 0.8 s. His answer: **"1.0 second"**.
+
+### More asks while R83 was being built (5 December 2026)
+
+Three messages, in this order.
+
+> can you also fetch the cover image for all the IG adn YT reels for now
+
+He was asked where the 18 Instagram covers should live, since Instagram's picture links expire within days and a cover only shows if a copy is saved. Options: in the site for now (recommended; they then also sit in the public repo, replacing the earlier rule that no Instagram picture is stored there, until he sends his own frames), or on this computer only. His answer: **"In the site, for now (Recommended)"**. The 3 YouTube Shorts load their picture from YouTube when the page is viewed, as the long videos do.
+
+> also rename
+>
+> Atique Kudchi to Frido
+> Fragtaco to personal
+>
+> and for long form
+> Show the 2026 ones first and then the older
+> Two videos from the same channel should be spaced apart
+>
+> Remove the //Long form and //short form
+>
+> Duplicate featurework - increase font size slightly and make them
+>
+> Featured Long Form
+> Featured Short Form
+
+> In Clients add
+> Licious
+> Elra
+> Savaari Foods
+> Scalpe
+> Supa
+>
+> Add IG pages for all except supa
+> https://heysupa.com/ ad thiis for that
