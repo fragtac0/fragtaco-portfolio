@@ -39,7 +39,7 @@ export function introMode(s: {
  * Failsafe: the class locks scrolling, and the page's script removes it when its loader is done, so a slow or failed bundle
  * would leave the page locked. A timer at `lockMs` removes it regardless and adds `intro-timeout`. Home's bound is INTRO_LOCK_MS (7.9 s: the loader's longest
  * length, its end plus the longest reveal wait and the longest wait for the page behind it to be ready, and a poll); loader.css uses `intro-timeout` to
- * show a finished hero (final lockup, blurred painting) until the hero's script takes over. The work page's bound is WORK_LOCK_MS (4.4 s); there the
+ * show a finished hero (final lockup, blurred painting) until the hero's script takes over. The work page's bound is WORK_LOCK_MS (4.9 s); there the
  * page is simply there once the class is gone.
  */
 // The only values interpolated into the script are JSON.stringify of constants (the storage key, the deep links and the lock length), so
@@ -78,7 +78,9 @@ const INTRO_SCRIPTS: ReadonlyMap<string, string> = new Map([
 
 /** The head script for the page at `pathname`, or null when that page has no loader. */
 export function introScriptFor(pathname: string): string | null {
-  return INTRO_SCRIPTS.get(pathname) ?? null;
+  // "/work/" is the work page too (the router matches it), so it gets the same script: without it that address would show no loader and still mark it seen
+  const trimmed = pathname.replace(/\/+$/, "");
+  return INTRO_SCRIPTS.get(trimmed === "" ? pathname : trimmed) ?? null;
 }
 
 /**

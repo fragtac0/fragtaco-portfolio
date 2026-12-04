@@ -181,9 +181,9 @@ describe("the head script for each page", () => {
     ["work", WORK_INTRO_HEAD_SCRIPT, WORK_LOCK_MS],
   ] as const;
 
-  it("has the two bounds the pages need: home's 7.9 s and the work page's 4.4 s", () => {
+  it("has the two bounds the pages need: home's 7.9 s and the work page's 4.9 s", () => {
     expect(INTRO_LOCK_MS).toBe(7900);
-    expect(WORK_LOCK_MS).toBe(4400);
+    expect(WORK_LOCK_MS).toBe(4900);
   });
   it.each(variants)("the %s script is plain ES5, never closes its <script> element and asks for the one media query", (_page, script) => {
     expect(script).not.toMatch(/=>|\blet\b|\bconst\b|`|\.\.\.|\?\.|\?\?/);
@@ -239,9 +239,17 @@ describe("introScriptFor", () => {
   it("gives home and the work page their own script, and every other page none", () => {
     expect(introScriptFor("/")).toBe(INTRO_HEAD_SCRIPT);
     expect(introScriptFor("/work")).toBe(WORK_INTRO_HEAD_SCRIPT);
-    for (const path of ["/experience", "/work/long-form", "/work/", "/timeline", "", "/toString", "/__proto__"]) {
+    for (const path of ["/experience", "/work/long-form", "/work/long-form/", "/Work", "/timeline", "", "/toString", "/__proto__"]) {
       expect(introScriptFor(path), path).toBeNull();
     }
+  });
+  it("treats a trailing slash as the same page, as the router does: /work/ plays the work loader", () => {
+    expect(introScriptFor("/work/")).toBe(WORK_INTRO_HEAD_SCRIPT);
+    expect(introScriptFor("/work//")).toBe(WORK_INTRO_HEAD_SCRIPT);
+    expect(introScriptFor("//")).toBeNull();
+    // the Layout keeps the script while the visitor stays on the address the document was loaded on, slash and all
+    expect(keepIntroScript("/work/", "/work/")).toBe("/work/");
+    expect(keepIntroScript("/work/", "/")).toBeNull();
   });
 });
 

@@ -1581,10 +1581,22 @@ What was built (R81):
 - A first landing on `/work` opens on a black cover: "Aditya Bhoir" grows and comes into focus and rolls away, the FragTaco logo rises letter by letter, and at 3.3 s the black fades over 0.45 s to the work page. The name and the logo are the home loader's own, at the same size, place and timing, so the two loaders read as one. The page loads behind the cover meanwhile.
 - One loader per visit, shared by both pages. Whoever has seen it on `/work` does not get it on the home page, and the other way round. A refresh never replays it. A new tab, or coming back after closing the browser, plays it once more. Arriving on `/work` from another page of the site plays nothing, as before.
 - It is skipped for a visitor who asks for reduced motion, and a visitor without JavaScript never sees the cover.
-- The cover never traps anyone. It lifts when the page's fonts are in, at the latest one second after its normal time, and the page unlocks by itself at 4.4 s even if the site's script never arrives.
+- The cover never traps anyone. It lifts when the page's fonts are in, at the latest a second and a half after its normal time, and the page unlocks by itself at 4.9 s even if the site's script never arrives.
 - My experience has no loader: he asked for both pages, and it keeps its own arrival.
 - The home loader is unchanged.
 
 A fault found by looking at it and fixed before the review: the letters of the name never showed on the work page, only a black screen and then the logo. The easing the letters use was defined for the home page alone, and a style that names a missing value is dropped whole. The cover now carries the value itself, and a test checks that every value the cover's styles name exists on the work page.
 
 Checks: typecheck, lint and 2,273 tests pass. Seen in Chromium on the local server at 1440 by 900 and at 375 wide: the name, the logo, the fade, the seen flag after it, no cover on a refresh, the home page's skipped form after the work loader, the home loader still playing on a fresh visit to the home page, and no cover on the way from home to work. Not checked: Safari, a real phone, a slow connection, and the built site (the local server is the development one).
+
+After the build it was reviewed once (R81.1), and these were fixed:
+
+- On a slow first visit the last letters of the logo could jump into place as the black faded. The cover's motion starts a little later than the page's first script, by the time the styles take to arrive, and the lift was timed from the script. The lift now follows the motion itself, and the longest wait went from one second to a second and a half to leave room for it.
+- If the work page failed to load and showed the error page, the page stayed locked for a few seconds with nothing to unlock it. An error page no longer gets the loader's script. The home page had the same fault and is fixed with it.
+- The address with a slash at the end (`/work/`) showed no loader and still counted the loader as seen. It now plays there as on `/work`.
+- The Tab key could reach links behind the cover that nobody could see. It is held until the cover lifts.
+- Tests were added for each of these, and one that checked nothing was replaced.
+
+Left as it is, and worth knowing: a visit that starts on My experience and then goes to home or work by the dock sees no loader at all in that tab, because moving to either page from inside the site counts it as seen. The home page already worked this way.
+
+Checks after the fixes: typecheck, lint and 2,286 tests pass, and the loader was looked at again in Chromium on the local server. The slow-connection case was reasoned from the code and covered by tests, not seen on a slow connection.

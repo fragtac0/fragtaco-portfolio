@@ -8,15 +8,40 @@ let effectRuns = 0;
  * The script side of the work page's first-visit loader. work-loader.css runs everything you see, from the first paint, under html.intro; this
  * only decides when that class comes off (which starts the cover's fade). It reads what the home hero's loader reads (the seen flag, reduced
  * motion, the head script's clock `__introT0`, whether html.intro is present) and does one of three things (startWorkLoader):
- * - join: the head script ran and the page is still locked. At WORK_LOADER.done on the head script's clock it takes html.intro off and marks the
- *   loader seen (the flag home reads, so neither page plays it again in this tab session). It waits for the fonts first, so the logo in
- *   characters can be drawn behind the cover, but never more than WORK_LOADER.fontsMaxWait longer (workLiftPlan).
+ * - join: the head script ran and the page is still locked. When the cover's animations have reached WORK_LOADER.done it takes html.intro off and
+ *   marks the loader seen (the flag home reads, so neither page plays it again in this tab session). It waits for the fonts first, so the logo in
+ *   characters can be drawn behind the cover, but never more than WORK_LOADER.readyMaxWait past that time on the head script's clock (workLiftPlan).
+ *   The Tab key is held meanwhile.
  * - late: the failsafe already took the class off, the lock bound (WORK_LOCK_MS) has passed, or the head script never ran (a client-side arrival
  *   from another page, which has nothing to play). The classes are gone and the loader is marked seen.
  * - skip: seen, reduced motion or a deep link. The classes are gone and nothing else.
  * The page is never left locked: when the visitor leaves the work page mid-loader, the classes come off, the loader is marked seen (home then takes
  * its skipped form) and the clock is forgotten.
  */
+/**
+ * How far the cover's animations have run, in ms: the document's animation clock less the moment they started. They all start together,
+ * with the first style pass, so any one of them tells. Null when the browser cannot say (no cover, no animation, no clock).
+ */
+function coverPlayed(): number | null {
+  const cover = document.querySelector(".work-loader");
+  const first = cover?.getAnimations?.({ subtree: true })[0];
+  const started = first?.startTime;
+  const clock = document.timeline?.currentTime;
+  return typeof started === "number" && typeof clock === "number" ? clock - started : null;
+}
+
+/**
+ * While the cover is up the page behind it can still be reached with Tab, though nothing of it can be seen: the key is held until the lift.
+ * A screen reader reads the page itself meanwhile (the cover is hidden from it), and a pointer meets the cover.
+ */
+function holdTab(): () => void {
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key === "Tab") event.preventDefault();
+  };
+  document.addEventListener("keydown", onKey, true);
+  return () => document.removeEventListener("keydown", onKey, true);
+}
+
 export function useWorkLoader() {
   useEffect(() => {
     const run = ++effectRuns;
@@ -30,6 +55,8 @@ export function useWorkLoader() {
       setTimeout: (fn, ms) => window.setTimeout(fn, ms),
       clearTimeout: (id) => window.clearTimeout(id),
       fonts: "fonts" in document ? document.fonts : undefined,
+      shown: coverPlayed,
+      holdTab,
     });
     return () => {
       loader.stop();

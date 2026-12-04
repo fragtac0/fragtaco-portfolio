@@ -136,15 +136,15 @@ describe("startWorkLoader: join (the head script ran and the page is locked)", (
     expect(f.present.has("intro")).toBe(false);
     expect(f.store.get(INTRO_KEY)).toBe("1");
   });
-  it("lifts regardless 1 s past the nominal time when the fonts never come, and before the head script's failsafe (4.4 s)", async () => {
+  it("lifts regardless 1.5 s past the nominal time when the fonts never come, and before the head script's failsafe (4.9 s)", async () => {
     const f = fake({ ...playing, fonts: "pending" });
     startWorkLoader(f.env);
-    await f.advance(WORK_LOADER.done - 50 + WORK_LOADER.fontsMaxWait - 1);
+    await f.advance(WORK_LOADER.done - 50 + WORK_LOADER.readyMaxWait - 1);
     expect(f.present.has("intro")).toBe(true);
     await f.advance(LIFT_POLL_MS);
     expect(f.present.has("intro")).toBe(false);
     expect(f.timers.size).toBe(0);
-    expect(WORK_LOADER.done + WORK_LOADER.fontsMaxWait + LIFT_POLL_MS).toBe(WORK_LOCK_MS);
+    expect(WORK_LOADER.done + WORK_LOADER.readyMaxWait + LIFT_POLL_MS).toBe(WORK_LOCK_MS);
   });
   it("does not wait for fonts that failed to load", async () => {
     const f = fake({ ...playing, fonts: "pending" });
@@ -269,5 +269,75 @@ describe("startWorkLoader: leaving the page", () => {
     await f.advance(WORK_LOADER.done - 50);
     expect(f.present.has("intro")).toBe(false);
     second.stop();
+  });
+});
+
+describe("startWorkLoader: the lift follows the cover's own animations", () => {
+  // The animations start with the first style pass, which on a cold visit is later than the head script. `shown` is how far they have run.
+  it("holds the lift while the animations are behind the head script's clock, and lifts when they reach the nominal time", async () => {
+    const f = fake(playing);
+    const lag = 400;
+    startWorkLoader({ ...f.env, shown: () => f.env.now() - 100 - lag });
+    await f.advance(WORK_LOADER.done - 50 + lag - LIFT_POLL_MS);
+    expect(f.present.has("intro")).toBe(true);
+    await f.advance(LIFT_POLL_MS);
+    expect(f.present.has("intro")).toBe(false);
+    expect(f.store.get(INTRO_KEY)).toBe("1");
+  });
+  it("lifts at the cap when the animations never start, before the head script's failsafe", async () => {
+    const f = fake(playing);
+    startWorkLoader({ ...f.env, shown: () => 0 });
+    await f.advance(WORK_LOADER.done - 50 + WORK_LOADER.readyMaxWait - 1);
+    expect(f.present.has("intro")).toBe(true);
+    await f.advance(LIFT_POLL_MS);
+    expect(f.present.has("intro")).toBe(false);
+    expect(f.env.now() - 100).toBeLessThan(WORK_LOCK_MS);
+  });
+  it("uses the head script's clock when the browser cannot say how far they have run", async () => {
+    const f = fake(playing);
+    startWorkLoader({ ...f.env, shown: () => null });
+    await f.advance(WORK_LOADER.done - 50);
+    expect(f.present.has("intro")).toBe(false);
+  });
+});
+
+describe("startWorkLoader: the Tab key is held while the cover is up", () => {
+  const held = () => {
+    const log: string[] = [];
+    return { log, holdTab: () => (log.push("hold"), () => void log.push("release")) };
+  };
+  it("holds it on a join and lets it go at the lift", async () => {
+    const f = fake(playing);
+    const h = held();
+    startWorkLoader({ ...f.env, holdTab: h.holdTab });
+    expect(h.log).toEqual(["hold"]);
+    await f.advance(WORK_LOADER.done - 50);
+    expect(h.log).toEqual(["hold", "release"]);
+  });
+  it("lets it go once when the visitor leaves mid-loader", () => {
+    const f = fake(playing);
+    const h = held();
+    const run = startWorkLoader({ ...f.env, holdTab: h.holdTab });
+    run.stop();
+    run.leave();
+    run.leave();
+    expect(h.log).toEqual(["hold", "release"]);
+  });
+  it("lets it go when a run is stopped, so StrictMode's first run does not hold it for good", async () => {
+    const f = fake(playing);
+    const h = held();
+    startWorkLoader({ ...f.env, holdTab: h.holdTab }).stop();
+    expect(h.log).toEqual(["hold", "release"]);
+    startWorkLoader({ ...f.env, holdTab: h.holdTab });
+    await f.advance(WORK_LOADER.done - 50);
+    expect(h.log).toEqual(["hold", "release", "hold", "release"]);
+  });
+  it("never holds it when nothing plays (seen, or a client-side arrival)", () => {
+    for (const opts of [{ ...playing, stored: true }, { classes: [], now: 150 }]) {
+      const f = fake(opts);
+      const h = held();
+      startWorkLoader({ ...f.env, holdTab: h.holdTab });
+      expect(h.log).toEqual([]);
+    }
   });
 });

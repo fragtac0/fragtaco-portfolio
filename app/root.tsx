@@ -63,8 +63,11 @@ export function Layout({ children }: PropsWithChildren) {
   // server's element, it is never made again. It is dropped for good the first time the visitor leaves the path the document was loaded on (a later
   // return to "/" or "/work" is a client-side page change, which the page's loader treats as "late": joinLoader in lib/intro-session.ts).
   // The state holds that path (null for a document loaded on a page with no loader).
-  const [scriptPath, setScriptPath] = useState<string | null>(() => (introScriptFor(pathname) === null ? null : pathname));
-  if (keepIntroScript(scriptPath, pathname) !== scriptPath) setScriptPath(null);
+  // An error page gets no script: it has no loader to take the class off again, so the page would stay locked until the failsafe.
+  // (The hook answers null, not undefined, where there is no error.)
+  const failed = useRouteError() != null;
+  const [scriptPath, setScriptPath] = useState<string | null>(() => (failed || introScriptFor(pathname) === null ? null : pathname));
+  if (scriptPath !== null && (failed || keepIntroScript(scriptPath, pathname) !== scriptPath)) setScriptPath(null);
   const introScript = scriptPath === null ? null : introScriptFor(scriptPath);
   // The painting the home loader picked, preloaded from the HTML with high priority. When the hero
   // already remembers a painting (a client-side return to "/") that one is shown instead, so the

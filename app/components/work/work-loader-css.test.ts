@@ -148,7 +148,7 @@ describe("work-loader.css: the cover", () => {
     expect(z("z-loader")).toBeGreaterThan(z("z-detail"));
     expect(z("z-loader")).toBeGreaterThan(z("z-layer"));
     expect(z("z-loader")).toBeGreaterThan(z("z-dock"));
-    expect(z("z-loader")).toBeGreaterThan(z("z-map-beads"));
+    expect(z("z-loader")).toBeGreaterThan(z("z-transition"));
     expect(z("z-dock")).toBe(30); // the dock's own class, z-30 in site-nav.tsx
   });
   it("is invisible and inert at rest, and opaque and in charge of the clicks, with no transition, under html.intro", () => {
@@ -187,5 +187,15 @@ describe("work-loader.css: the cover", () => {
     expect(work).toMatch(
       /@media \(prefers-reduced-motion: reduce\) \{[^@]*html\.intro \.work-loader \.name-big,[^@]*html\.intro \.work-loader \.name-big span,[^@]*html\.intro \.work-loader \.logo \.gw,[^@]*html\.intro \.work-loader \.logo \.gl \{\s*animation: none !important;/,
     );
+  });
+});
+
+describe("work-loader.css and the lift", () => {
+  it("has the logo's last group faded in before the cover lifts (its delay and its 0.6 s fade are within WORK_LOADER.done)", () => {
+    const last = /--rise:\s*(\d+)ms/.exec(rule(work, ".work-loader .logo .gl:nth-child(4)"));
+    expect(last).not.toBeNull();
+    const fade = /logo-rise-fade\s+([\d.]+)s/.exec(rule(work, "html.intro .work-loader .logo .gw, html.intro .work-loader .logo .gl"));
+    expect(fade).not.toBeNull();
+    expect(Number(last?.[1]) + Number(fade?.[1]) * 1000).toBeLessThanOrEqual(WORK_LOADER.done);
   });
 });
