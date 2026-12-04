@@ -1,11 +1,42 @@
 import { INTRO_KEY, introMode, joinLoader } from "../../lib/intro-session";
 import { LIFT_POLL_MS } from "../home/hero/loader-timeline";
-import { WORK_LOADER, WORK_LOCK_MS, workLiftPlan } from "./work-loader-timeline";
+import { WORK_LOADER, WORK_LOCK_MS, dissolvePlan, workCueDue, workLiftPlan, workOpenPlan } from "./work-loader-timeline";
+
+/**
+ * The opening's canvas, as the run sees it (work-glass.ts makes the real one): a transparent canvas inside the cover that draws the black with a
+ * hole in it. It is made when the loader is joined, so that its shader is compiled and its first frame drawn during the name.
+ */
+export type Glass = {
+  /** The first full-black frame has been drawn and the context is alive: the cover's own black may give way to the canvas. */
+  ready(): boolean;
+  /** The context was lost (or the canvas can no longer draw). A lost canvas is never `ready`. */
+  lost(): boolean;
+  /**
+   * Hands the black over (the cover's own background goes transparent in the frame the first opening frame is drawn in) and opens it over
+   * `ms`. `onEnd` is called once: with true when the opening has run its course, with false when the canvas was lost on the way.
+   */
+  start(ms: number, onEnd: (completed: boolean) => void): void;
+  /** Removes the canvas and gives the context back. Safe to call again. */
+  dispose(): void;
+};
+
+/** The solid logo's flight to the page's logo (work-logo-travel.ts makes the real one). */
+export type LogoTravel = {
+  /**
+   * Measures the solid logo and the page's logo and sets the solid one off over `ms`, by transform alone. Returns false, having done nothing,
+   * when the page's logo cannot be measured, has no size or is not on screen.
+   */
+  fly(ms: number): boolean;
+  /** Fades the solid logo out over `ms` (the dissolve into the page's logo, or its plain fade when it did not fly). */
+  fade(ms: number): void;
+  /** Takes every animation off the solid logo (the visitor left mid-flight). */
+  reset(): void;
+};
 
 /** What the work page's loader needs from the browser: passed in, so the whole of it can be run against fakes in a test. */
 export type WorkLoaderEnv = {
   /** The classes of <html>. */
-  classes: { contains(name: string): boolean; remove(...names: string[]): void };
+  classes: { contains(name: string): boolean; add(name: string): void; remove(...names: string[]): void };
   /** sessionStorage; asking for it may throw (blocked storage). */
   storage: () => Pick<Storage, "getItem" | "setItem">;
   reducedMotion: boolean;
@@ -22,10 +53,14 @@ export type WorkLoaderEnv = {
   shown?: () => number | null;
   /** Holds the Tab key while the cover is up (the page behind it is in the tab order and cannot be seen); returns what lets it go. */
   holdTab?: () => () => void;
+  /** Makes the opening's canvas (null where WebGL is not to be had or its shader does not build). Without it the loader ends in the plain fade. */
+  glass?: () => Glass | null;
+  /** The solid logo's flight. Without it the solid logo is only ever faded out. */
+  logo?: LogoTravel;
 };
 
 export type WorkLoaderRun = {
-  /** Clears the timers. Runs on every cleanup, StrictMode's included. */
+  /** Clears the timers and gives the canvas back. Runs on every cleanup, StrictMode's included. */
   stop: () => void;
   /** The visitor has left the work page for good: never leave it locked, and have home take its skipped form. */
   leave: () => void;
@@ -34,10 +69,17 @@ export type WorkLoaderRun = {
 /**
  * Starts the script side of the work page's loader (see useWorkLoader, which calls it from an effect). It reads the same inputs as the home
  * hero's loader and takes one of three forms, by `joinLoader` with the work page's lock bound (WORK_LOCK_MS):
- * join (schedule the lift: workLiftPlan), late (unlock, mark seen) or skip (unlock).
+ * join (see below), late (unlock, mark seen) or skip (unlock).
+ *
+ * A join makes the opening's canvas at once. At the cue (workCueDue) the canvas, if it is ready, takes over from the cover's black and
+ * opens it, the solid logo flies to the page's logo and dissolves into it, and when the opening is over (or the canvas is lost on the way) the
+ * classes come off, the loader is marked seen and the canvas goes. If there is no canvas, it is lost before the cue or it has not drawn
+ * its first frame a grace after the cue, the loader ends in the plain fade instead (workLiftPlan): the classes come off at its own cue,
+ * the cover fades, and the solid logo goes with it.
  */
 export function startWorkLoader(env: WorkLoaderEnv): WorkLoaderRun {
-  const unlock = () => env.classes.remove("intro", "intro-timeout");
+  // intro-landed lets the page's logo in (work-loader.css), and has no use without intro: it goes whenever intro does
+  const unlock = () => env.classes.remove("intro", "intro-timeout", "intro-landed");
   const markSeen = () => {
     try {
       env.storage().setItem(INTRO_KEY, "1");
@@ -56,12 +98,43 @@ export function startWorkLoader(env: WorkLoaderEnv): WorkLoaderRun {
   const t0 = env.win.__introT0;
   const joined = joinLoader({ mode, t0, now: env.now(), locked: env.classes.contains("intro") }, WORK_LOCK_MS);
 
-  let timer: number | undefined;
-  let lifted = false;
+  // every timer the run has pending, so that one call clears them all
+  const timers = new Set<number>();
+  const later = (fn: () => void, ms: number) => {
+    const id = env.setTimeout(() => {
+      timers.delete(id);
+      fn();
+    }, Math.max(0, ms));
+    timers.add(id);
+  };
+  const clearTimers = () => {
+    for (const id of timers) env.clearTimeout(id);
+    timers.clear();
+  };
+
+  let ended = false;
+  let glass: Glass | null = null;
   let releaseTab: (() => void) | undefined;
   const letTabGo = () => {
     releaseTab?.();
     releaseTab = undefined;
+  };
+  const dropGlass = () => {
+    glass?.dispose();
+    glass = null;
+  };
+
+  /** The loader is over, by whichever way: the classes come off (which starts the cover's fade), it is marked seen, the canvas goes. */
+  const end = () => {
+    if (ended) return;
+    ended = true;
+    clearTimers();
+    letTabGo();
+    unlock();
+    markSeen();
+    delete env.win.__introT0;
+    // the solid logo is left as it is: it has dissolved by now, or goes with the cover's fade
+    dropGlass();
   };
 
   if (joined === "join" && t0 !== undefined) {
@@ -72,19 +145,47 @@ export function startWorkLoader(env: WorkLoaderEnv): WorkLoaderRun {
     };
     void env.fonts?.ready.then(ready, ready);
     releaseTab = env.holdTab?.();
-    const lift = () => {
-      timer = undefined;
-      if (workLiftPlan({ now: clock(), shown: env.shown?.() ?? null, fontsReady }) === "wait") {
-        timer = env.setTimeout(lift, LIFT_POLL_MS);
-        return;
-      }
-      lifted = true;
-      letTabGo();
-      unlock();
-      markSeen();
-      delete env.win.__introT0;
+    glass = env.glass?.() ?? null;
+    /** When the opening's cue came (on the head script's clock), for the canvas's grace. */
+    let cueAt: number | null = null;
+
+    /** The solid logo's cue, `logoAt` after the opening started: it flies if the page's logo can be found, and the dissolve is timed by whether it did. */
+    const logoCue = () => {
+      const plan = dissolvePlan(env.logo?.fly(WORK_LOADER.logoMs) ?? false);
+      later(() => env.logo?.fade(WORK_LOADER.dissolveMs), plan.fadeAt - WORK_LOADER.logoAt);
+      later(() => env.classes.add("intro-landed"), plan.landAt - WORK_LOADER.logoAt);
     };
-    timer = env.setTimeout(lift, Math.max(0, WORK_LOADER.done - clock()));
+
+    /** The opening: false when the canvas would not start (and the plain fade takes over). */
+    const open = (g: Glass): boolean => {
+      try {
+        g.start(WORK_LOADER.openMs, () => end());
+      } catch {
+        return false;
+      }
+      later(logoCue, WORK_LOADER.logoAt);
+      // the end is on a timer of its own, so a canvas that stops drawing (a hidden tab) cannot hold the page locked
+      later(end, WORK_LOADER.openMs);
+      return true;
+    };
+
+    const poll = () => later(tick, LIFT_POLL_MS);
+    const tick = () => {
+      if (glass?.lost()) dropGlass();
+      const state = { now: clock(), shown: env.shown?.() ?? null, fontsReady };
+      if (glass) {
+        if (!workCueDue(state)) return poll();
+        cueAt ??= state.now;
+        const g = glass;
+        const plan = workOpenPlan({ glass: g.ready() ? "ready" : "pending", waited: state.now - cueAt });
+        if (plan === "wait") return poll();
+        if (plan === "open" && open(g)) return;
+        dropGlass(); // no first frame in time, or it would not start: the plain fade
+      }
+      if (workLiftPlan(state) === "wait") return poll();
+      end();
+    };
+    later(tick, (glass ? WORK_LOADER.open : WORK_LOADER.lift) - clock());
   } else {
     unlock();
     if (joined === "late") markSeen();
@@ -92,15 +193,20 @@ export function startWorkLoader(env: WorkLoaderEnv): WorkLoaderRun {
 
   return {
     stop: () => {
-      if (timer !== undefined) env.clearTimeout(timer);
-      timer = undefined;
+      clearTimers();
       // a stopped run can no longer lift, so it must not go on holding the key (StrictMode's second run holds it afresh)
       letTabGo();
+      if (!ended) {
+        dropGlass();
+        env.logo?.reset();
+      }
     },
     leave: () => {
+      clearTimers();
       letTabGo();
+      dropGlass();
       unlock();
-      if (joined === "join" && !lifted) markSeen();
+      if (joined === "join" && !ended) markSeen();
       delete env.win.__introT0;
     },
   };

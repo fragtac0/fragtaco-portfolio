@@ -1,10 +1,12 @@
 /*
  * The work page's first-visit loader: a black cover over the whole viewport with the home loader's opening (the big name grows and comes
- * into focus, rolls away, then the logo rises group by group), after which the black fades out and the page is there. About 3 s.
- * Everything runs from CSS from the first paint, under html.intro (set by the head script, lib/intro-session.ts, before first paint),
- * so it needs no JavaScript to start; use-work-loader.ts only decides when html.intro comes off (the lift), and the cover's
- * opacity transition below is the fade. Without html.intro (a returning visitor, reduced motion, a deep link, no JavaScript at all,
- * a client-side arrival from another page) the cover is hidden and takes no clicks, and nothing here animates.
+ * into focus, rolls away, then the logo rises group by group). It then opens: a canvas inside the cover (work-glass.ts) takes over the black
+ * and opens it from the centre with the home painting's liquid-glass edge, while the solid logo glides up into the page's own logo (the
+ * characters of LogoArt) and dissolves into it. About 4.4 s in all. Where the canvas cannot be had, the black fades out instead, at 3.3 s.
+ * The name and the logo's rise run from CSS from the first paint, under html.intro (set by the head script, lib/intro-session.ts, before
+ * first paint), so they need no JavaScript to start; use-work-loader.ts decides how the cover ends and when html.intro comes off, and
+ * the cover's opacity transition below is the plain fade. Without html.intro (a returning visitor, reduced motion, a deep link, no JavaScript at all,
+ * a client-side arrival from another page) the cover is hidden and takes no clicks, and nothing here animates or hides.
  * The name's times mirror LOADER in home/hero/loader-timeline.ts, as home's loader.css does, and the keyframes are the same ones
  * (home/hero/name-keyframes.css). Its size and place are home's lockup: work-loader-css.test.ts keeps both in step with it.
  */
@@ -42,6 +44,24 @@ html.intro .work-loader {
   visibility: visible;
   pointer-events: auto;
   transition: none;
+}
+
+/*
+ * The opening. The canvas is the first thing in the cover, over its background and under the name and the logo, the size of the screen and
+ * deaf to the pointer. It is made by script and lies in the cover's own black until the cue, when the cover's background gives way to it
+ * (the class `opening`, added in the frame the canvas starts opening in). The class stays when html.intro comes off: the cover fades out
+ * over a transparent background, and a background that came back then would flash black over the page.
+ */
+.work-loader .glass {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.work-loader.opening {
+  background: transparent;
 }
 
 /* the same slot as home's lockup: the same width, the logo's proportions, centred a little above the middle */
@@ -139,6 +159,20 @@ html.intro .work-loader .logo .gl {
   to {
     opacity: 1;
   }
+}
+
+/*
+ * The page's own logo (LogoArt's box, `.work-logo`, in work.css) is not shown while the solid logo is still the one on screen, so that two logos are never
+ * visible at once: it is hidden from the first paint, and the script lets it in (the class intro-landed on <html>) when the solid logo has landed on it
+ * and begins to dissolve, over WORK_LOADER.dissolveMs, as the solid one fades out. Every rule here hangs off html.intro, so when the head script's failsafe
+ * takes intro off (the bundle never came), or the loader ends any way, the page's logo is simply there. The box is hidden, not its canvas, which has its
+ * own 200 ms fade-in on a hard load (logo-art.tsx), so the two do not fight.
+ */
+html.intro:not(.intro-landed) .work-logo {
+  opacity: 0;
+}
+html.intro .work-logo {
+  transition: opacity 300ms ease;
 }
 
 /* reduced motion never plays the loader (so html.intro is never set); belt and braces */

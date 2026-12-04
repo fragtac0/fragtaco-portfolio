@@ -181,9 +181,9 @@ describe("the head script for each page", () => {
     ["work", WORK_INTRO_HEAD_SCRIPT, WORK_LOCK_MS],
   ] as const;
 
-  it("has the two bounds the pages need: home's 7.9 s and the work page's 4.9 s", () => {
+  it("has the two bounds the pages need: home's 7.9 s and the work page's 6.1 s", () => {
     expect(INTRO_LOCK_MS).toBe(7900);
-    expect(WORK_LOCK_MS).toBe(4900);
+    expect(WORK_LOCK_MS).toBe(6100);
   });
   it.each(variants)("the %s script is plain ES5, never closes its <script> element and asks for the one media query", (_page, script) => {
     expect(script).not.toMatch(/=>|\blet\b|\bconst\b|`|\.\.\.|\?\.|\?\?/);

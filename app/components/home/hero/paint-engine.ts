@@ -14,7 +14,7 @@
 import { kenBurnsZoom } from "./ken-burns";
 import { takeBitmap } from "./paint-bitmaps";
 import { openPaintGl } from "./paint-gl";
-import { REDUCED_REVEAL_MS, revealDuration, runProgress } from "./paint-progress";
+import { REDUCED_REVEAL_MS, revealDuration, revealEase, runProgress } from "./paint-progress";
 
 export { REDUCED_REVEAL_MS };
 
@@ -175,7 +175,7 @@ export function createPaint(
         hasA = 0;
       } else if (mode === "reveal") {
         const k = runProgress(now, t0, dur);
-        pr = reduce ? k : 1 - Math.pow(1 - k, 2.2);
+        pr = reduce ? k : revealEase(k);
         md = reduce ? 2 : 0; // 2: plain crossfade
         hasA = 0;
         if (k >= 1) {

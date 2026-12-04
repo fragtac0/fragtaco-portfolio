@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { LOADER } from "../home/hero/loader-timeline";
+import { OPENING_CLASS } from "./work-glass";
+import { FLIGHT_EASE } from "./work-loader-flip";
 import { WORK_LOADER } from "./work-loader-timeline";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -13,6 +15,9 @@ const keyframes = strip(read("../home/hero/name-keyframes.css"));
 const tokens = read("../../styles/tokens.css");
 const lockupTsx = read("../home/hero/lockup.tsx");
 const loaderTsx = read("./work-loader.tsx");
+const workCss = strip(read("./work.css"));
+const logoArtTsx = read("./logo-art.tsx");
+const glassTs = read("./work-glass.ts");
 
 /** The declarations of the rule whose selector is exactly `selector` (the first one). */
 function rule(css: string, selector: string): string {
@@ -75,9 +80,10 @@ describe("work-loader.css: every value it names exists on the work page", () => 
   it.each(used)("%s is set on :root or in the file", (name) => {
     expect(defined(name), name).toBe(true);
   });
-  it("its ease is the home page's", () => {
+  it("its ease is the home page's, and the logo's flight (work-logo-travel.ts, which cannot read a custom property) uses the same curve", () => {
     const homePage = /\.home-page\s*\{([^}]*)\}/.exec(strip(tokens))?.[1] ?? "";
     expect(prop(rule(work, ".work-loader"), "--ease")).toBe(prop(homePage.replace(/\s+/g, " ").trim(), "--ease"));
+    expect(prop(rule(work, ".work-loader"), "--ease")).toBe(FLIGHT_EASE);
   });
 });
 
@@ -191,11 +197,65 @@ describe("work-loader.css: the cover", () => {
 });
 
 describe("work-loader.css and the lift", () => {
-  it("has the logo's last group faded in before the cover lifts (its delay and its 0.6 s fade are within WORK_LOADER.done)", () => {
+  it("has the logo's last group faded in before the solid logo sets off (its delay and its 0.6 s fade are within the opening's cue and the logo's)", () => {
     const last = /--rise:\s*(\d+)ms/.exec(rule(work, ".work-loader .logo .gl:nth-child(4)"));
     expect(last).not.toBeNull();
     const fade = /logo-rise-fade\s+([\d.]+)s/.exec(rule(work, "html.intro .work-loader .logo .gw, html.intro .work-loader .logo .gl"));
     expect(fade).not.toBeNull();
-    expect(Number(last?.[1]) + Number(fade?.[1]) * 1000).toBeLessThanOrEqual(WORK_LOADER.done);
+    const faded = Number(last?.[1]) + Number(fade?.[1]) * 1000;
+    expect(faded).toBeLessThanOrEqual(WORK_LOADER.lift);
+    expect(faded).toBeLessThanOrEqual(WORK_LOADER.open + WORK_LOADER.logoAt);
+  });
+});
+
+describe("work-loader.css: the opening's canvas", () => {
+  it("is the cover's first child, fixed over the whole screen, deaf to the pointer, under the name and the logo", () => {
+    const glass = rule(work, ".work-loader .glass");
+    expect(prop(glass, "position")).toBe("fixed");
+    expect(prop(glass, "inset")).toBe("0");
+    expect(prop(glass, "pointer-events")).toBe("none");
+    expect(prop(glass, "width")).toBe("100%");
+    expect(prop(glass, "height")).toBe("100%");
+    // it is made by script, never in the server's markup, and put before the slot; the slot is positioned, so it is painted over a canvas that comes before it
+    expect(loaderTsx).not.toContain("canvas");
+    expect(glassTs).toContain("cover.insertBefore(canvas, cover.firstChild)");
+    expect(glassTs).toContain('canvas.className = "glass"');
+    expect(prop(rule(work, ".work-loader .slot"), "position")).toBe("relative");
+    expect(work).not.toMatch(/\.glass[^{]*\{[^}]*z-index/);
+  });
+  it("gives the cover's own background up to it with the class the script adds, which is not under html.intro (it must stay when intro comes off, or black would flash back over the page as the cover fades)", () => {
+    expect(OPENING_CLASS).toBe("opening");
+    expect(prop(rule(work, ".work-loader.opening"), "background")).toBe("transparent");
+    expect(work).not.toMatch(/html\.intro[^{]*\.opening/);
+  });
+});
+
+describe("work-loader.css: the page's own logo while the solid one is on screen", () => {
+  // every rule that names the page's logo box, as [selector, declarations]
+  const rules = Array.from(work.matchAll(/([^{}]*\.work-logo[^{}]*)\{([^}]*)\}/g), (m) => [m[1].replace(/\s+/g, " ").trim(), m[2].replace(/\s+/g, " ").trim()] as const);
+  it("has the two rules, and every one of them hangs off html.intro (so when the failsafe takes intro off, the page's logo is simply there)", () => {
+    expect(rules.map(([selector]) => selector)).toEqual(["html.intro:not(.intro-landed) .work-logo", "html.intro .work-logo"]);
+    for (const [selector] of rules) expect(selector.startsWith("html.intro"), selector).toBe(true);
+  });
+  it("hides the box until the solid logo has landed, and lets it fade in over the dissolve's length", () => {
+    expect(prop(rule(work, "html.intro:not(.intro-landed) .work-logo"), "opacity")).toBe("0");
+    expect(prop(rule(work, "html.intro .work-logo"), "transition")).toBe(`opacity ${WORK_LOADER.dissolveMs}ms ease`);
+  });
+  it("names no other property of the box (it only fades; its size and place are the page's, where the solid logo lands)", () => {
+    expect(rules[0][1].split(";").filter(Boolean)).toHaveLength(1);
+    expect(rules[1][1].split(";").filter(Boolean)).toHaveLength(1);
+  });
+  it("hides the box, not its canvas: the canvas has its own inline fade-in on a hard load, and nothing else on the page sets the box's opacity", () => {
+    expect(work).not.toMatch(/\.work-logo canvas/);
+    expect(workCss).not.toMatch(/\.work-logo[^{]*\{[^}]*opacity/);
+    expect(logoArtTsx).toContain("art.style.opacity");
+    expect(logoArtTsx).not.toMatch(/host\.style|box\.current\.style/);
+  });
+  it("is the box LogoArt draws, which the flight measures", () => {
+    expect(logoArtTsx).toContain('className="work-logo"');
+    expect(read("./work-logo-travel.ts")).toContain('const PAGE_LOGO = ".work-logo";');
+  });
+  it("is in the same file as the cover, so it is loaded when the cover is (a first visit to /work)", () => {
+    expect(loaderTsx).toContain('import "./work-loader.css";');
   });
 });

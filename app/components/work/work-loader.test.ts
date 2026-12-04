@@ -12,6 +12,9 @@ describe("the work loader's markup (the server's HTML)", () => {
     expect(loader).not.toMatch(/<(h1|a|button|input)\b/);
     expect(loader).not.toContain("tabindex");
   });
+  it("has no canvas: the opening's is made by script, only when the loader is joined", () => {
+    expect(loader).not.toContain("<canvas");
+  });
   it("has the name's letters, each with its index as --i, as home's lockup does", () => {
     const spans = [...loader.matchAll(/<span style="--i:(\d+)">([^<]*)<\/span>/g)];
     expect(spans.map((m) => Number(m[1]))).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
