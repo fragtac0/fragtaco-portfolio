@@ -173,10 +173,14 @@ html.intro .work-loader .logo .gl {
  * - the cover's solid logo is hidden from the top down.
  * Each is a mask gradient three times the box's height, which slides by mask-position: a window one box tall onto it. The gradient is black to 45%, soft
  * to 55% and clear after, so the band is 30% of the logo's height, and the other's gradient is its complement (black and clear swapped): the two alphas
- * add to one along the band, so the logo is whole at every moment and no line is hard. Positions run from `0 100%` (the window on the last third) to
- * `0 0%` (the first third). The mask on the solid logo is on the svg itself, which also carries the flight's transform and two drop-shadow filters.
- * A mask cuts everything outside the svg's own box, the glow included, in a straight line, so the flight fades the glow to nothing on its way
- * (work-logo-travel.ts) and there is none left to cut when the wipe begins.
+ * add to one along the band, so the logo is whole at every moment and no line is hard. The gradient is two boxes taller than the box, so a position of p%
+ * puts the gradient's top p% of two boxes above the box's top: the window shows the gradient from 2p/3 to 2p/3 + 1/3 of its length. The band (45% to 55%)
+ * is inside it only while p runs from 82.5% down to 17.5%. At `0 82.5%` the window starts at the band's far edge (the page's logo is wholly clear and the
+ * solid logo wholly black), at `0 17.5%` it ends at the band's near edge (the reverse). The animations run between those two, so the line is on the logo,
+ * moving, for the whole of WORK_LOADER.wipeMs (from `0 100%` to `0 0%` it would be on it for only 65% of that, and nothing would change on screen for the rest).
+ * The mask on the solid logo is on the svg itself, which also carries the flight's transform and two drop-shadow filters.
+ * A mask cuts everything outside the svg's own box, the glow included, in a straight line, so the flight fades the glow to nothing by the time the
+ * wipe begins (work-logo-travel.ts, over WORK_GLOW_MS) and there is none left to cut.
  * Every rule here hangs off html.intro, so when the head script's failsafe takes intro off (the bundle never came), or the loader ends any way,
  * the page's logo is simply there. The box is hidden, not its canvas, which has its own 200 ms fade-in on a hard load (logo-art.tsx), so the two do not fight.
  */
@@ -203,22 +207,22 @@ html.intro.intro-landed .work-loader .logo {
 }
 @keyframes work-logo-wipe-in {
   from {
-    -webkit-mask-position: 0 100%;
-    mask-position: 0 100%;
+    -webkit-mask-position: 0 82.5%;
+    mask-position: 0 82.5%;
   }
   to {
-    -webkit-mask-position: 0 0%;
-    mask-position: 0 0%;
+    -webkit-mask-position: 0 17.5%;
+    mask-position: 0 17.5%;
   }
 }
 @keyframes work-solid-wipe-out {
   from {
-    -webkit-mask-position: 0 100%;
-    mask-position: 0 100%;
+    -webkit-mask-position: 0 82.5%;
+    mask-position: 0 82.5%;
   }
   to {
-    -webkit-mask-position: 0 0%;
-    mask-position: 0 0%;
+    -webkit-mask-position: 0 17.5%;
+    mask-position: 0 17.5%;
   }
 }
 /* where masks are not supported the same two things are a plain cross-fade, as long, by opacity */
@@ -256,16 +260,16 @@ html:not(.intro) .work-loader.opening .logo {
 }
 
 /*
- * The top block's lines ("I am a ...", and the quiet line under it) would sit under the big solid logo while it rests in the centre and drifts, for
+ * The top block's lines ("I am a ...", and the quiet line under it; the closing block has a `.work-cmt` of its own, which is not touched, hence `.work-top`) would sit under the big solid logo while it rests in the centre and drifts, for
  * about three seconds, so they are not shown until the logo has landed, and come in over 600 ms as intro-landed is added. By opacity alone: they keep
  * their place. As with the logo, every rule hangs off html.intro, so with no loader, or when the failsafe takes intro off, they are simply there.
  */
-html.intro:not(.intro-landed) .work-hey,
-html.intro:not(.intro-landed) .work-cmt {
+html.intro:not(.intro-landed) .work-top .work-hey,
+html.intro:not(.intro-landed) .work-top .work-cmt {
   opacity: 0;
 }
-html.intro .work-hey,
-html.intro .work-cmt {
+html.intro .work-top .work-hey,
+html.intro .work-top .work-cmt {
   transition: opacity 600ms ease;
 }
 

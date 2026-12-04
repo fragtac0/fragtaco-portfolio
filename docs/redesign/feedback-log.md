@@ -1702,3 +1702,18 @@ Calls made here, his to change:
 Checked in Chromium on the dev server at 1440 by 900, 900 by 1000 and 375 by 812: the opening, the drift, the wipe frozen at four points, the landing within a pixel of the page's own logo, the top lines fading in, the lock ending and the visit being remembered. No sideways scroll at any of the three. Typecheck and lint are clean and all 2,470 tests pass.
 
 Not checked: Safari, a real phone, a slow connection, a browser without WebGL, and the built site.
+
+### The review, and its fixes (R82.1)
+
+One Opus review of the shorts and R82. It found nothing serious: no way for the page to stay locked or the cover to stay up, the shorts' data clean, each short's link named properly for screen readers. Six small things were fixed:
+
+- **A work tab opened in the background.** A hidden tab draws no frames, so the black never opened while the logo moved behind it, and the solid logo showed over the page's logo at the end. A canvas that has drawn nothing by the logo's cue now takes the plain fade.
+- **The wipe's line now moves for all of its 0.8 s.** It had been visibly moving for only about 0.5 s of it, with a still stretch before and after.
+- **The glow is gone before the wipe starts.** It fades over the 1.5 s before the wipe, not the whole 1.6 s of the drift, so no trace of it is cut in a straight line.
+- **The logo no longer flashes back** if the safety unlock gets in first: its fade starts from how it looks at that moment, not from full.
+- **Only the two lines under the logo wait for the landing.** The rule had also caught the comment line in the closing block at the foot of the page (never seen, since the page is locked at the top then).
+- **A browser that will not animate the glow still gets the drift**, and a drift that fails outright falls back to the fade.
+
+Left as it is: the finished animations stay on the hidden cover's logo after a normal end. Nothing shows, and clearing them would need one more timer.
+
+Checked again in Chromium at 1440 by 900: the wipe frozen near its start and its end, no glow left at the landing, the cover hidden and the visit remembered at the end. Typecheck and lint are clean and all 2,484 tests pass. The background-tab case is covered by tests only.

@@ -325,15 +325,22 @@ describe("work-loader.css: the soft wipe from the solid logo to the page's logo"
     const to = a[2][1];
     expect(((to - from) / 100) * 3).toBeCloseTo(0.3, 6);
   });
-  it("slides each from the window on the last third to the window on the first third, for both prefixes, so the line travels from the top down", () => {
+  it("slides each between the two positions where the soft band is inside the box (82.5% down to 17.5%), for both prefixes, so the line moves from the top down for the whole of the wipe", () => {
+    // the gradient is 3 boxes tall, so the window (one box) shows it from 2p/3 to 2p/3 + 1/3 of its length; the band is 45% to 55% of it
+    const percent = (fraction: number) => Number((fraction * 100).toFixed(6));
+    const [bandFrom, bandTo] = [0.45, 0.55];
+    const first = 1.5 * bandTo; // the window's top is on the band's far edge: the band is about to enter at the box's top
+    const last = 1.5 * (bandFrom - 1 / 3); // the window's end is on the band's near edge: the band has just left at the box's bottom
+    expect(first).toBeCloseTo(0.825, 9);
+    expect(last).toBeCloseTo(0.175, 9);
     for (const name of ["work-logo-wipe-in", "work-solid-wipe-out"]) {
       const body = new RegExp(`@keyframes ${name} \\{\\s*from \\{([^}]*)\\}\\s*to \\{([^}]*)\\}`).exec(work);
       expect(body, name).not.toBeNull();
       const from = (body?.[1] ?? "").replace(/\s+/g, " ").trim();
       const to = (body?.[2] ?? "").replace(/\s+/g, " ").trim();
       for (const name2 of ["mask-position", "-webkit-mask-position"]) {
-        expect(prop(from, name2), `${name} from ${name2}`).toBe("0 100%");
-        expect(prop(to, name2), `${name} to ${name2}`).toBe("0 0%");
+        expect(prop(from, name2), `${name} from ${name2}`).toBe(`0 ${percent(first)}%`);
+        expect(prop(to, name2), `${name} to ${name2}`).toBe(`0 ${percent(last)}%`);
       }
     }
   });
@@ -354,14 +361,26 @@ describe("work-loader.css: the soft wipe from the solid logo to the page's logo"
 
 describe("work-loader.css: the top block's lines wait for the logo", () => {
   it("hides the 'I am a ...' line and the quiet line under it until intro-landed, by opacity alone (they keep their place)", () => {
-    expect(work).toMatch(/html\.intro:not\(\.intro-landed\) \.work-hey,\s*html\.intro:not\(\.intro-landed\) \.work-cmt \{\s*opacity: 0;\s*\}/);
+    expect(work).toMatch(/html\.intro:not\(\.intro-landed\) \.work-top \.work-hey,\s*html\.intro:not\(\.intro-landed\) \.work-top \.work-cmt \{\s*opacity: 0;\s*\}/);
   });
   it("brings them in over 600 ms by a transition declared under html.intro, so with no loader they are simply there", () => {
-    expect(work).toMatch(/html\.intro \.work-hey,\s*html\.intro \.work-cmt \{\s*transition: opacity 600ms ease;\s*\}/);
+    expect(work).toMatch(/html\.intro \.work-top \.work-hey,\s*html\.intro \.work-top \.work-cmt \{\s*transition: opacity 600ms ease;\s*\}/);
   });
-  it("names classes the page uses", () => {
+  it("names classes the page uses, inside the top block's section (and the closing block's own `.work-cmt` is outside it, so the rules do not reach it)", () => {
     expect(read("./hey-line.tsx")).toContain('className="work-hey"');
-    expect(read("./work-page.tsx")).toContain('className="work-cmt"');
+    const page = read("./work-page.tsx");
+    expect(page).toContain('className="work-cmt"');
+    const top = page.slice(page.indexOf('<section className="work-top"'), page.indexOf("</section>", page.indexOf('<section className="work-top"')));
+    expect(top).toContain('className="work-cmt"');
+    expect(top).toContain("<HeyLine");
+    expect(read("./reach-out-block.tsx")).toContain('className="work-cmt"');
+    expect(top).not.toContain("<ReachOut");
+    expect(page.slice(page.indexOf("</section>", page.indexOf('<section className="work-top"')))).toContain("<ReachOut");
+  });
+  it("scopes every rule that names them to the top block, so the closing block's `.work-cmt` is never hidden", () => {
+    const selectors = Array.from(work.matchAll(/([^{}]*\.work-(?:hey|cmt)\b[^{}]*)\{/g), (m) => m[1].replace(/\s+/g, " ").trim());
+    expect(selectors.length).toBeGreaterThan(0);
+    for (const selector of selectors.flatMap((s2) => s2.split(","))) expect(selector, selector).toContain(".work-top ");
   });
   it("every rule that names them hangs off html.intro", () => {
     const selectors = Array.from(work.matchAll(/([^{}]*\.work-(?:hey|cmt)\b[^{}]*)\{/g), (m) => m[1].replace(/\s+/g, " ").trim());

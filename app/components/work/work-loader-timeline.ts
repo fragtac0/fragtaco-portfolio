@@ -27,7 +27,7 @@ export const WORK_LOADER = {
    * (the logo has all but arrived): the page's logo in characters is wiped in from the top down and the solid logo wiped out the same way, in step.
    */
   wipeAt: 3000,
-  /** How long the wipe takes (a linear motion), in work-loader.css too. */
+  /** How long the wipe takes (a linear motion), in work-loader.css too: the soft line is on the logo, moving, for the whole of it. */
   wipeMs: 800,
   /** How long the solid logo takes to fade out by script: when the page's logo cannot be flown to, and when an opening is cut short. (When it flies, the CSS wipe takes it away.) */
   logoFadeMs: 300,
@@ -45,6 +45,9 @@ export const WORK_LOADER = {
 
 /** How long before the lock bound an opening must be over, so that its own end (a timer) comes before the head script's failsafe (another timer). */
 const LOCK_SPARE_MS = 100;
+
+/** How long the solid logo's glow takes to fade on its flight: until the wipe begins, so that none is left for the wipe's mask to cut. */
+export const WORK_GLOW_MS = WORK_LOADER.wipeAt - WORK_LOADER.logoAt;
 
 /** The whole opening sequence, from the moment the opening starts to its end: the wipe's end (3.8 s). The loader is over then, with the classes off. */
 export const WORK_SEQUENCE_MS = WORK_LOADER.wipeAt + WORK_LOADER.wipeMs;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LIFT_POLL_MS, LOADER } from "../home/hero/loader-timeline";
 import { revealEase } from "../home/hero/paint-progress";
 import { FLIGHT_EASE } from "./work-loader-flip";
-import { WORK_LOADER, WORK_LOCK_MS, WORK_SEQUENCE_MS, wipePlan, workCueDue, workLiftPlan, workOpenFits } from "./work-loader-timeline";
+import { WORK_GLOW_MS, WORK_LOADER, WORK_LOCK_MS, WORK_SEQUENCE_MS, wipePlan, workCueDue, workLiftPlan, workOpenFits } from "./work-loader-timeline";
 
 /** y of a CSS cubic-bezier(x1, y1, x2, y2) at time x (by bisection on x), to check a curve's progress. */
 function bezier(x1: number, y1: number, x2: number, y2: number, x: number): number {
@@ -41,6 +41,11 @@ describe("WORK_LOADER", () => {
     const progress = bezier(0.65, 0, 0.35, 1, into / WORK_LOADER.logoMs);
     expect(progress).toBeGreaterThan(0.995);
     expect(progress).toBeLessThan(1);
+  });
+  it("has the glow gone as the wipe begins: it fades over the flight's time up to the wipe (1500 ms), not over the whole glide, so the mask has none to cut", () => {
+    expect(WORK_GLOW_MS).toBe(1500);
+    expect(WORK_LOADER.logoAt + WORK_GLOW_MS).toBe(WORK_LOADER.wipeAt);
+    expect(WORK_GLOW_MS).toBeLessThan(WORK_LOADER.logoMs);
   });
   it("starts the logo's glide after its last group has faded in (2560 ms + 0.6 s on the cover's clock, which is 3160 ms), when the opening is not delayed", () => {
     expect(WORK_LOADER.open + WORK_LOADER.logoAt).toBeGreaterThanOrEqual(2560 + 600);

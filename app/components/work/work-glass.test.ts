@@ -209,6 +209,24 @@ describe("createGlass: the opening", () => {
     expect(ended).toEqual([true]);
     expect(queue).toHaveLength(0);
   });
+  it("has not drawn the opening until its first frame has run (in a hidden tab none does), and has, in the frame that gives the cover's background up", () => {
+    const glass = createGlass(cover as unknown as HTMLElement);
+    expect(glass?.drew()).toBe(false);
+    glass?.start(WORK_LOADER.openMs, () => undefined);
+    expect(glass?.drew()).toBe(false);
+    expect(cover.classes.has(OPENING_CLASS)).toBe(false);
+    frame(5016);
+    expect(glass?.drew()).toBe(true);
+    expect(cover.classes.has(OPENING_CLASS)).toBe(true);
+  });
+  it("has not drawn the opening when the first frame found the context lost", () => {
+    const glass = createGlass(cover as unknown as HTMLElement);
+    glass?.start(WORK_LOADER.openMs, () => undefined);
+    canvasMade[0].fire("webglcontextlost");
+    frame(5016);
+    expect(glass?.drew()).toBe(false);
+    expect(cover.classes.has(OPENING_CLASS)).toBe(false);
+  });
   it("draws the size of the screen at each frame, so a resize is handled", () => {
     const glass = createGlass(cover as unknown as HTMLElement);
     glass?.start(WORK_LOADER.openMs, () => undefined);

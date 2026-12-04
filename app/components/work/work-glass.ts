@@ -97,6 +97,8 @@ export function createGlass(cover: HTMLElement): Glass | null {
   let lost = false;
   let disposed = false;
   let drawn = false;
+  /** The opening has drawn its first frame (and given the cover's black up): false in a hidden tab, where no frame is ever run. */
+  let showing = false;
   let frame = 0;
   const onLost = (event: Event) => {
     event.preventDefault(); // it is not restored: the loader falls back to the plain fade, or ends if the opening is under way
@@ -139,10 +141,10 @@ export function createGlass(cover: HTMLElement): Glass | null {
   return {
     ready: () => drawn && !lost && !disposed && !gl.isContextLost(),
     lost: () => lost || (!disposed && gl.isContextLost()),
+    drew: () => showing,
     start(ms, onEnd) {
       if (disposed) return;
       const t0 = performance.now();
-      let opened = false;
       const step = (now: number) => {
         frame = 0;
         if (disposed) return;
@@ -152,10 +154,10 @@ export function createGlass(cover: HTMLElement): Glass | null {
           onEnd(false);
           return;
         }
-        if (!opened) {
+        if (!showing) {
           // the same frame as the first one drawn: the black is the canvas's from here
           cover.classList.add(OPENING_CLASS);
-          opened = true;
+          showing = true;
         }
         if (p >= 1) {
           onEnd(true);

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { INTRO_KEY } from "../../lib/intro-session";
 import { LIFT_POLL_MS } from "../home/hero/loader-timeline";
 import { startWorkLoader, type Glass, type LogoTravel, type WorkLoaderEnv } from "./work-loader-run";
-import { WORK_LOADER, WORK_LOCK_MS, WORK_SEQUENCE_MS } from "./work-loader-timeline";
+import { WORK_GLOW_MS, WORK_LOADER, WORK_LOCK_MS, WORK_SEQUENCE_MS } from "./work-loader-timeline";
 
 /** A fake browser: a clock, timers that run when the clock is moved, <html>'s classes, sessionStorage and the fonts. */
 function fake(opts: {
@@ -349,10 +349,12 @@ describe("startWorkLoader: the Tab key is held while the cover is up", () => {
 });
 
 /** A fake opening canvas: what the run asks of it is logged, with the head script's clock at the time. */
-function fakeGlass(f: ReturnType<typeof fake>, opts: { ready?: boolean; throwOnStart?: boolean } = {}) {
+function fakeGlass(f: ReturnType<typeof fake>, opts: { ready?: boolean; throwOnStart?: boolean; drew?: boolean } = {}) {
   const state = {
     ready: opts.ready ?? true,
     lost: false,
+    /** The opening has drawn its first frame (false: a hidden tab, where no animation frame runs). */
+    drew: opts.drew ?? true,
     started: [] as { at: number; ms: number }[],
     disposed: 0,
     onEnd: undefined as ((completed: boolean) => void) | undefined,
@@ -360,6 +362,7 @@ function fakeGlass(f: ReturnType<typeof fake>, opts: { ready?: boolean; throwOnS
   const glass: Glass = {
     ready: () => state.ready && !state.lost,
     lost: () => state.lost,
+    drew: () => state.drew,
     start: (ms, onEnd) => {
       if (opts.throwOnStart) throw new Error("no start");
       state.started.push({ at: f.env.now(), ms });
@@ -373,21 +376,28 @@ function fakeGlass(f: ReturnType<typeof fake>, opts: { ready?: boolean; throwOnS
 }
 
 /** A fake logo flight: whether the page's logo can be found is `canFly`; every call is logged with the clock. */
-function fakeLogo(f: ReturnType<typeof fake>, canFly = true) {
+function fakeLogo(f: ReturnType<typeof fake>, canFly = true, flyThrows = false) {
   const log: { at: number; call: string; ms?: number }[] = [];
+  /** The glow time each flight was asked for. */
+  const glows: number[] = [];
   const logo: LogoTravel = {
-    fly: (ms) => (log.push({ at: f.env.now(), call: "fly", ms }), canFly),
+    fly: (ms, glowMs) => {
+      log.push({ at: f.env.now(), call: "fly", ms });
+      glows.push(glowMs);
+      if (flyThrows) throw new Error("no flight");
+      return canFly;
+    },
     fade: (ms) => void log.push({ at: f.env.now(), call: "fade", ms }),
     reset: () => void log.push({ at: f.env.now(), call: "reset" }),
   };
-  return { log, logo };
+  return { log, logo, glows };
 }
 
 /** The loader joined with an opening canvas and a logo. Head script's clock = env clock - 100 (t0 is 100). */
-function opening(over: Parameters<typeof fake>[0] = {}, glassOpts: Parameters<typeof fakeGlass>[1] = {}, canFly = true) {
+function opening(over: Parameters<typeof fake>[0] = {}, glassOpts: Parameters<typeof fakeGlass>[1] = {}, canFly = true, flyThrows = false) {
   const f = fake({ ...playing, ...over });
   const g = fakeGlass(f, glassOpts);
-  const l = fakeLogo(f, canFly);
+  const l = fakeLogo(f, canFly, flyThrows);
   let made = 0;
   const held: string[] = [];
   const run = startWorkLoader({
@@ -669,7 +679,7 @@ describe("startWorkLoader: an opening cut short", () => {
     const f = fake(playing);
     const l = fakeLogo(f);
     let disposed = 0;
-    const glass: Glass = { ready: () => true, lost: () => false, start: (_ms, onEnd) => onEnd(false), dispose: () => void disposed++ };
+    const glass: Glass = { ready: () => true, lost: () => false, drew: () => true, start: (_ms, onEnd) => onEnd(false), dispose: () => void disposed++ };
     startWorkLoader({ ...f.env, glass: () => glass, logo: l.logo });
     await f.advance(WORK_LOADER.open - 50);
     expect(f.present.has("intro")).toBe(false);
@@ -681,6 +691,92 @@ describe("startWorkLoader: an opening cut short", () => {
     await o.f.advance(WORK_LOADER.lift);
     expect(o.f.present.has("intro")).toBe(false);
     expect(o.l.log).toEqual([]);
+  });
+});
+
+describe("startWorkLoader: a canvas that never draws (a hidden tab runs no animation frames)", () => {
+  const start = 100 + WORK_LOADER.open;
+  it("takes the plain fade at the logo's cue: no flight, no fade by script, intro-landed never added, the logo's animations taken off, the canvas given back, marked seen", async () => {
+    const o = opening({}, { drew: false });
+    await o.f.advance(start - 150 + WORK_LOADER.logoAt - 1);
+    expect(o.g.state.started).toHaveLength(1);
+    expect(o.f.present.has("intro")).toBe(true);
+    await o.f.advance(1);
+    expect(o.f.env.now()).toBe(start + WORK_LOADER.logoAt);
+    expect(o.l.log).toEqual([{ at: start + WORK_LOADER.logoAt, call: "reset" }]);
+    expect(o.f.present.size).toBe(0);
+    expect(o.f.added).toEqual([]);
+    expect(o.f.store.get(INTRO_KEY)).toBe("1");
+    expect(o.g.state.disposed).toBe(1);
+    expect(o.held).toEqual(["hold", "release"]);
+    expect(o.f.timers.size).toBe(0);
+    await o.f.advance(WORK_SEQUENCE_MS);
+    expect(o.l.log.map((e) => e.call)).toEqual(["reset"]);
+    expect(o.f.added).toEqual([]);
+    expect(o.f.writes).toEqual([INTRO_KEY]);
+  });
+  it("takes it at the time the canvas is given back too, when that comes before the logo's cue (the check is on the give-back, not only on the cue)", async () => {
+    // the real times put the logo's cue first, so the canvas starts out as having drawn and stops having done so after the flight set off
+    const o = opening();
+    await o.f.advance(start - 150 + WORK_LOADER.logoAt);
+    expect(o.l.log.map((e) => e.call)).toEqual(["fly"]);
+    o.g.state.drew = false;
+    await o.f.advance(WORK_LOADER.openMs - WORK_LOADER.logoAt - 1);
+    expect(o.f.present.has("intro")).toBe(true);
+    expect(o.g.state.disposed).toBe(0);
+    await o.f.advance(1);
+    expect(o.f.env.now()).toBe(start + WORK_LOADER.openMs);
+    expect(o.l.log.map((e) => e.call)).toEqual(["fly", "reset"]);
+    expect(o.f.present.size).toBe(0);
+    expect(o.f.added).toEqual([]);
+    expect(o.f.store.get(INTRO_KEY)).toBe("1");
+    expect(o.g.state.disposed).toBe(1);
+    expect(o.f.timers.size).toBe(0);
+    await o.f.advance(WORK_SEQUENCE_MS);
+    expect(o.l.log.map((e) => e.call)).toEqual(["fly", "reset"]);
+    expect(o.f.added).toEqual([]);
+  });
+  it("gives a canvas that drew nothing no fade of the logo by script, whenever the loader ends: it goes with the cover, as in the plain fade", async () => {
+    const o = opening({}, { drew: false });
+    await o.f.advance(start - 150 + 200);
+    o.run.stop();
+    expect(o.l.log.map((e) => e.call)).toEqual(["reset"]);
+  });
+  it("leaves a canvas that has finished (it is gone by the give-back) alone: it drew, so the opening goes on", async () => {
+    const o = opening({}, { drew: false });
+    await o.f.advance(start - 150 + 100);
+    o.g.state.onEnd?.(true);
+    expect(o.g.state.disposed).toBe(1);
+    await o.f.advance(WORK_SEQUENCE_MS);
+    expect(o.l.log.map((e) => e.call)).toEqual(["fly"]);
+    expect(o.f.added).toEqual(["intro-landed"]);
+  });
+});
+
+describe("startWorkLoader: the flight", () => {
+  const start = 100 + WORK_LOADER.open;
+  it("is told the time of the glow too: until the wipe begins", async () => {
+    const o = opening();
+    await o.f.advance(start - 150 + WORK_LOADER.logoAt);
+    expect(o.l.glows).toEqual([WORK_GLOW_MS]);
+    expect(WORK_GLOW_MS).toBe(WORK_LOADER.wipeAt - WORK_LOADER.logoAt);
+  });
+  it("counts a flight that throws as one that could not be had: the solid logo fades at its cue, the page's logo is wiped in after it, and the loader ends then", async () => {
+    const o = opening({}, {}, true, true);
+    await o.f.advance(start - 150 + WORK_LOADER.logoAt);
+    expect(o.l.log).toEqual([
+      { at: start + WORK_LOADER.logoAt, call: "fly", ms: WORK_LOADER.logoMs },
+      { at: start + WORK_LOADER.logoAt, call: "fade", ms: WORK_LOADER.logoFadeMs },
+    ]);
+    expect(o.f.added).toEqual([]);
+    await o.f.advance(WORK_LOADER.logoFadeMs);
+    expect(o.f.added).toEqual(["intro-landed"]);
+    await o.f.advance(WORK_LOADER.wipeMs);
+    expect(o.f.env.now() - start).toBe(WORK_LOADER.logoAt + WORK_LOADER.logoFadeMs + WORK_LOADER.wipeMs);
+    expect(o.f.present.has("intro")).toBe(false);
+    expect(o.f.store.get(INTRO_KEY)).toBe("1");
+    expect(o.f.timers.size).toBe(0);
+    expect(o.l.log.filter((e) => e.call === "fade")).toHaveLength(1);
   });
 });
 
