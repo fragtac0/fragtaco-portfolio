@@ -1807,3 +1807,9 @@ He sent a video file ("Recent Work.mp4", 35 seconds) and its YouTube link, `http
 > Add this video in the showreel, but call it a highlight of my recent work and not a showreel
 
 He was asked how it should show in the big cell. Options: play silently in the cell (recommended; a compressed copy of his file, muted and looping once it scrolls into view, a click opens YouTube with sound, a still under reduced motion), or a thumbnail that opens YouTube. His answer: **"Play silently in the cell (Recommended)"**.
+
+Once the video was in the cell he sent a picture of the empty band under the line "A highlight of my recent work." and wrote:
+
+> reduce this negative space
+
+The band was there because the cell covers two rows of the grid, which is taller than a 16 to 9 video of that width with its two lines of text. A first fix let the video fill the cell, which removed the band but cropped about a third of the video's width. He was shown that and asked how the big cell should use its space. Options: a wider cell with the whole video (recommended; three columns wide, two videos stacked beside it), keep the cropped fill, or the whole video with a larger caption. His answer: **"Wider cell, whole video (Recommended)"**.
