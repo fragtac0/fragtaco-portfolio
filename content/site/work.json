@@ -646,7 +646,12 @@
     "Creator"
   ],
   "showreel": {
-    "length": "1 min"
+    "length": "35 sec",
+    "label": "Recent work",
+    "line": "A highlight of my recent work.",
+    "url": "https://www.youtube.com/watch?v=lbf5MSALiB8",
+    "poster": "/work/recent-work.jpg",
+    "video": "/work/recent-work.mp4"
   },
   "reachOut": {
     "title": "Reach out",

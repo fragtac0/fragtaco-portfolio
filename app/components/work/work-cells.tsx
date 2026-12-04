@@ -1,5 +1,7 @@
+import { useRef } from "react";
 import { youtubeId } from "../../content/work-media";
 import type { SiteWork, WorkVideo } from "../../types";
+import { useReelPlayback } from "./use-reel-playback";
 import { viewsLabel } from "./work-grid";
 import { channelTag, shortCover } from "./work-select";
 
@@ -81,33 +83,62 @@ export function ShortCell({ video }: { video: WorkVideo }) {
   );
 }
 
+/** The loop inside the first long form cell: silent, on repeat, started and paused by the page (use-reel-playback.ts), and hidden from assistive technology (the link carries the name). */
+function ReelVideo({ src, poster }: { src: string; poster?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useReelPlayback(ref);
+  return (
+    <video
+      ref={ref}
+      className="work-pic"
+      src={src}
+      poster={poster}
+      width={960}
+      height={540}
+      muted
+      loop
+      playsInline
+      preload="none"
+      disablePictureInPicture
+      aria-hidden="true"
+      tabIndex={-1}
+    />
+  );
+}
+
 /**
- * The showreel, first in the long form grid and twice as wide and tall as a video. Until the reel is delivered
- * (no `url`) it is a frame saying so: not a link, with no play button. With a `url` it is a link to the reel in a new
- * tab, showing the `poster` if there is one.
+ * The cell that leads the long form grid (the key in work.json is still `showreel`), wider than a video (3 columns by 2 rows from 1100px, the whole row below that; work-grid.ts reelSpan): a tag with the
+ * label and the length, and the line under it. With a `video` it plays silently in the frame while it is on screen (grey at rest and in
+ * colour on hover and focus, like every picture here: the video has the class `work-pic`), with the poster showing until it does and where it
+ * does not play. With a `url` the whole cell is one link that opens it in a new tab. With no video the `poster` is a picture; with neither the
+ * frame holds the label and, when there is no `url`, "Coming soon" (and is not a link).
  */
 export function ShowreelCell({ showreel }: { showreel: SiteWork["showreel"] }) {
+  const { label, line, video, poster, url } = showreel;
   const frame = (
-    <span className="work-reel-frame" data-poster={showreel.poster ? "" : undefined}>
-      {showreel.poster ? (
-        <img className="work-pic" src={showreel.poster} width={640} height={360} alt="" decoding="async" />
+    <span className="work-reel-frame" data-poster={poster ? "" : undefined}>
+      {video ? (
+        <ReelVideo src={video} poster={poster} />
+      ) : poster ? (
+        <img className="work-pic" src={poster} width={640} height={360} alt="" decoding="async" />
       ) : (
         <>
-          <span className="work-reel-word">Showreel</span>
-          {showreel.url ? null : <span className="work-reel-soon">Coming soon</span>}
+          {label ? <span className="work-reel-word">{label}</span> : null}
+          {url ? null : <span className="work-reel-soon">Coming soon</span>}
         </>
       )}
     </span>
   );
   const text = (
     <>
-      <span className="work-tags">[SHOWREEL] [{showreel.length.toUpperCase()}]</span>
-      <span className="work-rl">One minute of the best of it.</span>
+      <span className="work-tags">{[label, showreel.length].flatMap((word) => (word ? [`[${word.toUpperCase()}]`] : [])).join(" ")}</span>
+      {line ? <span className="work-rl">{line}</span> : null}
     </>
   );
-  if (showreel.url) {
+  if (url) {
+    const name = [line ? line.replace(/\.$/, "") : (label ?? "Video"), showreel.length, "opens in a new tab"].join(", ");
     return (
-      <a className="work-vid work-reel" href={showreel.url} {...OUTSIDE} aria-label={`Showreel, ${showreel.length}, opens in a new tab`}>
+      <a className="work-vid work-reel" href={url} {...OUTSIDE} aria-label={name}>
         {frame}
         {text}
       </a>

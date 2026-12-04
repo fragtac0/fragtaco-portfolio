@@ -56,9 +56,9 @@ function spreadChannels(byViews: WorkVideo[], position: Map<WorkVideo, number>):
 
 /**
  * The long videos of the featured grid, from the grid's order (orderLong): those marked `featured`, in that order, or with none marked the first `count`.
- * The rest are what "Show all" adds, in the same order.
+ * The rest are what "Show all" adds, in the same order. Six is what finishes every row beside the reel at each column count: 2 beside it and 4 below at 4 columns, 3 and 3 at 3 columns, three rows of 2 at 2.
  */
-export function featuredLong(ordered: WorkVideo[], count = 8): WorkVideo[] {
+export function featuredLong(ordered: WorkVideo[], count = 6): WorkVideo[] {
   const marked = ordered.filter((video) => video.featured === true);
   return marked.length > 0 ? marked : ordered.slice(0, count);
 }

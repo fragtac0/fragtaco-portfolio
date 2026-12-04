@@ -133,8 +133,8 @@ describe("featuredLong", () => {
     expect(ids(featuredLong(list))).toEqual(["v1", "v4", "v9"]);
   });
 
-  it("takes the first 8 of the order given when none is marked", () => {
-    expect(ids(featuredLong(many))).toEqual(ids(many.slice(0, 8)));
+  it("takes the first 6 of the order given when none is marked", () => {
+    expect(ids(featuredLong(many))).toEqual(ids(many.slice(0, 6)));
   });
 
   it("takes the count asked for", () => {

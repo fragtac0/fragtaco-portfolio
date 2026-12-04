@@ -37,16 +37,26 @@ export function remaining<T extends { id: string }>(all: readonly T[], shown: re
 }
 
 /**
+ * How many cells the reel covers in a grid of `columns`, as columns wide and rows tall: 3 by 2 from 4 columns (the two cells beside it stack
+ * in the fourth column), and the whole row, 1 high, below that (the 3 column grid and the phone's 2). work.css gives the cell the same spans
+ * for each column count, and a test keeps the two in step.
+ */
+export function reelSpan(columns: number): { w: number; h: number } {
+  const n = Math.max(1, Math.floor(columns));
+  return n >= 4 ? { w: 3, h: 2 } : { w: n, h: 1 };
+}
+
+/**
  * How many empty ruled cells finish a grid of `columns`, so its rows end square. `items` is the number of one-cell items.
- * `reel` adds the showreel, which covers 2 by 2 cells from 3 columns (so the grid has two rows at least, with the cells
- * beside the reel left over when there are few items) and a whole row below that.
+ * `reel` adds the showreel, which covers `reelSpan(columns)` cells (so the grid has as many rows as the reel is tall at least, with the
+ * cells beside the reel left over when there are few items).
  */
 export function fillerCount(items: number, columns: number, reel: boolean): number {
   if (columns < 1) return 0;
-  if (!reel) return (columns - (items % columns)) % columns;
-  if (columns < 3) return (columns - ((items + columns) % columns)) % columns;
-  const rows = Math.max(2, Math.ceil((items + 4) / columns));
-  return rows * columns - (items + 4);
+  const { w, h } = reel ? reelSpan(columns) : { w: 0, h: 0 };
+  const used = items + w * h;
+  const rows = Math.max(h, Math.ceil(used / columns));
+  return rows * columns - used;
 }
 
 /** The sentence a screen reader gets in place of the changing word: "I am a video editor, ... and creator." */
@@ -60,18 +70,19 @@ export function designationSentence(designations: readonly string[]): string {
 /**
  * Which side of the column each cell of a grid touches, for each cell in order ("l", "r", "l r" or ""), so the stylesheet can give the
  * outer sides 20px and the inner sides 10px (and so 20px between neighbours). The cells are placed as the browser places them: row by
- * row, each after the one before, the reel (the first cell when `reel`) covering 2 by 2 cells from 3 columns and a whole row below that.
+ * row, each after the one before, the reel (the first cell when `reel`) covering `reelSpan(columns)` cells.
  */
 export function cellEdges(count: number, columns: number, reel: boolean): string[] {
   const out: string[] = [];
   if (columns < 1) return out;
+  const span = reelSpan(columns);
   const taken = new Set<string>();
   let row = 0;
   let col = 0;
   for (let k = 0; k < count; k++) {
     const isReel = reel && k === 0;
-    const w = isReel ? (columns >= 3 ? 2 : columns) : 1;
-    const h = isReel && columns >= 3 ? 2 : 1;
+    const w = isReel ? span.w : 1;
+    const h = isReel ? span.h : 1;
     for (;;) {
       if (col + w > columns) {
         row++;

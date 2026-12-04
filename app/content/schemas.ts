@@ -245,6 +245,12 @@ export const WorkSchema = z.object({
     length: z.string().min(1),
     url: HttpsUrlSchema.optional(),
     poster: ImageRefSchema.optional(),
+    // The silent loop played inside the cell: a file under public/ only. The content security policy has no media-src, so a video from another
+    // site would be blocked in production and the cell would show its poster and nothing more.
+    video: z.string().regex(rootRelativePathPattern, "Expected a root-relative path").optional(),
+    // The words on the cell: the first bracket tag (before the length) and the line under it.
+    label: z.string().min(1).optional(),
+    line: z.string().min(1).optional(),
   }),
   // The closing block of the page. Optional: with none the page uses its own words. `callUrl` is the booking link for "Book a call".
   reachOut: z

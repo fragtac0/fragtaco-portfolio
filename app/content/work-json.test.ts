@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { WorkSchema } from "./schemas";
@@ -135,10 +135,11 @@ describe("work.json", () => {
     expect(out).toHaveLength(work.longForm.length);
   });
 
-  it("shows the first eight of that order first, and none of the long form is marked featured", () => {
+  it("shows the first six of that order first, and none of the long form is marked featured", () => {
     expect(work.longForm.some((v) => v.featured === true)).toBe(false);
     const out = orderLong(work.longForm);
-    expect(featuredLong(out).map((v) => v.id)).toEqual(out.slice(0, 8).map((v) => v.id));
+    expect(featuredLong(out)).toHaveLength(6);
+    expect(featuredLong(out).map((v) => v.id)).toEqual(out.slice(0, 6).map((v) => v.id));
   });
 
   it("keeps a long form channel's videos apart in 2026 wherever that can be avoided (never two in a row until the last of the year)", () => {
@@ -164,7 +165,7 @@ describe("work.json", () => {
     expect(work.longForm.slice(0, 12).map((v) => youtubeId(v.url))).toEqual(first);
   });
 
-  it("lists the six designations in order and a showreel that is not delivered yet", () => {
+  it("lists the six designations in order", () => {
     expect(work.designations).toEqual([
       "Video Editor",
       "Social Media Manager",
@@ -173,7 +174,32 @@ describe("work.json", () => {
       "Motion Graphic Designer",
       "Creator",
     ]);
-    expect(work.showreel).toEqual({ length: "1 min" });
+  });
+
+  it("has the recent work cell: 35 sec, the YouTube video it opens, the silent loop and its poster, both files in public/work", () => {
+    expect(work.showreel).toEqual({
+      length: "35 sec",
+      label: "Recent work",
+      line: "A highlight of my recent work.",
+      url: "https://www.youtube.com/watch?v=lbf5MSALiB8",
+      poster: "/work/recent-work.jpg",
+      video: "/work/recent-work.mp4",
+    });
+    expect(youtubeId(work.showreel.url ?? "")).toBe("lbf5MSALiB8");
+    for (const file of [work.showreel.video, work.showreel.poster]) {
+      expect(file).toMatch(/^\//);
+      expect(existsSync(path.join(process.cwd(), "public", file ?? "missing")), `${file} is under public/`).toBe(true);
+    }
+  });
+
+  it("keeps the loop small: under 4 MB, so a visitor who scrolls to it is not made to wait", () => {
+    expect(statSync(path.join(process.cwd(), "public", "work", "recent-work.mp4")).size).toBeLessThan(4 * 1024 * 1024);
+  });
+
+  it("never calls the cell a showreel in any word the page shows", () => {
+    const words = collectStrings(work.showreel).filter((word) => !word.startsWith("/") && !word.startsWith("https://"));
+    expect(words.length).toBeGreaterThan(0);
+    for (const word of words) expect(word).not.toMatch(/showreel/i);
   });
 
   it("names the clients in order, with a link where one is confirmed", () => {

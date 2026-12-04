@@ -389,11 +389,16 @@
     inset calc(-1px * var(--line-r)) 0 0 var(--line),
     inset 0 -1px 0 var(--line);
 }
+/* the reel's footprint is work-grid.ts reelSpan: 3 by 2 cells from 1100px (the first two videos stack in the fourth column), the whole row below that */
 .work-cell-reel {
-  grid-column: span 2;
-  grid-row: span 2;
+  grid-column: 1 / -1;
+  grid-row: span 1;
 }
 @media (min-width: 1100px) {
+  .work-cell-reel {
+    grid-column: span 3;
+    grid-row: span 2;
+  }
   .work-cell[data-e0~="l"] {
     --pl: 20px;
   }
@@ -532,7 +537,7 @@ a.work-vid:focus-visible .work-pic {
   font-variant-numeric: tabular-nums;
 }
 
-/* the showreel: until it is delivered, a frame that says so */
+/* the cell that leads the long form grid: the silent loop (or its poster) in a 16 to 9 frame, a plain frame that says so when it has neither. The video and the poster are .work-pic, so they are grey at rest and in colour on hover and focus like every other picture */
 .work-reel-frame {
   position: relative;
   display: flex;
@@ -553,6 +558,11 @@ a.work-vid:focus-visible .work-pic {
   background: none;
   outline: 0;
 }
+/*
+ * The frame is 16 to 9 at every width, so the video is shown whole and never cropped. From 1100px the cell is 3 columns by 2 rows, which is a little
+ * taller than that frame with its two lines of text (by 19px at 1440px wide and up to 48px at 1100px: the two rows are what the two stacked videos
+ * beside it need), and that little is left under the text. Below 1100px the cell is one auto row and fits exactly.
+ */
 .work-reel-word {
   font: 800 clamp(24px, 3vw, 40px) / 1 Doto, monospace;
   text-transform: uppercase;
@@ -744,10 +754,6 @@ a.work-client:hover {
 @media (max-width: 759.98px) {
   .work-grid {
     grid-template-columns: var(--t2);
-  }
-  .work-cell-reel {
-    grid-column: 1 / -1;
-    grid-row: span 1;
   }
   .work-pad {
     padding: 16px;

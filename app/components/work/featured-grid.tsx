@@ -10,7 +10,7 @@ interface FeaturedGridProps<T extends { id: string }> {
   /** What shows first, and what "Show all" adds after it. */
   featured: readonly T[];
   rest: readonly T[];
-  /** The showreel, first in the grid and covering 2 by 2 cells (long form only). */
+  /** The showreel, first in the grid and covering the cells work-grid.ts reelSpan says (long form only). */
   reel?: ReactNode;
   /** What goes inside one item's cell. `index` counts from the first item after the reel. */
   renderItem: (item: T, index: number) => ReactNode;

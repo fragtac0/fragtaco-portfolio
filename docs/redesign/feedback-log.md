@@ -1813,3 +1813,17 @@ Once the video was in the cell he sent a picture of the empty band under the lin
 > reduce this negative space
 
 The band was there because the cell covers two rows of the grid, which is taller than a 16 to 9 video of that width with its two lines of text. A first fix let the video fill the cell, which removed the band but cropped about a third of the video's width. He was shown that and asked how the big cell should use its space. Options: a wider cell with the whole video (recommended; three columns wide, two videos stacked beside it), keep the cropped fill, or the whole video with a larger caption. His answer: **"Wider cell, whole video (Recommended)"**.
+
+### What was built for the recent work video
+
+**The video.** A small silent copy of his file was made for the site: 960 by 540, no sound, 3.1 MB (his file is 90 MB), with its first frame as the still. It plays muted on a loop inside the big cell once about a third of the cell is on screen, pauses when it leaves the screen or the tab is hidden, and is only fetched when it first plays. Visitors who ask for reduced motion see the still. A click opens the YouTube video in a new tab, with sound.
+
+**The words.** The cell reads `[RECENT WORK] [35 SEC]` and "A highlight of my recent work." Nothing a visitor sees or hears says "showreel" any more.
+
+**The wider cell.** On wide screens the cell is three columns wide and two rows tall, with the first two long form videos stacked beside it. On tablets and phones it takes a whole row. The video is 16 to 9 at every width and is never cropped. On wide screens a little space is left under its text, 19 px at 1440 wide (the band he pointed at was about 157 px).
+
+**The first view** of long form is six videos, down from eight, so every row is complete at every width. "Show all 21" adds the rest.
+
+Checked in Chromium on the dev server at 1440, 1280, 1100, 900 and 375 wide: the video playing muted, shown whole, no sideways scroll, six videos and no empty cells in the first view. Not checked: Safari, a real phone, and the built site with its production headers.
+
+One short Opus review of the video cell and the wider cell found nothing serious. Two small things were fixed: the technical notes still described the cropped fill, and the `video` field now takes only a file from the site itself (a video from another site would be blocked by the site's own security policy and the cell would silently show a still). Left as it is: on a wide screen the video can start loading while the first-visit loader is still up. It cannot delay the loader, and it means the video is already moving when the page appears.

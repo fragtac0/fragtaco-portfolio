@@ -507,7 +507,7 @@ describe("WorkSchema", () => {
     expect(WorkSchema.safeParse({ ...base, designations: ["Video Editor", ""] }).success).toBe(false);
   });
 
-  it("requires the showreel, whose url and poster are optional", () => {
+  it("requires the showreel, whose url, poster, video, label and line are optional", () => {
     const { showreel: _omitted, ...without } = base;
 
     expect(WorkSchema.safeParse(without).success).toBe(false);
@@ -519,6 +519,21 @@ describe("WorkSchema", () => {
       }).success,
     ).toBe(true);
     expect(WorkSchema.safeParse({ ...base, showreel: { length: "1 min", url: "http://example.com/a" } }).success).toBe(false);
+  });
+
+  it("takes a video that is a path under public/ and nothing else, with a label and a line", () => {
+    const withShowreel = (showreel: object) => WorkSchema.safeParse({ ...base, showreel }).success;
+    const ok = { length: "35 sec", label: "Recent work", line: "A highlight of my recent work.", poster: "/work/recent-work.jpg" };
+
+    expect(withShowreel({ ...ok, video: "/work/recent-work.mp4" })).toBe(true);
+    expect(withShowreel({ ...ok, video: "https://example.com/recent-work.mp4" })).toBe(false);
+    expect(withShowreel(ok)).toBe(true);
+    expect(withShowreel({ ...ok, video: "work/recent-work.mp4" })).toBe(false);
+    expect(withShowreel({ ...ok, video: "//example.com/recent-work.mp4" })).toBe(false);
+    expect(withShowreel({ ...ok, video: "http://example.com/recent-work.mp4" })).toBe(false);
+    expect(withShowreel({ ...ok, video: "" })).toBe(false);
+    expect(withShowreel({ ...ok, label: "" })).toBe(false);
+    expect(withShowreel({ ...ok, line: "" })).toBe(false);
   });
 
   it("rejects a repeated id within one list", () => {
