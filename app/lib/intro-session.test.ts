@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { DEEP_LINKS, INTRO_HEAD_SCRIPT, INTRO_KEY, introMode, joinLoader, keepIntroScript } from "./intro-session";
+import {
+  DEEP_LINKS,
+  INTRO_HEAD_SCRIPT,
+  INTRO_KEY,
+  WORK_INTRO_HEAD_SCRIPT,
+  introHeadScript,
+  introMode,
+  introScriptFor,
+  joinLoader,
+  keepIntroScript,
+} from "./intro-session";
 import { INTRO_LOCK_MS } from "../components/home/hero/loader-timeline";
+import { WORK_LOCK_MS } from "../components/work/work-loader-timeline";
 
 const base = { seen: false, hash: "", reducedMotion: false };
 
@@ -26,12 +37,15 @@ describe("introMode", () => {
   });
 });
 
-function run(opts: {
-  stored?: string | null;
-  hash?: string;
-  reduced?: boolean;
-  throwStorage?: boolean;
-}) {
+function run(
+  opts: {
+    stored?: string | null;
+    hash?: string;
+    reduced?: boolean;
+    throwStorage?: boolean;
+  },
+  script: string = INTRO_HEAD_SCRIPT,
+) {
   const added: string[] = [];
   const removed: string[] = [];
   const keysRead: string[] = [];
@@ -78,7 +92,7 @@ function run(opts: {
     "setTimeout",
     "performance",
     "window",
-    INTRO_HEAD_SCRIPT,
+    script,
   )(document, sessionStorage, location, matchMedia, setTimeout, performance, win);
   return { added, removed, keysRead, timers, win, present, queries };
 }
@@ -161,6 +175,76 @@ describe("INTRO_HEAD_SCRIPT", () => {
   });
 });
 
+describe("the head script for each page", () => {
+  const variants = [
+    ["home", INTRO_HEAD_SCRIPT, INTRO_LOCK_MS],
+    ["work", WORK_INTRO_HEAD_SCRIPT, WORK_LOCK_MS],
+  ] as const;
+
+  it("has the two bounds the pages need: home's 7.9 s and the work page's 4.4 s", () => {
+    expect(INTRO_LOCK_MS).toBe(7900);
+    expect(WORK_LOCK_MS).toBe(4400);
+  });
+  it.each(variants)("the %s script is plain ES5, never closes its <script> element and asks for the one media query", (_page, script) => {
+    expect(script).not.toMatch(/=>|\blet\b|\bconst\b|`|\.\.\.|\?\.|\?\?/);
+    expect(script).not.toMatch(/<\/?script/i);
+    expect(run({}, script).queries).toEqual(["(prefers-reduced-motion: reduce)"]);
+  });
+  it.each(variants)("the %s script agrees with introMode for every combination of seen, reduced motion and hash", (_page, script) => {
+    for (const seen of [false, true]) {
+      for (const reduced of [false, true]) {
+        for (const hash of ["", "#about", "#reading", "#watching", "#other"]) {
+          const played = run({ stored: seen ? "1" : null, reduced, hash }, script).added.includes("intro");
+          const mode = introMode({ seen, hash, reducedMotion: reduced });
+          expect(played, `seen=${seen} reduced=${reduced} hash=${hash}`).toBe(mode === "play");
+        }
+      }
+    }
+  });
+  it.each(variants)("the %s script adds the class, records the start time and reads the one shared flag", (_page, script) => {
+    const { added, win, keysRead } = run({}, script);
+    expect(added).toEqual(["intro"]);
+    expect(win.__introT0).toBe(123.5);
+    expect(keysRead).toEqual(["ft:intro-seen"]);
+  });
+  it.each(variants)("the %s script sets nothing once the flag is set (either page's loader sets it)", (_page, script) => {
+    const { added, timers, win } = run({ stored: "1" }, script);
+    expect(added).toEqual([]);
+    expect(timers).toEqual([]);
+    expect(win.__introT0).toBeUndefined();
+  });
+  it.each(variants)("the %s script's failsafe fires at its own bound and swaps the class", (_page, script, lockMs) => {
+    const { timers, removed, added } = run({}, script);
+    expect(timers.map((t) => t.ms)).toEqual([lockMs]);
+    timers[0].fn();
+    expect(removed).toEqual(["intro"]);
+    expect(added).toEqual(["intro", "intro-timeout"]);
+  });
+  it.each(variants)("the %s script's failsafe does nothing once the page's script has taken the class off", (_page, script) => {
+    const { timers, removed, present } = run({}, script);
+    present.delete("intro");
+    timers[0].fn();
+    expect(removed).toEqual([]);
+  });
+  it("the two scripts differ in the bound alone", () => {
+    expect(INTRO_HEAD_SCRIPT.split(String(INTRO_LOCK_MS)).join("N")).toBe(WORK_INTRO_HEAD_SCRIPT.split(String(WORK_LOCK_MS)).join("N"));
+  });
+  it("is made from a whole number of ms and nothing else", () => {
+    expect(introHeadScript(1234)).toContain(",1234);");
+    for (const bad of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) expect(() => introHeadScript(bad)).toThrow();
+  });
+});
+
+describe("introScriptFor", () => {
+  it("gives home and the work page their own script, and every other page none", () => {
+    expect(introScriptFor("/")).toBe(INTRO_HEAD_SCRIPT);
+    expect(introScriptFor("/work")).toBe(WORK_INTRO_HEAD_SCRIPT);
+    for (const path of ["/experience", "/work/long-form", "/work/", "/timeline", "", "/toString", "/__proto__"]) {
+      expect(introScriptFor(path), path).toBeNull();
+    }
+  });
+});
+
 describe("joinLoader", () => {
   const base = { mode: "play" as const, t0: 100, now: 2500, locked: true };
 
@@ -183,20 +267,42 @@ describe("joinLoader", () => {
   it("is late when the failsafe already removed the class, whatever the clock says", () => {
     expect(joinLoader({ ...base, locked: false })).toBe("late");
   });
+  it("takes the lock bound as an argument, home's by default", () => {
+    expect(joinLoader({ ...base, now: 100 + WORK_LOCK_MS - 1 })).toBe("join");
+    expect(joinLoader({ ...base, now: 100 + WORK_LOCK_MS - 1 }, WORK_LOCK_MS)).toBe("join");
+    expect(joinLoader({ ...base, now: 100 + WORK_LOCK_MS }, WORK_LOCK_MS)).toBe("late");
+    expect(joinLoader({ ...base, now: 100 + WORK_LOCK_MS }, INTRO_LOCK_MS)).toBe("join");
+    expect(joinLoader({ ...base, now: 100 + WORK_LOCK_MS })).toBe("join");
+  });
+  it("with the work bound: skip stays skip, a missing clock stays late", () => {
+    expect(joinLoader({ ...base, mode: "skip" }, WORK_LOCK_MS)).toBe("skip");
+    expect(joinLoader({ ...base, t0: undefined }, WORK_LOCK_MS)).toBe("late");
+    expect(joinLoader({ ...base, locked: false }, WORK_LOCK_MS)).toBe("late");
+  });
 });
 
 describe("keepIntroScript", () => {
-  it("keeps the server's script element while the visitor stays on the home page", () => {
-    expect(keepIntroScript(true, true)).toBe(true);
+  it.each(["/", "/work"])("keeps the server's script element while the visitor stays on %s", (path) => {
+    expect(keepIntroScript(path, path)).toBe(path);
   });
-  it("drops it when the visitor leaves, and never brings it back on a return (a script element React makes in the browser is inert, and writing its text is what Trusted Types refuses)", () => {
-    expect(keepIntroScript(true, false)).toBe(false);
-    expect(keepIntroScript(false, true)).toBe(false);
-    expect(keepIntroScript(false, false)).toBe(false);
+  it("drops it when the visitor leaves the path the document was loaded on, including to the other page with a loader", () => {
+    expect(keepIntroScript("/", "/work")).toBeNull();
+    expect(keepIntroScript("/work", "/")).toBeNull();
+    expect(keepIntroScript("/", "/experience")).toBeNull();
+    expect(keepIntroScript("/work", "/experience")).toBeNull();
   });
-  it("starts from nothing on a first load of another page: the server sent no script, so the browser makes none", () => {
-    let kept = false; // useState(isHome) on "/work"
-    for (const isHome of [false, true, false, true]) kept = keepIntroScript(kept, isHome);
-    expect(kept).toBe(false);
+  it("never brings it back on a return (a script element React makes in the browser is inert, and writing its text is what Trusted Types refuses)", () => {
+    for (const first of ["/", "/work"]) {
+      let kept: string | null = first;
+      for (const path of ["/experience", first, "/experience", first]) kept = keepIntroScript(kept, path);
+      expect(kept).toBeNull();
+    }
+    expect(keepIntroScript(null, "/")).toBeNull();
+    expect(keepIntroScript(null, "/work")).toBeNull();
+  });
+  it("starts from nothing on a first load of a page with no loader: the server sent no script, so the browser makes none", () => {
+    let kept: string | null = introScriptFor("/experience") === null ? null : "/experience"; // the Layout's initial state
+    for (const path of ["/", "/work", "/experience", "/"]) kept = keepIntroScript(kept, path);
+    expect(kept).toBeNull();
   });
 });

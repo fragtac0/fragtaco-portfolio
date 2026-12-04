@@ -18,8 +18,8 @@ Every route is in `app/routes/`.
 
 | Route | What it is |
 | --- | --- |
-| `/` | The home page: loader (the intro plays once per session, on a direct landing), hero, cards and the brain section. `/#reading` and `/#watching` open the shelf and the wall directly. The route also has a `clientLoader` that keeps the page's content in the browser, so a move to home from another page needs no request (`app/lib/home-cache.ts`, `home-data.ts`, `warm-up.ts`). |
-| `/work` | The work page (`work.tsx`). Its content may be kept for 15 minutes (`Cache-Control: private, max-age=900`). |
+| `/` | The home page: loader (the intro plays once per tab session, when it is the first page of the visit; see "The first-visit loader"), hero, cards and the brain section. `/#reading` and `/#watching` open the shelf and the wall directly. The route also has a `clientLoader` that keeps the page's content in the browser, so a move to home from another page needs no request (`app/lib/home-cache.ts`, `home-data.ts`, `warm-up.ts`). |
+| `/work` | The work page (`work.tsx`). Its content may be kept for 15 minutes (`Cache-Control: private, max-age=900`). It has its own short loader when it is the first page of the visit (see "The first-visit loader"). |
 | `/work/long-form`, `/work/short-form` | Permanent redirects (301) to `/work`. The rings and the two walls are gone. |
 | `/work?view=long`, `short`, `clients` | Permanent redirects (301) to `/work` (round 5 links). |
 | `/experience` | My experience, the Mars map. |
@@ -27,6 +27,16 @@ Every route is in `app/routes/`.
 | `POST /api/page-view` | Counts a page view in Upstash Redis. Refuses a request that another site's browser makes (403). Other methods answer 405. |
 | `POST /api/csp-report` | Takes content policy reports from the browser. Keeps nothing: one line per report goes to the server log with the query and fragment of every address cut off, and the answer is 204. |
 | any other path | A 404 page. |
+
+## The first-visit loader
+
+A loader plays when the first page of a visit, in a browser tab, is `/` or `/work`. Once it has finished it does not play again on a refresh, and one loader covers the visit: seeing it on either page means neither page plays it again in that tab session. The flag is `sessionStorage["ft:intro-seen"]`, set when a loader finishes (`app/lib/intro-session.ts`).
+
+- **How it starts.** The server writes a small inline script into the `<head>` of `/` and of `/work` (`root.tsx`). Before the first paint it checks the flag, reduced motion and the deep links (`#about`, `#reading`, `#watching`), and if the loader will play it adds the class `intro` to `<html>`, which locks scrolling, and records its start time as `window.__introT0`. The big name and the logo then run from CSS alone, so nothing waits for the JavaScript bundle. The browser never makes this script again: it is kept only while the visitor stays on the page the document was loaded on. A move from another page by the dock (a client-side navigation) plays nothing.
+- **Home.** The name grows into focus and rolls away, the logo rises group by group, the painting is revealed, then the small name, the roles line and the caption come in. It ends at 4.8 s on the nominal timeline, and can be held up to 3 s longer (1.5 s for the painting and 1.5 s for the page behind it to be ready). The timeline is in `app/components/home/hero/loader-timeline.ts`, and `use-loader.ts` runs it.
+- **Work.** A black cover over the whole page (above the dock) with the same opening: the name, then the logo, on the same timings and in the same place as home's. At 3.3 s the cover fades out over 450 ms and the page is there. There is no painting, small name or roles line. The lift waits for the fonts, but never more than 1 s past 3.3 s. The cover is `app/components/work/work-loader.tsx` and `work-loader.css`, the script that lifts it is `use-work-loader.ts` (with `work-loader-run.ts` and `work-loader-timeline.ts`), and the name's keyframes are shared with home (`app/components/home/hero/name-keyframes.css`).
+- **Failsafe.** Each page's inline script also sets a timer that takes `intro` off if the bundle has not, so a slow or failed bundle can only delay the visuals, never leave the page locked. Home's timer is `INTRO_LOCK_MS` (7.9 s), the work page's is `WORK_LOCK_MS` (4.4 s). The two scripts are the same code with a different length (`introHeadScript` in `intro-session.ts`).
+- **Without the loader.** With no JavaScript, the inline script never runs and the cover stays hidden. Under reduced motion the script never adds `intro`.
 
 ## Run, test and check
 

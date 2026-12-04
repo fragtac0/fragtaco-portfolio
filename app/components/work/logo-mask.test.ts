@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { LOGO_NODES } from "../home/hero/logo-nodes";
-import { WORK_MASK_ID, logoNodes } from "./logo-mask";
+import { LOADER_MASK_ID, WORK_MASK_ID, logoNodes } from "./logo-mask";
 
 const markup = (nodes: unknown[]) => renderToStaticMarkup(createElement("svg", null, ...(nodes as never[])));
 
@@ -28,6 +28,16 @@ describe("logoNodes", () => {
 
   it("the two copies can be in one document with no id twice", () => {
     const ids = [...(home + work).matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("the loader cover's copy has a third id, so home's, the page's and the cover's logos can all be in one document", () => {
+    const cover = markup(logoNodes(LOADER_MASK_ID));
+    expect(LOADER_MASK_ID).not.toBe(WORK_MASK_ID);
+    expect(cover).toContain(`id="${LOADER_MASK_ID}"`);
+    expect(cover).toContain(`url(#${LOADER_MASK_ID})`);
+    expect(cover.split(LOADER_MASK_ID).join("fragCut")).toBe(home);
+    const ids = [...(home + work + cover).matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
     expect(new Set(ids).size).toBe(ids.length);
   });
 });

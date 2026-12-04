@@ -103,6 +103,7 @@
   --z-layer: 300;
   --z-detail: 400;
   --z-transition: 900;
+  --z-loader: 1000; /* the work page's first-visit cover: above the dock and everything else on the page while it is up */
   /* the Mars map's beads: the box that holds them (the engine orders the beads inside it by height), and the bead under the pointer or the focus, above its neighbours so its label is */
   --z-map-beads: 0;
   --z-map-bead-top: 9999;

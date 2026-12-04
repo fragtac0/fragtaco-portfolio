@@ -2,7 +2,8 @@
  * The lockup and the loader: the centred slot with the big name, the logo, the small name and the
  * roles, plus the scroll lock while the loader plays. Split out of hero.css and imported by
  * lockup.tsx. Ported from docs/redesign/mockups/home-v4.html. The only global rules are on <html>
- * and only apply while the `intro` class is present (home route only).
+ * and only apply while the `intro` class is present. This file is loaded with the home page; the work page's
+ * loader (work-loader.css) repeats the scroll lock below for itself, since this file is not loaded on a first visit to /work.
  */
 
 /* the loader owns the screen: nothing below the hero exists until the painting is revealed */
@@ -40,7 +41,8 @@ html.intro body {
  * and nothing animates. The times mirror LOADER in loader-timeline.ts: grow 60 ms for 3.2 s, each
  * letter in at 160 ms + 58 ms per letter, each letter out at 1750 ms + 24 ms per letter (so the
  * name is gone before the logo starts at 2120 ms). JavaScript never touches these classes, so it
- * cannot restart them; it only removes html.intro once the loader is done.
+ * cannot restart them; it only removes html.intro once the loader is done. The keyframes are in name-keyframes.css, which the work
+ * page's loader (work-loader.css) uses too.
  */
 .home-hero .name-big {
   position: absolute;
@@ -75,53 +77,6 @@ html.intro .home-hero .name-big span {
     name-out 0.45s ease var(--out) forwards,
     name-out-move 0.7s var(--ease) var(--out) forwards,
     name-out-blur 0.5s ease var(--out) forwards;
-}
-@keyframes name-grow {
-  from {
-    transform: scale(0.72);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-@keyframes name-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes name-in-move {
-  from {
-    transform: translateY(0.42em);
-  }
-  to {
-    transform: none;
-  }
-}
-@keyframes name-in-blur {
-  from {
-    filter: blur(10px);
-  }
-  to {
-    filter: blur(0);
-  }
-}
-@keyframes name-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes name-out-move {
-  to {
-    transform: translateY(-0.55em);
-  }
-}
-@keyframes name-out-blur {
-  to {
-    filter: blur(6px);
-  }
 }
 /* the second drop-shadow is the glow: cream, 22 px and faint */
 .home-hero .logo {

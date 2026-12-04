@@ -16,7 +16,7 @@ import SpineFonts from "./components/spine-fonts";
 import PageViewTracker from "./components/page-view-tracker";
 import { preloadImage } from "./components/home/hero/painting-cycle";
 import { recallPainting } from "./components/home/hero/painting-memory";
-import { INTRO_HEAD_SCRIPT, keepIntroScript } from "./lib/intro-session";
+import { introScriptFor, keepIntroScript } from "./lib/intro-session";
 import { useNonce } from "./lib/nonce";
 import { watchPresses } from "./lib/change-press";
 import { watchHistory } from "./lib/history-change";
@@ -51,18 +51,21 @@ export const meta: MetaFunction = () => [
 ];
 
 export function Layout({ children }: PropsWithChildren) {
-  // The loader lock (`intro` on <html>) is only ever removed by the home hero, so the script
-  // that adds it before first paint is rendered on the home route alone.
+  // The loader lock (`intro` on <html>) is only ever removed by the page's own loader script (the hero on "/", the work loader on "/work"), so the
+  // head script that adds it before first paint is rendered on those two routes alone, each with its own failsafe length.
   // <html> carries suppressHydrationWarning because that script adds `intro` before hydration.
-  const isHome = useLocation().pathname === "/";
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
   // The content policy gives every script of the server's HTML the response's nonce (null in the browser, where the scripts have run).
   const nonce = useNonce();
   // The intro script is the server's alone. A script element that React makes in the browser never runs (React makes it through innerHTML
   // so that it stays inert), and writing its text is the one thing Trusted Types would refuse: so after the first render, which adopts the
-  // server's element, it is never made again. It is dropped for good the first time the visitor leaves "/" (a later return to "/" is a
-  // client-side page change, which the hero treats as "late": joinLoader in lib/intro-session.ts).
-  const [introScript, setIntroScript] = useState(isHome);
-  if (keepIntroScript(introScript, isHome) !== introScript) setIntroScript(false);
+  // server's element, it is never made again. It is dropped for good the first time the visitor leaves the path the document was loaded on (a later
+  // return to "/" or "/work" is a client-side page change, which the page's loader treats as "late": joinLoader in lib/intro-session.ts).
+  // The state holds that path (null for a document loaded on a page with no loader).
+  const [scriptPath, setScriptPath] = useState<string | null>(() => (introScriptFor(pathname) === null ? null : pathname));
+  if (keepIntroScript(scriptPath, pathname) !== scriptPath) setScriptPath(null);
+  const introScript = scriptPath === null ? null : introScriptFor(scriptPath);
   // The painting the home loader picked, preloaded from the HTML with high priority. When the hero
   // already remembers a painting (a client-side return to "/") that one is shown instead, so the
   // pick is not fetched for nothing. On the server and during hydration nothing is remembered yet,
@@ -76,7 +79,7 @@ export function Layout({ children }: PropsWithChildren) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {isHome && introScript ? <script nonce={nonce} dangerouslySetInnerHTML={{ __html: INTRO_HEAD_SCRIPT }} /> : null}
+        {introScript ? <script nonce={nonce} dangerouslySetInnerHTML={{ __html: introScript }} /> : null}
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />

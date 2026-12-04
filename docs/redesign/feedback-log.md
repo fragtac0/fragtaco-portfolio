@@ -1519,6 +1519,7 @@ His words: "also in vercel, delete the deployments which are no longer needed / 
 - GitHub: all 38 pull requests carry a round label and area labels; the two public releases are tagged `v1.0.0` (18 November) and `v2.0.0` (2 December) with notes; the repository has a description, the site's address and topics. He was asked which of these he meant and chose these three; the merged branches were left.
 - The README: rewritten in his voice, about fifty lines: who he is, what he does, five videos with their views, who he has worked with, where to find him, and two links for the rest. What it said before is kept whole in `docs/development.md`.
 - The README's opening (R78.2): he sent his own words for it, used as written: "I'm Aditya Bhoir. Most of the internet knows me as FragTaco. I am a freelance creative strategist from Mumbai. The site brings together who I am, what I have worked on, and how to reach me." They replace the opening that called him a video editor with six years of cutting. The site itself and the repository's description still say "video editor"; they were left as they are until he says otherwise.
+- The short README reaches GitHub: he then pasted the old long README, which GitHub was still showing because the rewrite was waiting in a pull request, and said: "This is too long for the readme page - out this somehwere else or heavily compact this". Asked whether to merge the short one, he chose "Merge it now". It was merged to main the same evening.
 
 ## A way to reach out, and the way to My experience (2 December 2026, night)
 
@@ -1558,3 +1559,32 @@ After the build, both changes were looked at in Chromium and reviewed once (R80.
 - Left as they are, from the same review: content objects do not refuse unknown keys, a Gmail address that routes after a `#` gets no subject (the site's own does not), and the credits card has no render test of its own.
 
 Checks: typecheck, lint and 2,190 tests pass. Not checked: Safari, a real phone, and Gmail opening with the subject filled in.
+
+Both changes were released on his word "merge" (3 December 2026). The live work page was checked for the Reach out block, its two buttons and the orange pill, and the live home page for both credits.
+
+## A timeline of the journey (3 December 2026)
+
+His words: "just show timeline for the journery".
+
+He was asked what kind of picture, and chose "Milestone line" over a denser chart, with "Short labels".
+
+What was made: one picture, 1920 by 1080, with a copy at twice the size. A single line runs from 9 July to 3 December 2026 with thirteen points: the site as it was, rounds 0 to 8, the pass on fonts, security and speed, the two releases, and the Reach out and credits changes. Each point has a date and a few words. Orange marks only the two releases and the line's end. A break mark reading "16 weeks" stands for the quiet stretch between July and November. Every date was checked against the git history and this log; the date of rounds 0 and 1 comes from this log alone. The picture and the script that draws it are kept outside the repository's history for now, until he says where it should live.
+
+## The loader on the work page too (4 December 2026)
+
+His words: "I want, on the website for the work page, the loader to also appear for someone coming to the website for the first time (because I might just send website/work to a few people, and I want the loader to appear on that page as well). It should not appear again and again for someone who is just refreshing the website. I just want the loader to appear the first time and not again and again, but it should appear on both pages."
+
+The home loader ends by opening a painting and the work page has none, so he was asked what the loader should look like there. Of a full-length form (4.8 s, with the small name and the roles) and a name-only form (2 s), he chose "Name, logo, then page". He was asked how long the site should remember it, and of once a day and once ever he chose "Once per visit".
+
+What was built (R81):
+
+- A first landing on `/work` opens on a black cover: "Aditya Bhoir" grows and comes into focus and rolls away, the FragTaco logo rises letter by letter, and at 3.3 s the black fades over 0.45 s to the work page. The name and the logo are the home loader's own, at the same size, place and timing, so the two loaders read as one. The page loads behind the cover meanwhile.
+- One loader per visit, shared by both pages. Whoever has seen it on `/work` does not get it on the home page, and the other way round. A refresh never replays it. A new tab, or coming back after closing the browser, plays it once more. Arriving on `/work` from another page of the site plays nothing, as before.
+- It is skipped for a visitor who asks for reduced motion, and a visitor without JavaScript never sees the cover.
+- The cover never traps anyone. It lifts when the page's fonts are in, at the latest one second after its normal time, and the page unlocks by itself at 4.4 s even if the site's script never arrives.
+- My experience has no loader: he asked for both pages, and it keeps its own arrival.
+- The home loader is unchanged.
+
+A fault found by looking at it and fixed before the review: the letters of the name never showed on the work page, only a black screen and then the logo. The easing the letters use was defined for the home page alone, and a style that names a missing value is dropped whole. The cover now carries the value itself, and a test checks that every value the cover's styles name exists on the work page.
+
+Checks: typecheck, lint and 2,273 tests pass. Seen in Chromium on the local server at 1440 by 900 and at 375 wide: the name, the logo, the fade, the seen flag after it, no cover on a refresh, the home page's skipped form after the work loader, the home loader still playing on a fresh visit to the home page, and no cover on the way from home to work. Not checked: Safari, a real phone, a slow connection, and the built site (the local server is the development one).

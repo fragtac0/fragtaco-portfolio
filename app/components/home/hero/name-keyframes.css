@@ -1,0 +1,52 @@
+/*
+ * The keyframes of the big name's loader animation: grow, then each letter in (fade, rise, unblur) and out (fade, lift, blur).
+ * Shared by the home loader (loader.css, imported by lockup.tsx) and the work page's loader (work-loader.css, imported by
+ * work-loader.tsx), so the two names move the same way from one source. The rules that use them, and their timings, are in those files.
+ */
+@keyframes name-grow {
+  from {
+    transform: scale(0.72);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes name-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes name-in-move {
+  from {
+    transform: translateY(0.42em);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes name-in-blur {
+  from {
+    filter: blur(10px);
+  }
+  to {
+    filter: blur(0);
+  }
+}
+@keyframes name-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes name-out-move {
+  to {
+    transform: translateY(-0.55em);
+  }
+}
+@keyframes name-out-blur {
+  to {
+    filter: blur(6px);
+  }
+}
