@@ -1799,3 +1799,11 @@ One Opus review. Nothing serious: no way for the page to stay locked or for the 
 Checked in Chromium on the dev server at 1440 by 900, 900 by 1000 and 375 by 812: the glide landing exactly on the page's logo, the wipe frozen halfway (page above the line, black below), the end with no flash, the lock ending and the visit being remembered; the new headings, the long form order with "Show all", all 21 covers loading, the tags and the client list. No sideways scroll at any width. Typecheck and lint are clean and all 2,429 tests pass.
 
 Not checked: Safari, a real phone, a slow connection, and the built site. The background-tab and late-script cases are covered by tests only.
+
+### The recent work video (5 December 2026)
+
+He sent a video file ("Recent Work.mp4", 35 seconds) and its YouTube link, `https://youtu.be/lbf5MSALiB8`, and wrote:
+
+> Add this video in the showreel, but call it a highlight of my recent work and not a showreel
+
+He was asked how it should show in the big cell. Options: play silently in the cell (recommended; a compressed copy of his file, muted and looping once it scrolls into view, a click opens YouTube with sound, a still under reduced motion), or a thumbnail that opens YouTube. His answer: **"Play silently in the cell (Recommended)"**.
