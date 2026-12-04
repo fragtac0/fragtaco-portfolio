@@ -1765,3 +1765,37 @@ He was asked where the 18 Instagram covers should live, since Instagram's pictur
 >
 > Add IG pages for all except supa
 > https://heysupa.com/ ad thiis for that
+
+### What was built (R83)
+
+**The loader's new order.** Black screen, the name, the solid logo rises in the centre, as before. Then the logo glides up to its place over the black in 1.0 s (it was 1.6 s). Only then does the page appear: one soft line travels down the whole screen in 0.9 s, with the page above it and black below it. The logo turns into characters as the line passes it. About 5.2 s in all, down from 6.6 s. The safety unlock moved from 8.3 s to 6.85 s.
+
+**What went.** The glass opening no longer plays on the work page, and its files were removed. Home is untouched. Nothing on the page is hidden under the cover any more, so the rules that held back the "I am a ..." line and the logo in characters are gone too.
+
+**Fallbacks.** If the page's logo cannot be found, the wipe starts with the logo still in the centre. If the script arrives too late for the whole sequence, or the tab is in the background when the logo is due to move, the black fades out instead. Browsers that cannot do the wipe fade the black out over the same 0.9 s.
+
+### The review of R83, and its fixes (R83.1)
+
+One Opus review. Nothing serious: no way for the page to stay locked or for the black to stay up or come back. Five small things were fixed:
+
+- **The end now waits for the wipe.** The loader's end was timed from the logo's cue, so a busy moment could cut the last of the wipe short. It is now timed from the moment the wipe starts, with 50 ms to spare.
+- **A tab in the background.** If the logo's cue comes while the tab is hidden, the black fades out instead of playing a glide nobody sees.
+- **Three tidy-ups**: a test that checked nothing, a test with a stale name, and a muddled comment.
+
+### What was built for the other asks
+
+**Covers.** All 18 Instagram covers were fetched from each reel's own page on 5 December 2026 (360 by 640) and saved with the site's files, on his answer above. The 3 YouTube Shorts load their picture from YouTube when the page is viewed. They are stand-ins until he sends his own frames.
+
+**Tags.** "Atique Kudchi" is now "Frido" and "FragTaco" is now "Personal" on the shorts.
+
+**Long form order.** All of 2026 first, then 2025, 2024 and 2023. Inside a year no two videos for the same channel sit next to each other where that can be avoided, and the most viewed come first. The first eight of that order are the first view. The five older videos are all Bharat in Germany!, so those do sit together.
+
+**Headings.** The "// Long form" and "// Short form" rows are gone, and with them the "8 of 21" count (the "Show all 21" button still gives the total). "Featured work" became two headings, "Featured Long Form" and "Featured Short Form", at 28 px (it was 24). On a phone they shrink a little so each stays on one line. The "Reach out" heading shares the style and is 28 px too.
+
+**Clients.** Licious, Elra, Savaari Foods, Scalpe and Supa were added to "Worked with". Licious and Savaari Foods link to their Instagram pages and Supa to heysupa.com. Elra and Scalpe are plain names for now: their Instagram pages could not be confirmed, and he was asked for the links.
+
+### What was checked, and what was not
+
+Checked in Chromium on the dev server at 1440 by 900, 900 by 1000 and 375 by 812: the glide landing exactly on the page's logo, the wipe frozen halfway (page above the line, black below), the end with no flash, the lock ending and the visit being remembered; the new headings, the long form order with "Show all", all 21 covers loading, the tags and the client list. No sideways scroll at any width. Typecheck and lint are clean and all 2,429 tests pass.
+
+Not checked: Safari, a real phone, a slow connection, and the built site. The background-tab and late-script cases are covered by tests only.

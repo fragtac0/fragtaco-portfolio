@@ -278,14 +278,9 @@
   padding: 16px 20px;
 }
 .work-fh {
-  font: 800 24px / 1 Doto, monospace;
+  font: 800 28px / 1 Doto, monospace;
   text-transform: uppercase;
   color: var(--cream);
-}
-.work-cm {
-  font: 400 13px/1.4 "Space Mono", monospace;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
 }
 .work-pill {
   display: inline-flex;
@@ -756,6 +751,10 @@ a.work-client:hover {
   }
   .work-pad {
     padding: 16px;
+  }
+  /* "FEATURED SHORT FORM" is 11.4 times the size wide: on a phone the size follows the room (the column less its padding), up to 28px, so it stays on one line */
+  .work-fh {
+    font-size: min(28px, calc((100vw - 68px) / 11.5));
   }
   .work-hey-fx {
     display: block;

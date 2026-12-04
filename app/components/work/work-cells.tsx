@@ -1,7 +1,7 @@
 import { youtubeId } from "../../content/work-media";
 import type { SiteWork, WorkVideo } from "../../types";
 import { viewsLabel } from "./work-grid";
-import { channelTag } from "./work-select";
+import { channelTag, shortCover } from "./work-select";
 
 /** A YouTube thumbnail, 16 to 9 and 320 pixels wide (a cell is never wider than that on the page's screens). */
 const thumbnail = (id: string): string => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
@@ -60,17 +60,19 @@ const SHORT_MARK: Partial<Record<WorkVideo["source"], string>> = { instagram: "I
 
 /**
  * One short: a single link to the reel or short in a new tab, holding a 9 to 16 tile, the bracket tag of who it was made for and
- * the title (two lines at most each). The tile shows the short's `cover` when it has one (a still the owner supplies, a file under
- * public/); until then it is a plain tile. Either way two letters in its corner say where it opens (IG, YT). No picture is taken
- * from Instagram or YouTube: a reel's own picture address expires within days. The cover has no alt text: the title is in the same link.
+ * the title (two lines at most each). The tile shows the short's `cover` when it has one (a file under public/: for now each reel's own
+ * picture, fetched on 5 December 2026 as a stand-in until the owner sends his own frames). A YouTube Short with no `cover` shows the portrait
+ * thumbnail that YouTube serves for it, loaded from YouTube when the tile is viewed (shortCover); with neither the tile is plain.
+ * Either way two letters in its corner say where it opens (IG, YT). The picture has no alt text: the title is in the same link.
  */
 export function ShortCell({ video }: { video: WorkVideo }) {
   const mark = SHORT_MARK[video.source];
   const name = [video.title, video.for, SHORT_KIND[video.source], "opens in a new tab"].join(", ");
+  const cover = shortCover(video);
   return (
     <a className="work-short" href={video.url} {...OUTSIDE} aria-label={name}>
       <span className="work-tile">
-        {video.cover ? <img className="work-tile-pic" src={video.cover} width={180} height={320} alt="" loading="lazy" decoding="async" /> : null}
+        {cover ? <img className="work-tile-pic" src={cover} width={180} height={320} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" /> : null}
         {mark ? <span className="work-tile-src">{mark}</span> : null}
       </span>
       <span className="work-short-tag">[{channelTag(video.for)}]</span>

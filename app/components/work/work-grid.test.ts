@@ -9,7 +9,6 @@ import {
   canShowAll,
   cellEdges,
   clientTag,
-  commentText,
   designationSentence,
   fillerCount,
   gridTracks,
@@ -18,7 +17,7 @@ import {
   showAllLabel,
   viewsLabel,
 } from "./work-grid";
-import { featuredLong, featuredShort, orderByViews } from "./work-select";
+import { featuredLong, featuredShort, orderLong } from "./work-select";
 
 const video = (id: string, views?: number, featured?: boolean): WorkVideo => ({
   id,
@@ -49,14 +48,12 @@ describe("viewsLabel", () => {
 });
 
 describe("the words of a grid", () => {
-  it("writes the comment row and the button", () => {
-    expect(commentText("Long form", 8, 21)).toBe("Long form, 8 of 21");
-    expect(commentText("Long form", 21, 21)).toBe("Long form, 21 of 21");
+  it("writes the button", () => {
     expect(showAllLabel(false, 21)).toBe("Show all 21");
     expect(showAllLabel(true, 21)).toBe("Show fewer");
   });
   it("has no em or en dash", () => {
-    const all = [commentText("Short form", 18, 35), showAllLabel(false, 35), showAllLabel(true, 35), designationSentence(["A", "B"])];
+    const all = [showAllLabel(false, 35), showAllLabel(true, 35), designationSentence(["A", "B"])];
     for (const text of all) expect(text).not.toMatch(/[–—]/);
   });
 });
@@ -73,15 +70,16 @@ describe("canShowAll", () => {
 describe("what the featured grids show when the data is thin", () => {
   it("treats a missing view count as 0, in the featured pick and in the rest", () => {
     const list = [video("a"), video("b", 50), video("c", 10), video("d")];
-    expect(featuredLong(list, 2).map((v) => v.id)).toEqual(["b", "c"]);
-    expect(orderByViews(list).map((v) => v.id)).toEqual(["b", "c", "a", "d"]);
+    expect(featuredLong(orderLong(list), 2).map((v) => v.id)).toEqual(["b", "c"]);
+    expect(orderLong(list).map((v) => v.id)).toEqual(["b", "c", "a", "d"]);
   });
   it("shows every long video and no button when there are fewer than 8", () => {
     const list = [video("a", 3), video("b", 9), video("c", 1)];
-    const shown = featuredLong(list);
+    const ordered = orderLong(list);
+    const shown = featuredLong(ordered);
     expect(shown).toHaveLength(3);
     expect(canShowAll(list.length, shown.length)).toBe(false);
-    expect(remaining(orderByViews(list), shown)).toEqual([]);
+    expect(remaining(ordered, shown)).toEqual([]);
   });
   it("shows every short and no button when there are fewer than 18", () => {
     const list = Array.from({ length: 5 }, (_, i) => video(`s${i}`));
@@ -89,21 +87,24 @@ describe("what the featured grids show when the data is thin", () => {
     expect(shown).toHaveLength(5);
     expect(canShowAll(list.length, shown.length)).toBe(false);
   });
-  it("has the button once there is more, and the rest follow by views", () => {
+  it("has the button once there is more, and the rest follow in the same order", () => {
     const list = Array.from({ length: 21 }, (_, i) => video(`v${i}`, i * 10));
-    const shown = featuredLong(list);
+    const ordered = orderLong(list);
+    const shown = featuredLong(ordered);
     expect(shown).toHaveLength(8);
+    expect(shown).toEqual(ordered.slice(0, 8));
     expect(canShowAll(list.length, shown.length)).toBe(true);
-    const rest = remaining(orderByViews(list), shown);
+    const rest = remaining(ordered, shown);
     expect(rest).toHaveLength(13);
     expect(rest[0].id).toBe("v12");
     expect(rest.map((v) => v.views)).toEqual([...rest.map((v) => v.views)].sort((a, b) => (b ?? 0) - (a ?? 0)));
   });
-  it("keeps marked videos first, then the rest by views", () => {
+  it("keeps marked videos first, then the rest in the grid's order", () => {
     const list = [video("a", 1), video("b", 100), video("c", 50, true), video("d", 2, true)];
-    const shown = featuredLong(list);
+    const ordered = orderLong(list);
+    const shown = featuredLong(ordered);
     expect(shown.map((v) => v.id)).toEqual(["c", "d"]);
-    expect(remaining(orderByViews(list), shown).map((v) => v.id)).toEqual(["b", "a"]);
+    expect(remaining(ordered, shown).map((v) => v.id)).toEqual(["b", "a"]);
   });
 });
 

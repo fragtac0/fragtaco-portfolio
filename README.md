@@ -31,7 +31,7 @@ Views as of 2 December 2026. The full list is on the [work page](https://fragtac
 
 ## Worked with
 
-Roshan Kotla, SCALER, Bharat in Germany!, All Risk is Creative, Edit Perfumes, ishtum, Frido, Nykaa, Vaseline, Upstox, antimattr, House of Govinda, POP UPI, Terractive.
+Roshan Kotla, SCALER, Bharat in Germany!, All Risk is Creative, Edit Perfumes, ishtum, Frido, Nykaa, Vaseline, Upstox, antimattr, House of Govinda, POP UPI, Terractive, Licious, Elra, Savaari Foods, Scalpe, Supa.
 
 ## Find me
 

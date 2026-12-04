@@ -1,5 +1,5 @@
 /**
- * The small decisions of the work page's grids, as pure functions: the words on the comment rows and the buttons,
+ * The small decisions of the work page's grids, as pure functions: the words on the buttons,
  * the views line, which cells follow the featured ones, and how many empty cells finish the last row. No DOM, so
  * the server renders the same answers the browser does.
  */
@@ -23,11 +23,6 @@ export function viewsLabel(views: number | undefined): string | null {
 /** Whether a grid has anything more to show than its first view (otherwise there is no "Show all" button). */
 export function canShowAll(total: number, shown: number): boolean {
   return total > shown;
-}
-
-/** What the comment row says: "Long form, 8 of 21". The row draws "// " before it, hidden from assistive technology. */
-export function commentText(name: string, shown: number, total: number): string {
-  return `${name}, ${shown} of ${total}`;
 }
 
 /** The button under a grid: "Show all 21" while it is closed, "Show fewer" once it is open. */
