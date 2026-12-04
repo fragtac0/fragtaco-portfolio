@@ -39,7 +39,7 @@ export function introMode(s: {
  * Failsafe: the class locks scrolling, and the page's script removes it when its loader is done, so a slow or failed bundle
  * would leave the page locked. A timer at `lockMs` removes it regardless and adds `intro-timeout`. Home's bound is INTRO_LOCK_MS (7.9 s: the loader's longest
  * length, its end plus the longest reveal wait and the longest wait for the page behind it to be ready, and a poll); loader.css uses `intro-timeout` to
- * show a finished hero (final lockup, blurred painting) until the hero's script takes over. The work page's bound is WORK_LOCK_MS (8.3 s: the opening's cue, the longest it waits, its whole sequence and a poll); there the
+ * show a finished hero (final lockup, blurred painting) until the hero's script takes over. The work page's bound is WORK_LOCK_MS (6.85 s: the cue, the longest it waits, its whole sequence and a poll); there the
  * page is simply there once the class is gone.
  */
 // The only values interpolated into the script are JSON.stringify of constants (the storage key, the deep links and the lock length), so

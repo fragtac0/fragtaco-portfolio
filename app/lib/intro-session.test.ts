@@ -10,8 +10,8 @@ import {
   joinLoader,
   keepIntroScript,
 } from "./intro-session";
-import { INTRO_LOCK_MS } from "../components/home/hero/loader-timeline";
-import { WORK_LOCK_MS } from "../components/work/work-loader-timeline";
+import { INTRO_LOCK_MS, LIFT_POLL_MS } from "../components/home/hero/loader-timeline";
+import { WORK_LOADER, WORK_LOCK_MS, WORK_SEQUENCE_MS } from "../components/work/work-loader-timeline";
 
 const base = { seen: false, hash: "", reducedMotion: false };
 
@@ -181,9 +181,14 @@ describe("the head script for each page", () => {
     ["work", WORK_INTRO_HEAD_SCRIPT, WORK_LOCK_MS],
   ] as const;
 
-  it("has the two bounds the pages need: home's 7.9 s and the work page's 8.3 s", () => {
+  it("has the two bounds the pages need: home's 7.9 s and the work page's, which the work timeline derives (6.85 s)", () => {
     expect(INTRO_LOCK_MS).toBe(7900);
-    expect(WORK_LOCK_MS).toBe(8300);
+    expect(WORK_LOCK_MS).toBe(WORK_LOADER.cue + WORK_LOADER.readyMaxWait + WORK_SEQUENCE_MS + LIFT_POLL_MS + 100);
+    expect(WORK_LOCK_MS).toBe(6850);
+  });
+  it("gives the work page's script its own derived bound, and home's the home bound", () => {
+    expect(WORK_INTRO_HEAD_SCRIPT).toContain(`},${WORK_LOCK_MS});`);
+    expect(INTRO_HEAD_SCRIPT).toContain(`},${INTRO_LOCK_MS});`);
   });
   it.each(variants)("the %s script is plain ES5, never closes its <script> element and asks for the one media query", (_page, script) => {
     expect(script).not.toMatch(/=>|\blet\b|\bconst\b|`|\.\.\.|\?\.|\?\?/);
@@ -275,14 +280,15 @@ describe("joinLoader", () => {
   it("is late when the failsafe already removed the class, whatever the clock says", () => {
     expect(joinLoader({ ...base, locked: false })).toBe("late");
   });
-  it("takes the lock bound as an argument, home's by default (the work page's is the longer one)", () => {
-    expect(WORK_LOCK_MS).toBeGreaterThan(INTRO_LOCK_MS);
+  it("takes the lock bound as an argument, home's by default (the work page's is the shorter one)", () => {
+    expect(WORK_LOCK_MS).toBeLessThan(INTRO_LOCK_MS);
+    expect(joinLoader({ ...base, now: 100 + WORK_LOCK_MS - 1 })).toBe("join");
+    expect(joinLoader({ ...base, now: 100 + WORK_LOCK_MS })).toBe("join");
     expect(joinLoader({ ...base, now: 100 + INTRO_LOCK_MS - 1 })).toBe("join");
     expect(joinLoader({ ...base, now: 100 + INTRO_LOCK_MS })).toBe("late");
-    expect(joinLoader({ ...base, now: 100 + INTRO_LOCK_MS }, WORK_LOCK_MS)).toBe("join");
     expect(joinLoader({ ...base, now: 100 + WORK_LOCK_MS - 1 }, WORK_LOCK_MS)).toBe("join");
     expect(joinLoader({ ...base, now: 100 + WORK_LOCK_MS }, WORK_LOCK_MS)).toBe("late");
-    expect(joinLoader({ ...base, now: 100 + WORK_LOCK_MS })).toBe("late");
+    expect(joinLoader({ ...base, now: 100 + INTRO_LOCK_MS }, WORK_LOCK_MS)).toBe("late");
   });
   it("with the work bound: skip stays skip, a missing clock stays late", () => {
     expect(joinLoader({ ...base, mode: "skip" }, WORK_LOCK_MS)).toBe("skip");
