@@ -10,9 +10,9 @@ import {
   SHELF_GAP,
 } from "./shelf-math";
 
-const HEIGHTS = [8.5, 9, 8, 9, 9.5, 9, 9.3, 7.2, 7.2, 7.8, 10, 9, 11, 8.25];
-const PAGES = [146, 254, 220, 160, 466, 195, 432, 160, 224, 176, 224, 224, 176, 368];
-/** The real 14 books: the row's width and the tallest spine, in world units. */
+const HEIGHTS = [9.2, 8.2, 9.2, 7.8, 8.3, 7.8, 8, 8];
+const PAGES = [382, 352, 288, 452, 368, 176, 444, 188];
+/** The eight books on the shelf: the row's width and the tallest spine, in world units. */
 const row = (() => {
   const sizes = HEIGHTS.map((heightIn, i) => bookSize({ heightIn, aspect: 0.66, pages: PAGES[i] }));
   const span = sizes.reduce((sum, s) => sum + s.T, 0) + SHELF_GAP * (sizes.length - 1);
@@ -72,7 +72,7 @@ describe("flatFit", () => {
     expect(f.scale).toBeCloseTo(0.7 * 844, 10);
   });
 
-  describe("with the real 14 books", () => {
+  describe("with the eight real books", () => {
     for (const [vw, vh] of SIZES) {
       it(`${vw} by ${vh}: tallest spine 70% to 78% of the height, the row inside 88% of the width or panning`, () => {
         const { scale, pans } = flatFit({ vw, vh, rowWidth: row.span, tallest: row.tallest });
@@ -87,7 +87,7 @@ describe("flatFit", () => {
         }
       });
     }
-    it("fits whole on the wide screens and pans on the narrow ones", () => {
+    it("fits whole on the wide screens and pans on the narrow ones (the eight books are 1.65 units wide)", () => {
       const pans = (vw: number, vh: number) =>
         flatFit({ vw, vh, rowWidth: row.span, tallest: row.tallest }).pans;
       expect(pans(1440, 900)).toBe(false);

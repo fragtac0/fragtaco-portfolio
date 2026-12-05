@@ -78,14 +78,18 @@ describe("pileBars", () => {
     }
   });
 
-  it("with the real books fills the picture's room: at least 70% of it, on the line", async () => {
+  it("with the real books (eight now) makes a short pile at full thickness, all shown, on the line", async () => {
     const { readFileSync } = await import("node:fs");
     const real = (JSON.parse(readFileSync(new URL("../../../../content/site/books.json", import.meta.url), "utf8")) as { items: SiteBook[] }).items;
     const bars = pileBars(real, 160);
     expect(bars).toHaveLength(real.length);
     expect(bars[0].bottom).toBe(0);
-    expect(topOf(bars) / 160).toBeGreaterThanOrEqual(0.7);
-    expect(topOf(bars)).toBeLessThanOrEqual(160);
+    // eight bars of 8 to 13 px with a pixel between: about 94 px of the 160, no thinning needed
+    for (const b of bars) {
+      expect(b.thickness).toBeGreaterThanOrEqual(PILE_MIN_THICK);
+      expect(b.thickness).toBeLessThanOrEqual(PILE_MAX_THICK);
+    }
+    expect(topOf(bars) / 160).toBeCloseTo(0.586, 2);
   });
 
   it("with few books is a shorter pile, still on the line", () => {

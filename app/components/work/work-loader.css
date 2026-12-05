@@ -1,0 +1,217 @@
+/*
+ * The work page's first-visit loader: a black cover over the whole viewport with the home loader's opening (the big name grows and comes
+ * into focus, rolls away, then the logo rises group by group). When the logo is up, at 3.3 s, it glides slowly up to the place of the page's own
+ * logo (the characters of LogoArt) over the still-black cover. As it all but arrives (900 ms later) the whole page appears: the class intro-landed
+ * starts one soft line travelling down the whole screen, top to bottom, by a mask on the cover itself. Above the line is the page, logo in
+ * characters and all, exactly under where the solid logo landed; below it the cover is still black, and the solid logo, a child of the cover, is
+ * wiped away by the same line as it passes. About 5.15 s in all (the cue at 3.3 s, then 1.85 s: the wipe's 900 ms after the landing, and 50 ms to spare).
+ * Where the script came too late for that to end before the lock bound, the black fades out instead.
+ * The name and the logo's rise run from CSS from the first paint, under html.intro (set by the head script, lib/intro-session.ts, before
+ * first paint), so they need no JavaScript to start; use-work-loader.ts decides how the cover ends and when html.intro comes off, and
+ * the cover's opacity transition below is the plain fade. Without html.intro (a returning visitor, reduced motion, a deep link, no JavaScript at all,
+ * a client-side arrival from another page) the cover is hidden and takes no clicks, and nothing here animates or hides.
+ * The name's times mirror LOADER in home/hero/loader-timeline.ts, as home's loader.css does, and the keyframes are the same ones
+ * (home/hero/name-keyframes.css). Its size and place are home's lockup: work-loader-css.test.ts keeps both in step with it.
+ */
+
+/* the loader owns the screen. The same rule as home's loader.css, repeated because that file is not loaded on a first visit to /work */
+html.intro,
+html.intro body {
+  overflow: hidden;
+}
+
+/*
+ * The cover. At rest (no html.intro) it is invisible and inert. While html.intro is present it is opaque, takes the clicks (the dock
+ * under it cannot be pressed) and has no transition, so it is there from the first frame. When the class comes off, opacity
+ * fades to 0 over WORK_LOADER.fadeMs, and visibility turns to hidden when the fade ends. The black is the ground the home loader starts from.
+ */
+.work-loader {
+  /* home's ease, which tokens.css gives to the home page alone: without it here every animation below that names it is dropped whole and the letters never show */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  display: grid;
+  place-items: center;
+  padding-bottom: 3vh;
+  background: var(--ground);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 450ms ease,
+    visibility 0s linear 450ms;
+}
+html.intro .work-loader {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: none;
+}
+
+/*
+ * What stops the plain fade for a cover that was wiped: the script marks it (the class `wiped`) as the page's wipe starts. When the loader then ends,
+ * html.intro and intro-landed come off, the wipe's mask goes with them and the rest rule above would show the whole black cover again at full
+ * opacity for an instant, and fade it out from there. With no transition it goes straight to hidden. The plain fade (no `wiped`) keeps its
+ * 450 ms fade. Nothing here can show the black: the only thing the class does is take the transition off.
+ */
+.work-loader.wiped {
+  transition: none;
+}
+
+/* the same slot as home's lockup: the same width, the logo's proportions, centred a little above the middle */
+.work-loader .slot {
+  position: relative;
+  width: clamp(280px, 50vw, 820px);
+  aspect-ratio: 1228/296;
+}
+
+/* The name: home's rules, from first paint, under html.intro (see home/hero/loader.css for the times: grow 60 ms for 3.2 s, each letter in at 160 ms + 58 ms per letter, each out at 1750 ms + 24 ms per letter). */
+.work-loader .name-big {
+  position: absolute;
+  inset: -40% -12%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Space Mono", monospace;
+  font-weight: 400;
+  font-size: clamp(28px, 5vw, 84px);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--cream);
+  transform: scale(0.72);
+}
+.work-loader .name-big span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.42em);
+  filter: blur(10px);
+}
+html.intro .work-loader .name-big {
+  animation: name-grow 3.2s cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+}
+html.intro .work-loader .name-big span {
+  --in: calc(160ms + var(--i) * 58ms);
+  --out: calc(1750ms + var(--i) * 24ms);
+  animation:
+    name-in 0.9s var(--ease) var(--in) both,
+    name-in-move 1.1s var(--ease) var(--in) both,
+    name-in-blur 1s var(--ease) var(--in) both,
+    name-out 0.45s ease var(--out) forwards,
+    name-out-move 0.7s var(--ease) var(--out) forwards,
+    name-out-blur 0.5s ease var(--out) forwards;
+}
+
+/*
+ * The logo: the same drawing, glow and motion as home, which raises it with a class and transitions; here an animation per group does the
+ * same from CSS alone. At rest the groups are in their final place, fully visible, so that when html.intro comes off the logo stays put
+ * while the cover fades out (an animation's `both` holds the groups below the line, hidden, until their delay is over). A group
+ * moves 1.15 s on the curve with a little overshoot and fades in over 0.6 s, as home's transition does. The delays: the first group (फ्रैग, with its
+ * mask) at LOADER.logo (2120 ms), then T, A, C, O at 200, 280, 360 and 440 ms after it (LOADER.logoFirstLetter, then a step of LOADER.logoLetterStep).
+ */
+.work-loader .logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  fill: var(--cream);
+  filter: drop-shadow(0 6px 26px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 22px rgba(253, 252, 230, 0.14));
+}
+.work-loader .logo .gw {
+  --rise: 2120ms;
+}
+.work-loader .logo .gl:nth-child(1) {
+  --rise: 2320ms;
+}
+.work-loader .logo .gl:nth-child(2) {
+  --rise: 2400ms;
+}
+.work-loader .logo .gl:nth-child(3) {
+  --rise: 2480ms;
+}
+.work-loader .logo .gl:nth-child(4) {
+  --rise: 2560ms;
+}
+html.intro .work-loader .logo .gw,
+html.intro .work-loader .logo .gl {
+  animation:
+    logo-rise-move 1.15s cubic-bezier(0.2, 1.05, 0.3, 1) var(--rise) both,
+    logo-rise-fade 0.6s ease var(--rise) both;
+}
+@keyframes logo-rise-move {
+  from {
+    transform: translateY(320px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes logo-rise-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/*
+ * The page's wipe. Until the solid logo has landed on the page's logo (the box LogoArt draws, `.work-logo`, in work.css), the page lies under the
+ * black cover as it is: nothing on it is hidden. The script adds the class intro-landed on <html> as the glide all but ends (WORK_LOADER.wipeAt), and
+ * that one class starts one animation of WORK_LOADER.wipeMs, linear, on the cover itself: a mask gradient three times the cover's height, which
+ * slides by mask-position (a window one box tall onto it). The gradient is clear to 48%, soft to 52% and black after: the band is 4% of its length,
+ * which is 12% of the viewport's height, and above the line the cover is clear (the page shows) and below it black. The solid logo is a child of the
+ * cover, so the same line takes it away as it passes, glow and all (the mask is on the whole cover, so it cuts nothing in a straight line round the logo).
+ * The gradient is two boxes taller than the box, so a position of p% puts the gradient's top 2p% of a box above the box's top: the window shows the
+ * gradient from 2p/3 to 2p/3 + 1/3 of its length. The band (48% to 52%) is inside it only while p runs from 78% down to 22%. At `0 78%` the window
+ * starts at the band's far edge (it is wholly black), at `0 22%` it ends at the band's near edge (it is wholly clear). The animation runs between those two,
+ * so the line is on the screen, moving, for the whole of WORK_LOADER.wipeMs (from `0 100%` to `0 0%` it would be on it for only 56% of that, and nothing
+ * would change on screen for the rest).
+ * Every rule here hangs off html.intro, so when the head script's failsafe takes intro off (the bundle never came), or the loader ends any way, the
+ * mask is gone with the class and the cover (marked `wiped`, above) goes straight to hidden.
+ */
+html.intro.intro-landed .work-loader {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 48%, #000 52%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, transparent 48%, #000 52%, #000 100%);
+  -webkit-mask-size: 100% 300%;
+  mask-size: 100% 300%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: work-page-wipe 900ms linear both;
+}
+@keyframes work-page-wipe {
+  from {
+    -webkit-mask-position: 0 78%;
+    mask-position: 0 78%;
+  }
+  to {
+    -webkit-mask-position: 0 22%;
+    mask-position: 0 22%;
+  }
+}
+/* where masks are not supported the cover is a plain fade out, as long, by opacity */
+@supports not ((mask-image: linear-gradient(#000, #000)) or (-webkit-mask-image: linear-gradient(#000, #000))) {
+  html.intro.intro-landed .work-loader {
+    animation: work-cover-fade-out 900ms linear both;
+  }
+}
+@keyframes work-cover-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* reduced motion never plays the loader (so html.intro is never set); belt and braces */
+@media (prefers-reduced-motion: reduce) {
+  html.intro .work-loader .name-big,
+  html.intro .work-loader .name-big span,
+  html.intro .work-loader .logo .gw,
+  html.intro .work-loader .logo .gl,
+  html.intro.intro-landed .work-loader {
+    animation: none !important;
+  }
+}

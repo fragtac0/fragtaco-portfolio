@@ -57,7 +57,7 @@ export const CreditsSchema = z.object({
   facts: z.array(CreditsFactSchema).min(1),
 });
 
-/** One of the two facts on the brain: a title, a note under it and, once there is one, the picture shown at its left (a stand-in is drawn without it). */
+/** One of the four facts on the brain (rank, chess, cat, team): a title, a note under it and, once there is one, the picture shown at its left (a stand-in is drawn without it). */
 export const BrainFactSchema = z.object({
   title: z.string().min(1),
   note: z.string().min(1),
@@ -66,7 +66,9 @@ export const BrainFactSchema = z.object({
 
 export const BrainSchema = z.object({
   rank: BrainFactSchema,
+  chess: BrainFactSchema,
   cat: BrainFactSchema,
+  team: BrainFactSchema,
 });
 
 export const HomeContentSchema = z.object({
@@ -245,6 +247,12 @@ export const WorkSchema = z.object({
     length: z.string().min(1),
     url: HttpsUrlSchema.optional(),
     poster: ImageRefSchema.optional(),
+    // The silent loop played inside the cell: a file under public/ only. The content security policy has no media-src, so a video from another
+    // site would be blocked in production and the cell would show its poster and nothing more.
+    video: z.string().regex(rootRelativePathPattern, "Expected a root-relative path").optional(),
+    // The words on the cell: the first bracket tag (before the length) and the line under it.
+    label: z.string().min(1).optional(),
+    line: z.string().min(1).optional(),
   }),
   // The closing block of the page. Optional: with none the page uses its own words. `callUrl` is the booking link for "Book a call".
   reachOut: z

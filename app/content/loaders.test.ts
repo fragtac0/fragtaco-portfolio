@@ -6,7 +6,7 @@ describe("getHomePageContent", () => {
   it("returns the books, videos and paintings the home page needs", async () => {
     const content = await getHomePageContent();
 
-    expect(content.books).toHaveLength(14);
+    expect(content.books).toHaveLength(8);
     expect(content.videos.length).toBeGreaterThanOrEqual(40);
     expect(content.heroPaintings.length).toBeGreaterThanOrEqual(20);
   });
@@ -55,7 +55,7 @@ describe("site content loaders", () => {
   it("getBooks returns unique books", async () => {
     const books = await getBooks();
 
-    expect(books).toHaveLength(14);
+    expect(books).toHaveLength(8);
     expect(new Set(books.map((book) => book.id)).size).toBe(books.length);
   });
 

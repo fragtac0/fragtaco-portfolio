@@ -1,6 +1,7 @@
 import { json, redirect, type HeadersFunction, type LoaderFunctionArgs, type MetaFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import SiteNav from "../components/site-nav";
+import WorkLoader from "../components/work/work-loader";
 import WorkPage from "../components/work/work-page";
 import { getWorkPageContent } from "../content/loaders.server";
 import { legacyViewTarget } from "../utils/nav";
@@ -37,6 +38,7 @@ export default function Work() {
 
   return (
     <>
+      <WorkLoader />
       <WorkPage work={work} socialLinks={socialLinks} />
       <SiteNav items={navigationItems} socialLinks={socialLinks} />
     </>

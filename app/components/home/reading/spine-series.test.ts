@@ -24,9 +24,26 @@ const books = (
 ).items;
 
 describe("the series", () => {
-  it("has a design for each of the fourteen books and no other", () => {
-    expect(books).toHaveLength(14);
-    expect(Object.keys(SERIES).sort()).toEqual(books.map((b) => b.id).sort());
+  it("has a design for every book on the shelf, and keeps the first fourteen designs of books that are off the shelf for now", () => {
+    expect(books).toHaveLength(8);
+    for (const b of books) expect(Object.keys(SERIES), b.id).toContain(b.id);
+    expect(Object.keys(SERIES)).toHaveLength(22);
+    expect(Object.keys(SERIES).slice(0, 14)).toEqual([
+      "in-the-blink-of-an-eye",
+      "sculpting-in-time",
+      "making-movies",
+      "on-film-editing",
+      "story",
+      "save-the-cat",
+      "the-creative-act",
+      "steal-like-an-artist",
+      "show-your-work",
+      "ways-of-seeing",
+      "understanding-comics",
+      "thinking-with-type",
+      "grid-systems-in-graphic-design",
+      "the-design-of-everyday-things",
+    ]);
   });
 
   it("resolves every book in books.json to its own design", () => {
@@ -54,7 +71,7 @@ describe("the series", () => {
     }
   });
 
-  it("is the fourteen designs of the preview: spot checks", () => {
+  it("keeps the fourteen designs of the preview: spot checks", () => {
     expect(SERIES.story).toMatchObject({ cloth: "#1e3b2d", foil: "#dcbb78", emblem: "arc", emSize: 30, track: "0.1em" });
     expect(SERIES["sculpting-in-time"]).toMatchObject({ stretch: "62%", rules: true, upper: true });
     expect(SERIES["making-movies"].stretch).toBe("125%");
@@ -63,14 +80,40 @@ describe("the series", () => {
     expect(SERIES["thinking-with-type"].lower).toBe(true);
   });
 
-  it("sets exactly the two long titles on two lines, each line a piece of the title", () => {
-    for (const b of books) {
-      const d = SERIES[b.id];
-      if (d.lines) expect(d.lines.join(" ").toLowerCase(), b.id).toBe(b.title.toLowerCase());
+  it("binds the eight books on the shelf with no emblem, in faces the page already loads", () => {
+    const added = books.map((b) => b.id);
+    expect(added).toEqual([
+      "careless-people",
+      "the-silent-patient",
+      "the-outsider",
+      "butter",
+      "range",
+      "madonna-in-a-fur-coat",
+      "the-black-swan",
+      "the-vegetarian",
+    ]);
+    for (const id of added) expect(SERIES[id].emblem, id).toBe("none");
+    // eight different designs: no two share a cloth, and the title faces are not all one
+    expect(new Set(added.map((id) => SERIES[id].cloth)).size).toBe(8);
+    expect(new Set(added.map((id) => parseFont(SERIES[id].font).family)).size).toBeGreaterThanOrEqual(5);
+  });
+
+  it("sets exactly the long titles on two lines, each line a piece of the title", () => {
+    // the titles of the two long titles whose books are off the shelf for now, so their lines are still checked
+    const titles: Record<string, string> = {
+      "grid-systems-in-graphic-design": "Grid Systems in Graphic Design",
+      "the-design-of-everyday-things": "The Design of Everyday Things",
+      ...Object.fromEntries(books.map((b) => [b.id, b.title])),
+    };
+    for (const [id, d] of Object.entries(SERIES)) {
+      if (d.lines) expect(d.lines.join(" ").toLowerCase(), id).toBe(titles[id].toLowerCase());
     }
     expect(Object.entries(SERIES).filter(([, d]) => d.lines).map(([id]) => id).sort()).toEqual([
+      "careless-people",
       "grid-systems-in-graphic-design",
+      "madonna-in-a-fur-coat",
       "the-design-of-everyday-things",
+      "the-silent-patient",
     ]);
   });
 });

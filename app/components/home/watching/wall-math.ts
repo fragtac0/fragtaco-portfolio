@@ -85,11 +85,15 @@ export type Atlas = {
 /**
  * One power-of-two texture holding every thumbnail, 8 cells to a row. The
  * height is the smallest power of two that fits all rows, capped at 4096 (2048
- * when small), so very long playlists keep only the videos that fit.
+ * when small), so very long playlists keep only the videos that fit: 16 rows, 128 videos.
+ * A cell is 2 to 1 (512 by 256, or 256 by 128), not 16 to 9: a thumbnail is squeezed a little
+ * into it and stretched back on its tile (`cellUv` hands the whole cell to a 16 to 9 tile), which
+ * costs a ninth of its lines and nothing a tile this small shows. At 16 to 9 (288 tall) the cap
+ * held 14 rows, 112 videos, and the playlist passed that on 5 December 2026 (115).
  */
 export function atlasLayout(count: number, small: boolean): Atlas {
   const cw = small ? 256 : 512;
-  const ch = small ? 144 : 288;
+  const ch = small ? 128 : 256;
   const aw = cw * ATLAS_COLS;
   const maxH = small ? 2048 : 4096;
   const rows = Math.max(1, Math.ceil(count / ATLAS_COLS));

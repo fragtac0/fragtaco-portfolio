@@ -34,7 +34,8 @@ export type PileBar = {
  * is as long as its book is tall (the tallest is the full width), as thick as it has pages (8 to 13 px), in the colour of the cloth its spine
  * wears in the 3D shelf, and leans a little to one side or the other as a real pile does (the same lean every time). Fourteen books fill most
  * of a room of 150 px; fewer make a shorter pile on the same line; a pile too tall for `room` is made thinner, down to `PILE_FLOOR` px a bar,
- * and past that the books at the top are left out of the picture (the box's count still says how many there are). No books, no bars.
+ * and past that the books at the top are left out of the picture (the box's count still says how many there are). The eight books on the shelf now
+ * make a pile of about 94 px in the box's 160 px, at full thickness. No books, no bars.
  */
 export function pileBars(books: readonly SiteBook[], room: number): PileBar[] {
   if (books.length === 0) return [];

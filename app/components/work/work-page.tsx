@@ -11,7 +11,7 @@ import Rule from "./rule";
 import SandpileCanvas from "./sandpile-canvas";
 import { ShortCell, ShowreelCell, VideoCell } from "./work-cells";
 import { EAGER_THUMBS, clientTag, remaining } from "./work-grid";
-import { featuredLong, featuredShort, orderByViews } from "./work-select";
+import { featuredLong, featuredShort, orderLong } from "./work-select";
 import "./work.css";
 
 interface WorkPageProps {
@@ -23,14 +23,15 @@ interface WorkPageProps {
 /**
  * The work page (`/work`): one scrolling page in a framed column with hairlines. The top section has the breadcrumb
  * and a link to My experience, the FragTaco logo in characters, and the line "I am a video editor." with
- * its changing word. Under it the featured work: a grid of long videos led by the showreel, a grid of shorts, each
- * with "Show all", and a closing row of the clients and a "Reach out" block with two buttons, "Book a call" and "Email me". The abelian sandpile is the background,
+ * its changing word. Under it the featured work: "Featured Long Form", a grid of long videos led by the showreel (newest year first, a channel's videos
+ * kept apart: orderLong), and "Featured Short Form", a grid of shorts, each with "Show all", and a closing row of the clients and a "Reach out" block with two buttons, "Book a call" and "Email me". The abelian sandpile is the background,
  * a canvas as tall as the page that scrolls with it. The server renders everything but the canvases' drawings: every
  * featured video is a link, the logo's box is empty at its size (the solid logo is inside a noscript) and the line holds its first word. The dock belongs to the route.
  */
 export default function WorkPage({ work, socialLinks }: WorkPageProps) {
-  const longFeatured = featuredLong(work.longForm);
-  const longRest = remaining(orderByViews(work.longForm), longFeatured);
+  const longOrdered = orderLong(work.longForm);
+  const longFeatured = featuredLong(longOrdered);
+  const longRest = remaining(longOrdered, longFeatured);
   const shortFeatured = featuredShort(work.shortForm);
   const shortRest = remaining(work.shortForm, shortFeatured);
   const mail = socialLinks.find((link) => link.label.toLowerCase() === "mail")?.url;
@@ -65,15 +66,10 @@ export default function WorkPage({ work, socialLinks }: WorkPageProps) {
         </section>
         <Rule />
 
-        <section className="work-feat" aria-labelledby="work-featured" data-sand-covered="">
-          <div className="work-col work-pad">
-            <h2 id="work-featured" className="work-fh">
-              Featured work
-            </h2>
-          </div>
+        <section className="work-feat" aria-label="Featured work" data-sand-covered="">
           <FeaturedGrid
             kind="long"
-            name="Long form"
+            heading="Featured Long Form"
             featured={longFeatured}
             rest={longRest}
             reel={<ShowreelCell showreel={work.showreel} />}
@@ -81,12 +77,11 @@ export default function WorkPage({ work, socialLinks }: WorkPageProps) {
           />
           <FeaturedGrid
             kind="short"
-            name="Short form"
+            heading="Featured Short Form"
             featured={shortFeatured}
             rest={shortRest}
             renderItem={(video) => <ShortCell video={video} />}
           />
-          <Rule />
           {work.clients.length > 0 ? (
             <>
               <div className="work-col work-pad work-last">

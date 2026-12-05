@@ -1,17 +1,16 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Marker } from "./marks";
 import Rule from "./rule";
-import { LONG_COLUMNS, SHORT_COLUMNS, canShowAll, cellEdges, commentText, fillerCount, gridTracks, showAllLabel } from "./work-grid";
+import { LONG_COLUMNS, SHORT_COLUMNS, canShowAll, cellEdges, fillerCount, gridTracks, showAllLabel } from "./work-grid";
 
 interface FeaturedGridProps<T extends { id: string }> {
   /** "long" or "short": the grid's columns and cell shape. */
   kind: "long" | "short";
-  /** The name in the comment row and the grid's label: "Long form". */
-  name: string;
+  /** The grid's heading, written as it is read: "Featured Long Form" (the stylesheet makes it capitals). It is the grid's label too. */
+  heading: string;
   /** What shows first, and what "Show all" adds after it. */
   featured: readonly T[];
   rest: readonly T[];
-  /** The showreel, first in the grid and covering 2 by 2 cells (long form only). */
+  /** The showreel, first in the grid and covering the cells work-grid.ts reelSpan says (long form only). */
   reel?: ReactNode;
   /** What goes inside one item's cell. `index` counts from the first item after the reel. */
   renderItem: (item: T, index: number) => ReactNode;
@@ -29,17 +28,19 @@ function edgeAttrs(edges: string[][], at: number): Record<string, string> {
 }
 
 /**
- * One grid of the featured work with the rows around it: the comment row ("// Long form, 8 of 21"; the slashes are drawn, not read out), the grid, and
- * "Show all 21" under it when there is more than the first view. The first view is in the server's HTML. "Show all"
- * adds the rest in place (a short fade, each one a little after the last), updates the comment row, becomes "Show
- * fewer" and moves focus to the first one added. The last row is finished with empty ruled cells; how many depends on
- * the columns the screen has, so each count is rendered and the stylesheet shows the one that fits.
+ * One grid of the featured work with the rows around it: its heading (an h2 in a ruled row, which labels the grid), the grid, "Show all 21"
+ * under it when there is more than the first view, and a closing rule, so that one grid's rows end where the next begin (the rule above the
+ * first heading is the page's). The first view is in the server's HTML. "Show all" adds the rest in place (a short fade, each one a little
+ * after the last), becomes "Show fewer" and moves focus to the first one added; the button's own words ("Show all 21", "Show fewer") are
+ * what a screen reader is told. The last row is finished with empty ruled cells; how many depends on the columns the screen has, so each
+ * count is rendered and the stylesheet shows the one that fits.
  */
-export default function FeaturedGrid<T extends { id: string }>({ kind, name, featured, rest, reel, renderItem }: FeaturedGridProps<T>) {
+export default function FeaturedGrid<T extends { id: string }>({ kind, heading, featured, rest, reel, renderItem }: FeaturedGridProps<T>) {
   const [open, setOpen] = useState(false);
   const grid = useRef<HTMLUListElement>(null);
   const movesFocus = useRef(false);
   const gridId = useId();
+  const headingId = useId();
   const total = featured.length + rest.length;
   const expandable = canShowAll(total, featured.length);
   const shown = open && expandable ? [...featured, ...rest] : featured;
@@ -51,12 +52,11 @@ export default function FeaturedGrid<T extends { id: string }>({ kind, name, fea
   const tracks = Object.fromEntries(columns.map((cols, t) => [`--t${t}`, gridTracks(cols)])) as CSSProperties;
   const edges = columns.map((cols, t) => cellEdges(lead + shown.length + fills[t], cols, Boolean(reel)));
 
-  // after "Show all" is pressed, focus goes to the first cell added (its link, or the cell itself when it has none)
+  // after "Show all" is pressed, focus goes to the link of the first cell added (every cell of both grids is one link)
   useEffect(() => {
     if (!open || !movesFocus.current) return;
     movesFocus.current = false;
-    const first = grid.current?.querySelector<HTMLElement>("[data-added]");
-    (first?.querySelector<HTMLElement>("a") ?? first)?.focus();
+    grid.current?.querySelector<HTMLElement>("[data-added] a")?.focus();
   }, [open]);
 
   const toggle = () => {
@@ -66,16 +66,14 @@ export default function FeaturedGrid<T extends { id: string }>({ kind, name, fea
 
   return (
     <>
-      <Rule />
       <div className="work-col work-pad">
-        <p className="work-cm" aria-live="polite">
-          <Marker>{"// "}</Marker>
-          {commentText(name, shown.length, total)}
-        </p>
+        <h2 id={headingId} className="work-fh">
+          {heading}
+        </h2>
       </div>
       <Rule />
       <div className="work-col work-gridwrap">
-        <ul ref={grid} id={gridId} className="work-grid" data-kind={kind} aria-label={name} style={tracks}>
+        <ul ref={grid} id={gridId} className="work-grid" data-kind={kind} aria-labelledby={headingId} style={tracks}>
           {reel ? (
             <li className="work-cell work-cell-reel" {...edgeAttrs(edges, 0)}>
               {reel}
@@ -85,14 +83,7 @@ export default function FeaturedGrid<T extends { id: string }>({ kind, name, fea
             const added = index >= featured.length;
             const style = added ? ({ "--i": index - featured.length } as CSSProperties) : undefined;
             return (
-              <li
-                key={item.id}
-                className="work-cell"
-                data-added={added ? "" : undefined}
-                style={style}
-                tabIndex={added && kind === "short" ? -1 : undefined}
-                {...edgeAttrs(edges, lead + index)}
-              >
+              <li key={item.id} className="work-cell" data-added={added ? "" : undefined} style={style} {...edgeAttrs(edges, lead + index)}>
                 {renderItem(item, index)}
               </li>
             );
@@ -120,6 +111,7 @@ export default function FeaturedGrid<T extends { id: string }>({ kind, name, fea
           </div>
         </>
       ) : null}
+      <Rule />
     </>
   );
 }

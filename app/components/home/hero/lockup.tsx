@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { LOGO_NODES } from "./logo-nodes";
+import "./name-keyframes.css";
 import "./loader.css";
 
 // The SVG file is a complete <svg>; the logo element is rendered by React, and its inner elements are made from the file

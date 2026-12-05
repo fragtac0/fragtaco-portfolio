@@ -5,6 +5,11 @@ import { LOGO_NODES } from "../home/hero/logo-nodes";
 const HOME_MASK_ID = "fragCut";
 /** The id this page's logo gives its own. */
 export const WORK_MASK_ID = "fragCutWork";
+/** The id the work page's loader cover gives its logo: the cover is in the document with the page's own logo (and, during a page change, home's), so it needs a third. */
+export const LOADER_MASK_ID = "fragCutLoader";
+
+/** The id the page's edge layer (logo-art.tsx, the outline under the characters on small screens) gives its logo: one more copy in the same document, so one more id. */
+export const EDGE_MASK_ID = "fragCutEdge";
 
 const swap = (value: unknown, id: string): unknown => (typeof value === "string" ? value.split(HOME_MASK_ID).join(id) : value);
 

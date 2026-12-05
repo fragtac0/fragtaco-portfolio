@@ -1519,6 +1519,7 @@ His words: "also in vercel, delete the deployments which are no longer needed / 
 - GitHub: all 38 pull requests carry a round label and area labels; the two public releases are tagged `v1.0.0` (18 November) and `v2.0.0` (2 December) with notes; the repository has a description, the site's address and topics. He was asked which of these he meant and chose these three; the merged branches were left.
 - The README: rewritten in his voice, about fifty lines: who he is, what he does, five videos with their views, who he has worked with, where to find him, and two links for the rest. What it said before is kept whole in `docs/development.md`.
 - The README's opening (R78.2): he sent his own words for it, used as written: "I'm Aditya Bhoir. Most of the internet knows me as FragTaco. I am a freelance creative strategist from Mumbai. The site brings together who I am, what I have worked on, and how to reach me." They replace the opening that called him a video editor with six years of cutting. The site itself and the repository's description still say "video editor"; they were left as they are until he says otherwise.
+- The short README reaches GitHub: he then pasted the old long README, which GitHub was still showing because the rewrite was waiting in a pull request, and said: "This is too long for the readme page - out this somehwere else or heavily compact this". Asked whether to merge the short one, he chose "Merge it now". It was merged to main the same evening.
 
 ## A way to reach out, and the way to My experience (2 December 2026, night)
 
@@ -1558,3 +1559,356 @@ After the build, both changes were looked at in Chromium and reviewed once (R80.
 - Left as they are, from the same review: content objects do not refuse unknown keys, a Gmail address that routes after a `#` gets no subject (the site's own does not), and the credits card has no render test of its own.
 
 Checks: typecheck, lint and 2,190 tests pass. Not checked: Safari, a real phone, and Gmail opening with the subject filled in.
+
+Both changes were released on his word "merge" (3 December 2026). The live work page was checked for the Reach out block, its two buttons and the orange pill, and the live home page for both credits.
+
+## A timeline of the journey (3 December 2026)
+
+His words: "just show timeline for the journery".
+
+He was asked what kind of picture, and chose "Milestone line" over a denser chart, with "Short labels".
+
+What was made: one picture, 1920 by 1080, with a copy at twice the size. A single line runs from 9 July to 3 December 2026 with thirteen points: the site as it was, rounds 0 to 8, the pass on fonts, security and speed, the two releases, and the Reach out and credits changes. Each point has a date and a few words. Orange marks only the two releases and the line's end. A break mark reading "16 weeks" stands for the quiet stretch between July and November. Every date was checked against the git history and this log; the date of rounds 0 and 1 comes from this log alone. The picture and the script that draws it are kept outside the repository's history for now, until he says where it should live.
+
+## The loader on the work page too (4 December 2026)
+
+His words: "I want, on the website for the work page, the loader to also appear for someone coming to the website for the first time (because I might just send website/work to a few people, and I want the loader to appear on that page as well). It should not appear again and again for someone who is just refreshing the website. I just want the loader to appear the first time and not again and again, but it should appear on both pages."
+
+The home loader ends by opening a painting and the work page has none, so he was asked what the loader should look like there. Of a full-length form (4.8 s, with the small name and the roles) and a name-only form (2 s), he chose "Name, logo, then page". He was asked how long the site should remember it, and of once a day and once ever he chose "Once per visit".
+
+What was built (R81):
+
+- A first landing on `/work` opens on a black cover: "Aditya Bhoir" grows and comes into focus and rolls away, the FragTaco logo rises letter by letter, and at 3.3 s the black fades over 0.45 s to the work page. The name and the logo are the home loader's own, at the same size, place and timing, so the two loaders read as one. The page loads behind the cover meanwhile.
+- One loader per visit, shared by both pages. Whoever has seen it on `/work` does not get it on the home page, and the other way round. A refresh never replays it. A new tab, or coming back after closing the browser, plays it once more. Arriving on `/work` from another page of the site plays nothing, as before.
+- It is skipped for a visitor who asks for reduced motion, and a visitor without JavaScript never sees the cover.
+- The cover never traps anyone. It lifts when the page's fonts are in, at the latest a second and a half after its normal time, and the page unlocks by itself at 4.9 s even if the site's script never arrives.
+- My experience has no loader: he asked for both pages, and it keeps its own arrival.
+- The home loader is unchanged.
+
+A fault found by looking at it and fixed before the review: the letters of the name never showed on the work page, only a black screen and then the logo. The easing the letters use was defined for the home page alone, and a style that names a missing value is dropped whole. The cover now carries the value itself, and a test checks that every value the cover's styles name exists on the work page.
+
+Checks: typecheck, lint and 2,273 tests pass. Seen in Chromium on the local server at 1440 by 900 and at 375 wide: the name, the logo, the fade, the seen flag after it, no cover on a refresh, the home page's skipped form after the work loader, the home loader still playing on a fresh visit to the home page, and no cover on the way from home to work. Not checked: Safari, a real phone, a slow connection, and the built site (the local server is the development one).
+
+After the build it was reviewed once (R81.1), and these were fixed:
+
+- On a slow first visit the last letters of the logo could jump into place as the black faded. The cover's motion starts a little later than the page's first script, by the time the styles take to arrive, and the lift was timed from the script. The lift now follows the motion itself, and the longest wait went from one second to a second and a half to leave room for it.
+- If the work page failed to load and showed the error page, the page stayed locked for a few seconds with nothing to unlock it. An error page no longer gets the loader's script. The home page had the same fault and is fixed with it.
+- The address with a slash at the end (`/work/`) showed no loader and still counted the loader as seen. It now plays there as on `/work`.
+- The Tab key could reach links behind the cover that nobody could see. It is held until the cover lifts.
+- Tests were added for each of these, and one that checked nothing was replaced.
+
+Left as it is, and worth knowing: a visit that starts on My experience and then goes to home or work by the dock sees no loader at all in that tab, because moving to either page from inside the site counts it as seen. The home page already worked this way.
+
+Checks after the fixes: typecheck, lint and 2,286 tests pass, and the loader was looked at again in Chromium on the local server. The slow-connection case was reasoned from the code and covered by tests, not seen on a slow connection.
+
+## The work page's loader opens like home's (4 December 2026, later)
+
+His words, on seeing the loader on the work page: "Openings animation like the reveal on home page is missing here".
+
+On home the painting opens from the centre behind a wobbling glass edge that bends the picture. That bend only works on a picture, and the work page is live text and videos, so he was asked how the page should open. Of a soft round opening and the plain fade as built, he chose "Glass edge from the centre". He was asked what the loader's logo should do meanwhile, and of fading out as the page opens and staying in the middle, he chose "Moves up into the page's logo".
+
+What was built (R81.2):
+
+- After the logo has risen, the black opens from the centre with the home reveal's own edge: the same uneven, moving outline, the same glint of light and the same warm rim, slowing as it nears the corners the way home's does. It takes 1.6 seconds. The one thing it does not do is bend what is behind the edge.
+- Half a second into the opening, the solid logo glides up to where the page's logo in characters sits and dissolves into it, so one becomes the other. The page's own logo stays hidden until the solid one lands, so there is never a moment with two.
+- The whole loader is now 4.4 seconds, up from 3.3, because the opening needs time to cross the screen. The page shows through the centre from about 3 seconds. Scrolling, clicks and the Tab key are held until the end.
+- Where the browser has no graphics support, or the opening is not ready in time, the loader ends with the plain fade as before. The page unlocks by itself at 6.1 seconds if the site's script never arrives.
+- The home loader is unchanged. Its opening's easing is now shared by both pages from one place.
+
+Seen in Chromium on the local server at 1440 by 900 and 375 wide: the opening with its edge and glints, the logo's glide, the dissolve into the characters, and the page unlocked at the end. For about a third of a second the gliding logo passes over the line "I am a ..." under the page's logo; that is the path between the two places.
+
+Checks: typecheck, lint and 2,408 tests pass. Not checked: Safari, a real phone, a slow connection, a browser without graphics support (covered by tests only), and the built site.
+
+After the build it was reviewed once (R81.3), and these were fixed:
+
+- A script that arrives very late (five seconds or more after the page) could start the opening with too little time left, and the safety timer would unlock the page in the middle of it: two logos for a moment, and the Tab key held a little past the unlock. Now an opening only starts when it can finish before the safety timer; otherwise the loader ends with the plain fade. If the safety timer does get there first, the loader stops at its next step and lets the Tab key go.
+- If the opening is cut short (the graphics context is lost on the way), the solid logo used to stay where its glide had reached while the page's own logo appeared. It now fades out at once.
+- On a browser that cannot animate the solid logo, it could sit over the page's logo. It now fades by a plain transition there.
+- The dissolve is timed from the start of the opening, so a late timer earlier on does not push it past the end.
+- The opening used to wait 200 milliseconds for a first frame that could never arrive after that point. The wait is gone: with no first frame, the plain fade takes over at once.
+- Three notes in the code and one in the technical notes said things that were not true, and were corrected.
+
+Left as they are, and recorded: the opening's shader is compiled the moment the loader starts, which on a slow device could cost a frame or two during the name; a browser with only software graphics still gets the opening (home's painting behaves the same way); and resizing the window during the glide lands the solid logo slightly off for the last moment before it dissolves.
+
+Checks after the fixes: typecheck, lint and 2,425 tests pass, and the loader was looked at again in Chromium on the local server at 1440 by 900 (opening at about 2.9 seconds, the dissolve complete before the page unlocks at about 4.5). The late-script and cut-short cases are covered by tests, not seen in a browser.
+
+## Real shorts, and the work page's logo (4 December 2026, evening)
+
+His words, sent while the fixes above were being finished:
+
+"Links to Short Forms" (21 links, listed below) "Add these for short form"
+
+Under the seventh link: "(don't keep this and the one above side by side)"
+
+"Also for the logo
+can you move the logo up slightly slowly after the page reveal
+and then add a linear vertical reveal for the page when it finally bblends"
+
+"also fragtaco in ascii looks illegible on phones so we need to make the pattern borders proper"
+
+"also when fragtaco moves up in it's place, do a simple fade effect rather than a hard cut for a smooth transition"
+
+The links, in his order, with the share tracking after the question mark left off:
+
+1. instagram.com/reel/DfXC6IBOmiy
+2. instagram.com/reel/DcGh1SijcRN
+3. instagram.com/reel/DdBBp3eIiZ7
+4. instagram.com/reel/DWTqSygDSdS
+5. youtube.com/shorts/lRohArXMeJ8
+6. instagram.com/reel/DWY-H3pS-mB
+7. instagram.com/reel/DYXO8t0s-Ia (not beside the sixth)
+8. instagram.com/reel/DPoUQ0lDMad
+9. instagram.com/reel/DPWURCjDKlg
+10. instagram.com/reel/DAqenHOo0Xu
+11. instagram.com/reel/C-IKYTaS69Q
+12. youtube.com/shorts/s75uHy9C-Zg
+13. instagram.com/reel/DIRIzigSczh
+14. instagram.com/reel/DRugNdnDDUT
+15. instagram.com/reel/DIWb6Y1yAy5
+16. instagram.com/reel/C_afUweBetO
+17. instagram.com/reel/DNQkPcdyhZl
+18. instagram.com/reel/DKpOBwSyTvL
+19. youtube.com/shorts/s4VzS7wJTSo
+20. instagram.com/reel/DV_PbmpCNk-
+21. instagram.com/reel/DQySTIFDM_e
+
+He was asked four things before anything was built.
+
+- How the short tiles should look, since Instagram gives no picture a site can load for long (its picture links expire within days). Of text tiles, his own cover frames, and a mix, he chose "My own cover frames": he exports one still per short and sends them, and until they arrive the tiles are text tiles.
+- When the logo's move should start and how slow it should be. Of three, he chose "After the opening, slow": the black opens fully with the logo resting in the centre, then the logo drifts up over about 1.6 seconds.
+- Which blend he wanted when the solid logo becomes the logo in characters. He chose "Soft wipe, top to bottom": a soft-edged line travels down the logo over about 0.8 seconds, the characters above it and the solid logo below.
+- How the logo in characters should be made readable on phones. His answer, in his own words: "Fogure it out to just make sure that everyone can read it".
+
+### What was built (R82)
+
+**The shorts.** The 21 links are in `content/site/work.json` in his order, with one change: the seventh and eighth swap places, so the two Atique Kudchi reels sit two apart and are never beside or above each other at any column count the grid uses (9, 6 and 4). A test holds that. Each short is one link that opens in a new tab: a 9:16 tile, the client's name in brackets under it, then a title. Until his cover stills arrive the tile is plain with a small "IG" or "YT" mark in its corner. No picture was taken from Instagram or YouTube. A cover is a file under `public/work/shorts/` named after the short's id, and the tile shows it once the entry names it (`content/README.md` says how).
+
+Calls made here, his to change:
+
+- The titles are written from each reel's caption, since reels carry no title. He can reword any of them.
+- His own four reels are tagged "FragTaco".
+- Savaari and Atique Kudchi are new names. They are on their shorts but were not added to the "Worked with" list.
+
+**The logo's move.** The black opens with the logo resting in the centre. As the opening finishes (1.5 s in) the logo drifts up to its place over 1.6 s on an ease that starts and ends slowly. The glow round the logo fades out on the way up, so there is none left for the wipe to cut in a straight line.
+
+**The blend.** When the logo lands, a soft-edged line travels down it over 0.8 s. Above the line is the logo in characters, below it the solid logo, and the two add up to one whole logo at every moment, so nothing cuts or doubles. Browsers that cannot do the wipe cross-fade instead. The line under the logo ("I am a ...") and the comment line are hidden until the logo lands and fade in over 0.6 s, so the logo never travels over them.
+
+**The length.** The opening now runs 3.8 s after its cue, about 6.6 s from the first paint, and the page stays locked until the logo lands. The safety unlock moved to 8.3 s. If the script arrives too late for the full opening to fit (after about 4.4 s), the plain fade plays as before.
+
+**The logo in characters on phones and tablets.** Under 1056 px wide a thin cream outline of the logo's shape and a faint fill sit under the characters, so the word reads at any size even where the characters are too coarse to carry it. Under 760 px the logo also spans the full column (343 px on a 375 px phone, up from 280). The wide layout is unchanged.
+
+### What was checked, and what was not
+
+Checked in Chromium on the dev server at 1440 by 900, 900 by 1000 and 375 by 812: the opening, the drift, the wipe frozen at four points, the landing within a pixel of the page's own logo, the top lines fading in, the lock ending and the visit being remembered. No sideways scroll at any of the three. Typecheck and lint are clean and all 2,470 tests pass.
+
+Not checked: Safari, a real phone, a slow connection, a browser without WebGL, and the built site.
+
+### The review, and its fixes (R82.1)
+
+One Opus review of the shorts and R82. It found nothing serious: no way for the page to stay locked or the cover to stay up, the shorts' data clean, each short's link named properly for screen readers. Six small things were fixed:
+
+- **A work tab opened in the background.** A hidden tab draws no frames, so the black never opened while the logo moved behind it, and the solid logo showed over the page's logo at the end. A canvas that has drawn nothing by the logo's cue now takes the plain fade.
+- **The wipe's line now moves for all of its 0.8 s.** It had been visibly moving for only about 0.5 s of it, with a still stretch before and after.
+- **The glow is gone before the wipe starts.** It fades over the 1.5 s before the wipe, not the whole 1.6 s of the drift, so no trace of it is cut in a straight line.
+- **The logo no longer flashes back** if the safety unlock gets in first: its fade starts from how it looks at that moment, not from full.
+- **Only the two lines under the logo wait for the landing.** The rule had also caught the comment line in the closing block at the foot of the page (never seen, since the page is locked at the top then).
+- **A browser that will not animate the glow still gets the drift**, and a drift that fails outright falls back to the fade.
+
+Left as it is: the finished animations stay on the hidden cover's logo after a normal end. Nothing shows, and clearing them would need one more timer.
+
+Checked again in Chromium at 1440 by 900: the wipe frozen near its start and its end, no glow left at the landing, the cover hidden and the visit remembered at the end. Typecheck and lint are clean and all 2,484 tests pass. The background-tab case is covered by tests only.
+
+## The work page's loader: logo first, then the whole page (5 December 2026)
+
+After the final preview of R82 he wrote:
+
+> the logo goes up very slow
+> make it slightly faster and after the logo goes up the page appears all of the oage appears after that not just the top part
+
+### What was asked back, and his answers
+
+Two questions, with options.
+
+1. **How the whole page appears once the logo is up.** The new order was put to him first: black screen with the logo, the logo glides up to its place, and only then the whole page appears (in R82 the page opened first and only the "I am a ..." line waited). Options: a top to bottom wipe of the whole screen (recommended; the glass opening would no longer play on this page), the glass opening moved later, or a plain fade. His answer: **"Top to bottom wipe (Recommended)"**.
+2. **How fast the logo glides up** (1.6 s in R82). Options: 1.2 s (recommended), 1.0 s, 0.8 s. His answer: **"1.0 second"**.
+
+### More asks while R83 was being built (5 December 2026)
+
+Three messages, in this order.
+
+> can you also fetch the cover image for all the IG adn YT reels for now
+
+He was asked where the 18 Instagram covers should live, since Instagram's picture links expire within days and a cover only shows if a copy is saved. Options: in the site for now (recommended; they then also sit in the public repo, replacing the earlier rule that no Instagram picture is stored there, until he sends his own frames), or on this computer only. His answer: **"In the site, for now (Recommended)"**. The 3 YouTube Shorts load their picture from YouTube when the page is viewed, as the long videos do.
+
+> also rename
+>
+> Atique Kudchi to Frido
+> Fragtaco to personal
+>
+> and for long form
+> Show the 2026 ones first and then the older
+> Two videos from the same channel should be spaced apart
+>
+> Remove the //Long form and //short form
+>
+> Duplicate featurework - increase font size slightly and make them
+>
+> Featured Long Form
+> Featured Short Form
+
+> In Clients add
+> Licious
+> Elra
+> Savaari Foods
+> Scalpe
+> Supa
+>
+> Add IG pages for all except supa
+> https://heysupa.com/ ad thiis for that
+
+### What was built (R83)
+
+**The loader's new order.** Black screen, the name, the solid logo rises in the centre, as before. Then the logo glides up to its place over the black in 1.0 s (it was 1.6 s). Only then does the page appear: one soft line travels down the whole screen in 0.9 s, with the page above it and black below it. The logo turns into characters as the line passes it. About 5.2 s in all, down from 6.6 s. The safety unlock moved from 8.3 s to 6.85 s.
+
+**What went.** The glass opening no longer plays on the work page, and its files were removed. Home is untouched. Nothing on the page is hidden under the cover any more, so the rules that held back the "I am a ..." line and the logo in characters are gone too.
+
+**Fallbacks.** If the page's logo cannot be found, the wipe starts with the logo still in the centre. If the script arrives too late for the whole sequence, or the tab is in the background when the logo is due to move, the black fades out instead. Browsers that cannot do the wipe fade the black out over the same 0.9 s.
+
+### The review of R83, and its fixes (R83.1)
+
+One Opus review. Nothing serious: no way for the page to stay locked or for the black to stay up or come back. Five small things were fixed:
+
+- **The end now waits for the wipe.** The loader's end was timed from the logo's cue, so a busy moment could cut the last of the wipe short. It is now timed from the moment the wipe starts, with 50 ms to spare.
+- **A tab in the background.** If the logo's cue comes while the tab is hidden, the black fades out instead of playing a glide nobody sees.
+- **Three tidy-ups**: a test that checked nothing, a test with a stale name, and a muddled comment.
+
+### What was built for the other asks
+
+**Covers.** All 18 Instagram covers were fetched from each reel's own page on 5 December 2026 (360 by 640) and saved with the site's files, on his answer above. The 3 YouTube Shorts load their picture from YouTube when the page is viewed. They are stand-ins until he sends his own frames.
+
+**Tags.** "Atique Kudchi" is now "Frido" and "FragTaco" is now "Personal" on the shorts.
+
+**Long form order.** All of 2026 first, then 2025, 2024 and 2023. Inside a year no two videos for the same channel sit next to each other where that can be avoided, and the most viewed come first. The first eight of that order are the first view. The five older videos are all Bharat in Germany!, so those do sit together.
+
+**Headings.** The "// Long form" and "// Short form" rows are gone, and with them the "8 of 21" count (the "Show all 21" button still gives the total). "Featured work" became two headings, "Featured Long Form" and "Featured Short Form", at 28 px (it was 24). On a phone they shrink a little so each stays on one line. The "Reach out" heading shares the style and is 28 px too.
+
+**Clients.** Licious, Elra, Savaari Foods, Scalpe and Supa were added to "Worked with". Licious and Savaari Foods link to their Instagram pages and Supa to heysupa.com. Elra and Scalpe are plain names for now: their Instagram pages could not be confirmed, and he was asked for the links.
+
+### What was checked, and what was not
+
+Checked in Chromium on the dev server at 1440 by 900, 900 by 1000 and 375 by 812: the glide landing exactly on the page's logo, the wipe frozen halfway (page above the line, black below), the end with no flash, the lock ending and the visit being remembered; the new headings, the long form order with "Show all", all 21 covers loading, the tags and the client list. No sideways scroll at any width. Typecheck and lint are clean and all 2,429 tests pass.
+
+Not checked: Safari, a real phone, a slow connection, and the built site. The background-tab and late-script cases are covered by tests only.
+
+### The recent work video (5 December 2026)
+
+He sent a video file ("Recent Work.mp4", 35 seconds) and its YouTube link, `https://youtu.be/lbf5MSALiB8`, and wrote:
+
+> Add this video in the showreel, but call it a highlight of my recent work and not a showreel
+
+He was asked how it should show in the big cell. Options: play silently in the cell (recommended; a compressed copy of his file, muted and looping once it scrolls into view, a click opens YouTube with sound, a still under reduced motion), or a thumbnail that opens YouTube. His answer: **"Play silently in the cell (Recommended)"**.
+
+Once the video was in the cell he sent a picture of the empty band under the line "A highlight of my recent work." and wrote:
+
+> reduce this negative space
+
+The band was there because the cell covers two rows of the grid, which is taller than a 16 to 9 video of that width with its two lines of text. A first fix let the video fill the cell, which removed the band but cropped about a third of the video's width. He was shown that and asked how the big cell should use its space. Options: a wider cell with the whole video (recommended; three columns wide, two videos stacked beside it), keep the cropped fill, or the whole video with a larger caption. His answer: **"Wider cell, whole video (Recommended)"**.
+
+### What was built for the recent work video
+
+**The video.** A small silent copy of his file was made for the site: 960 by 540, no sound, 3.1 MB (his file is 90 MB), with its first frame as the still. It plays muted on a loop inside the big cell once about a third of the cell is on screen, pauses when it leaves the screen or the tab is hidden, and is only fetched when it first plays. Visitors who ask for reduced motion see the still. A click opens the YouTube video in a new tab, with sound.
+
+**The words.** The cell reads `[RECENT WORK] [35 SEC]` and "A highlight of my recent work." Nothing a visitor sees or hears says "showreel" any more.
+
+**The wider cell.** On wide screens the cell is three columns wide and two rows tall, with the first two long form videos stacked beside it. On tablets and phones it takes a whole row. The video is 16 to 9 at every width and is never cropped. On wide screens a little space is left under its text, 19 px at 1440 wide (the band he pointed at was about 157 px).
+
+**The first view** of long form is six videos, down from eight, so every row is complete at every width. "Show all 21" adds the rest.
+
+Checked in Chromium on the dev server at 1440, 1280, 1100, 900 and 375 wide: the video playing muted, shown whole, no sideways scroll, six videos and no empty cells in the first view. Not checked: Safari, a real phone, and the built site with its production headers.
+
+One short Opus review of the video cell and the wider cell found nothing serious. Two small things were fixed: the technical notes still described the cropped fill, and the `video` field now takes only a file from the site itself (a video from another site would be blocked by the site's own security policy and the cell would silently show a still). Left as it is: on a wide screen the video can start loading while the first-visit loader is still up. It cannot delay the loader, and it means the video is already moving when the page appears.
+
+### The recent work video in colour (5 December 2026)
+
+Looking at the dev server, he wrote:
+
+> show the showreel in color always
+
+Until now the recent work video was grey and a little dim at rest, and in full colour only while the pointer or the keyboard focus was on its cell, like every other picture on the page. It is now in full colour and at full brightness all the time, as is its still (the picture shown before it plays and under reduced motion). The long form thumbnails and the shorts' covers are unchanged: grey at rest, colour on hover and focus.
+
+This was one rule in the page's styles, a test for it and the notes, so it was made directly, with no separate build or review pass. Checked in Chromium on the dev server at 1440 and 375 wide: the video has no grey filter and full opacity at rest, and a long form thumbnail beside it is still grey.
+
+## The brain: more videos, more books, two new nodes (5 December 2026)
+
+He sent two pictures (the Chess.com pawn and the McLaren Formula 1 Team logo) and wrote:
+
+> on the home page for the brain
+> refresh the playlist to add the rest of the videos in the wall
+>
+> Books you have to add-
+> Careless People
+> The SIlent Patient
+> The Outsider by Vir das
+> Butter
+> Range by David Epstein
+> Madonna in a furcoat
+> The Black Swan by taleb
+> The Vegetarian
+>
+> Add new nodes - use better headings and subtexts for these when you put it
+>
+> 1000+ rating in chess - use the icon
+> Mclaren F1 - WHatever it takes (make the black part white)
+
+He was asked four things about the two new nodes before anything was built.
+
+- **Where they stand on a wide screen.** Options: the two empty corners (recommended; chess top left, McLaren bottom right, mirroring Ascendant 1 and Cat dad), under the two boxes, or all four facts further out in the corners. His answer: **"The two empty corners (Recommended)"**.
+- **How the McLaren logo shows.** Options: the whole logo beside the words (recommended), the whole logo above the words, or only the orange mark in the same 52 px square as the other icons. His answer: **"Only the orange mark"**. So the letters he asked to turn white are not shown at all, and the name is in the words.
+- **The chess node's words.** Options: "1000+ ELO / Chess rating" (recommended), "1000+ ELO / Still hanging my queen", "CHESS 1000+ / Climbing, one blunder at a time". His answer: **"1000+ ELO / Still hanging my queen"**.
+- **The McLaren node's words.** Options: "WHATEVER IT TAKES / McLaren F1 fan" (recommended), "TEAM PAPAYA / Whatever it takes", "MCLAREN F1 / Whatever it takes". His answer: **"TEAM PAPAYA / Whatever it takes"**.
+
+While the eight books were being added to the fourteen already on the shelf, he wrote:
+
+> remove the previous books
+> only keep the current ones I sent
+
+So the shelf holds only his eight. The fourteen that were there before were stand-ins chosen when the shelf was built.
+
+Then, with the two new nodes on the page, he wrote:
+
+> also add a box around the nodes of chess mclaren and valorant cat
+> It can be a differnet liquid glass box so that it doesn't feel flat
+
+He was sent one picture of three glass boxes drawn on the real page and asked which the four nodes should get. Options: B, a liquid capsule (recommended; round ends like the dock, a bright top edge and a deep shadow), A, clear glass (the corners of the reading and watching boxes, a faint fill and a thin bright rim), C, tinted glass (a rounded rectangle whose glass picks up each icon's colour), or the capsule of B with the tint of C. His answer: **"C: Tinted glass"**.
+
+### What was built for the brain
+
+**The wall.** The playlist was read again: it has 115 videos now, 6 more than before. The wall could hold only 112 (its thumbnails share one picture in the graphics card, and that picture has a largest size), so the room for each thumbnail was made a little shorter and the wall now holds up to 128. A thumbnail is stored slightly squeezed and stretched back on its tile, which does not show at the size the tiles are. Past 128 videos the wall would need a second picture.
+
+**The books.** The shelf now holds his eight books and nothing else, in his order: Careless People (Sarah Wynn-Williams), The Silent Patient (Alex Michaelides), The Outsider (Vir Das), Butter (Asako Yuzuki), Range (David Epstein), Madonna in a Fur Coat (Sabahattin Ali), The Black Swan (Nassim Nicholas Taleb) and The Vegetarian (Han Kang). Each has a spine in the family of the others (its own cloth colour, one ink and a title face the shelf already uses, with no small emblem at the top), and its real cover from Open Library, loaded when the shelf is viewed. The Outsider has no cover on Open Library yet, so it shows a cover drawn by the site, and its dark blue and gold are a choice of mine, not taken from the book. Page counts are from Open Library. The books' heights are estimates for seven of the eight. Each book carries a stand-in note until he writes his own. The spine designs of the fourteen books that were removed are kept in the code, unused, in case some of them come back.
+
+**The two nodes.** Chess stands top left with the pawn he sent: "1000+ ELO" and "Still hanging my queen". McLaren stands bottom right with the orange mark cut out of the logo he sent: "TEAM PAPAYA" and "Whatever it takes". Each has its own thin line to the brain. On a phone the order is Ascendant 1, 1000+ Elo, Cat dad, Team Papaya. Nothing that was there moved.
+
+**The glass boxes.** Each of the four facts sits in a rounded glass box: a faint cream fill with a bright top edge, a soft glow of the icon's own colour behind the icon (green for the pawn and the rank badge, orange for the McLaren mark, cream for the cat) and a shadow in the same colour under the box. The reading and watching boxes are unchanged. Nothing in the glass blurs or moves, so it costs the page nothing.
+
+**Credits.** A line was added under Riot's notice, which is unchanged: "Other marks: The Chess.com pawn and the McLaren speedmark are trademarks of their owners, Chess.com, LLC and McLaren Racing Limited. This site is not affiliated with or endorsed by either." This line was not asked for. It was added because the two marks belong to others, as the Valorant badge does.
+
+### What was checked
+
+In Chromium on the dev server: the six nodes at 1440, 950 and 375 wide with nothing overlapping and no sideways scroll; the wall opening with "115 videos" and its thumbnails undistorted; the Credits card holding the new line. The 3D shelf was checked in a headless Chrome at 1440 by 900 and 390 by 844, first with all 22 books and then with his eight: it draws, the eight fit the screen whole at 1440 by 900 and slide sideways on a phone. In the reading box the pile of books is shorter than it was, because there are fewer books in it.
+
+Not checked: Safari, a real phone, and the built site.
+
+The glass boxes were checked in a headless Chrome at 1440 by 900 and 950 by 700 and in Chromium at 375 wide: nothing overlaps, the section is still exactly one screen tall at 1440 by 900 (the boxes' extra height goes outward, away from the brain), and on a phone the four boxes are the same width.
+
+One Opus review of the wall, the books and the two nodes found nothing serious in the code. Its small points were fixed: the page's own test now checks all four facts and their order, and a test name and a comment that still described the old sizes. Left as they are: two of the audit tool's recorded step files (`scripts/audit/box-open.json` and `scripts/audit/wall.json`) still carry the old counts of books and videos. Those tools were not run in this round and are regenerated when they are next used.
+
+A second short Opus review, of the cut to his eight books and of the glass boxes, also found nothing serious. Two small gaps in the tests were closed: the checks on how a spine is laid out now also run over three of the designs kept off the shelf (his eight have no emblem, so that part was no longer being checked), and the list of the fourteen old designs is now checked name by name. Left as it is: `docs/case-study.md` still says 14 books. The case study is rewritten once at the end.
+
+## The line under the name (5 December 2026)
+
+His words: "also changed the home page subtext  to / Editor - Creative - Design / merge after this".
+
+The line under his name on the home page now reads "Editor - Creative - Design". It was "Creative Editor - Side Quests Maxxer". Nothing else changed: the About card still says "Creative Editor, Mumbai." because he asked only for the line under the name.
+
+He gave the word to merge this branch to main after the change.

@@ -24,3 +24,11 @@ export function runProgress(now: number, t0: number, dur: number): number {
   if (!(dur > 0)) return 1;
   return clamp((now - t0) / dur);
 }
+
+/**
+ * The easing of the first reveal (progress in, progress out, both 0..1): fast at first and slowing as the front nears the edge. It is
+ * 1 - (1 - k)^2.2, which the painting engine used inline.
+ */
+export function revealEase(k: number): number {
+  return 1 - Math.pow(1 - k, 2.2);
+}

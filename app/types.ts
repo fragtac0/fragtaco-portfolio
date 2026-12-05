@@ -60,7 +60,9 @@ export interface SiteBrainFact {
 
 export interface SiteBrain {
   rank: SiteBrainFact;
+  chess: SiteBrainFact;
   cat: SiteBrainFact;
+  team: SiteBrainFact;
 }
 
 export type BookStyle = "plain" | "band" | "block";
@@ -194,8 +196,12 @@ export interface SiteWork {
   clients: WorkClient[];
   /** The words after "a" in the top line, in the order they appear. */
   designations: string[];
-  /** The showreel cell. Until a `url` and a `poster` arrive the cell is a placeholder. */
-  showreel: { length: string; url?: string; poster?: string };
+  /**
+   * The cell that leads the long form grid (the key keeps its first name; the page calls it "recent work"). `url` is where a click goes (a new tab);
+   * `video` is a silent loop that plays in the cell while it is on screen, `poster` the picture shown until then. `label` and `line` are the
+   * first tag and the line under it. With no `url` and no picture the cell is a plain frame.
+   */
+  showreel: { length: string; url?: string; poster?: string; video?: string; label?: string; line?: string };
   /** The closing "Reach out" block: its heading, its comment line, and the booking link for "Book a call" (https; with none the button opens the Mail link with the subject "Book a call"). */
   reachOut?: { title: string; line: string; callUrl?: string };
 }

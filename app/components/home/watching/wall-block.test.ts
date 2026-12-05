@@ -45,11 +45,11 @@ describe("tileWidthFor", () => {
 });
 
 describe("blockPlan", () => {
-  it.each(SCREENS)("holds every one of the 109 videos at %i by %i", (vw, vh) => {
-    const p = blockPlan(109, vw, vh);
-    expect(p.cols * p.rows).toBeGreaterThanOrEqual(109);
+  it.each(SCREENS)("holds every one of the 115 videos at %i by %i", (vw, vh) => {
+    const p = blockPlan(115, vw, vh);
+    expect(p.cols * p.rows).toBeGreaterThanOrEqual(115);
     // no whole empty row
-    expect((p.rows - 1) * p.cols).toBeLessThan(109);
+    expect((p.rows - 1) * p.cols).toBeLessThan(115);
     expect(p.tileW).toBeGreaterThanOrEqual(MIN_TILE_W);
     expect(p.tileH).toBeCloseTo((p.tileW * 9) / 16, 6);
     expect(p.width).toBeCloseTo(p.cols * (p.tileW + p.gap) - p.gap, 6);
@@ -57,53 +57,58 @@ describe("blockPlan", () => {
   });
 
   it.each(SCREENS)("is larger than the screen in both directions at %i by %i", (vw, vh) => {
-    const p = blockPlan(109, vw, vh);
+    const p = blockPlan(115, vw, vh);
     expect(p.width).toBeGreaterThan(vw);
     expect(p.height).toBeGreaterThan(vh);
   });
 
   it("never grows the tiles when the block already covers the screen, and keeps them near half of round 6's", () => {
-    expect(blockPlan(109, 1440, 900).tileW).toBeCloseTo(tileWidthFor(1440), 9);
+    expect(blockPlan(115, 1440, 900).tileW).toBeCloseTo(tileWidthFor(1440), 9);
     for (const [vw, vh] of SCREENS) {
-      expect(blockPlan(109, vw, vh).tileW).toBeLessThanOrEqual(tileWidthFor(vw) * MAX_GROW + 1e-6);
+      expect(blockPlan(115, vw, vh).tileW).toBeLessThanOrEqual(tileWidthFor(vw) * MAX_GROW + 1e-6);
     }
   });
 
   it("is the same size on every visit and never changes with the order of calls", () => {
-    expect(blockPlan(109, 1440, 900)).toEqual(blockPlan(109, 1440, 900));
+    expect(blockPlan(115, 1440, 900)).toEqual(blockPlan(115, 1440, 900));
   });
 
   it("keeps the round 6 gap ratio, so neighbours that spread keep room", () => {
     for (const [vw, vh] of SCREENS) {
-      const s = sizeOfPlan(blockPlan(109, vw, vh));
+      const s = sizeOfPlan(blockPlan(115, vw, vh));
       expect(s.gap / s.pitchX).toBeGreaterThan(0.069);
       expect(s.pitchX).toBeCloseTo(s.cw + s.gap, 9);
       expect(s.pitchY).toBeCloseTo(s.ch + s.gap, 9);
     }
   });
 
-  it("at 1440 by 900 is a 10 by 11 grid of about 138 px tiles", () => {
-    const p = blockPlan(109, 1440, 900);
+  it("at 1440 by 900 is an 11 by 11 grid of about 138 px tiles", () => {
+    const p = blockPlan(115, 1440, 900);
     expect(p.tileW).toBeCloseTo(138.46, 1);
-    expect([p.cols, p.rows]).toEqual([10, 11]);
+    expect([p.cols, p.rows]).toEqual([11, 11]);
   });
 
-  it("covers a landscape phone and a small phone in both directions, and the tablet as far as 109 tiles reach", () => {
+  it("covers a landscape phone, a small phone and the tablet in both directions, and grows the tiles a little where fewer videos would not", () => {
     for (const [vw, vh] of [
       [844, 390],
       [320, 568],
     ]) {
-      const p = blockPlan(109, vw, vh);
+      const p = blockPlan(115, vw, vh);
       expect(p.width).toBeGreaterThan(vw);
       expect(p.height).toBeGreaterThan(vh);
     }
-    // 820 by 1180: 109 of the smallest tiles (115 px) hold about the screen's area and just fail to
-    // cover it, so the tiles grow a little (never past MAX_GROW) until they do
-    const t = blockPlan(109, 820, 1180);
+    // 820 by 1180: the 115 videos at that width's own tile (about 115 px wide) cover it as they are
+    const t = blockPlan(115, 820, 1180);
     expect(t.width).toBeGreaterThan(820);
     expect(t.height).toBeGreaterThan(1180);
-    expect(t.tileW).toBeGreaterThan(115);
-    expect(t.tileW).toBeLessThanOrEqual(115 * MAX_GROW + 1e-6);
+    expect(t.tileW).toBeCloseTo(tileWidthFor(820), 9);
+    // 109 of them (the playlist until 5 December 2026) held about the screen's area and just failed to
+    // cover it, so the tiles grew a little (never past MAX_GROW) until they did: the rule still holds for a shorter list
+    const fewer = blockPlan(109, 820, 1180);
+    expect(fewer.width).toBeGreaterThan(820);
+    expect(fewer.height).toBeGreaterThan(1180);
+    expect(fewer.tileW).toBeGreaterThan(tileWidthFor(820));
+    expect(fewer.tileW).toBeLessThanOrEqual(tileWidthFor(820) * MAX_GROW + 1e-6);
   });
 
   it("gives the grid that covers the screen best when the count cannot cover it", () => {
@@ -119,7 +124,7 @@ describe("blockPlan", () => {
   });
 
   it("scales to every count without an empty row", () => {
-    for (const n of [1, 2, 3, 7, 50, 109, 112, 400]) {
+    for (const n of [1, 2, 3, 7, 50, 109, 115, 128, 400]) {
       const p = blockPlan(n, 1440, 900);
       expect(p.cols * p.rows).toBeGreaterThanOrEqual(n);
       expect((p.rows - 1) * p.cols).toBeLessThan(n);
@@ -130,7 +135,7 @@ describe("blockPlan", () => {
 describe("clampPan", () => {
   const vw = 1440;
   const vh = 900;
-  const plan = blockPlan(109, vw, vh);
+  const plan = blockPlan(115, vw, vh);
 
   it("leaves a pan inside the range alone", () => {
     const [x0, x1] = panRange(plan.width, vw);
@@ -192,7 +197,7 @@ describe("clampPan", () => {
   });
 
   it.each(SCREENS)("holds at %i by %i, at the centred pan and its extremes", (vw2, vh2) => {
-    const p = blockPlan(109, vw2, vh2);
+    const p = blockPlan(115, vw2, vh2);
     const [cx, cy] = centredPan(p, vw2, vh2);
     expect(clampPan(cx, cy, p, vw2, vh2)).toEqual([cx, cy]);
     const lim = pullLimits(p, vw2, vh2);
@@ -210,7 +215,7 @@ describe("clampPan", () => {
 
 describe("pullLimits", () => {
   it("lets the pull go 80 px past the range and no more", () => {
-    const plan = blockPlan(109, 1440, 900);
+    const plan = blockPlan(115, 1440, 900);
     const [x0, x1] = panRange(plan.width, 1440);
     const lim = pullLimits(plan, 1440, 900);
     expect(lim.x[0]).toBeCloseTo(x0 - SOFT_EDGE, 6);
@@ -313,8 +318,8 @@ describe("loadOrder", () => {
 
 describe("wallOrder", () => {
   const list = file.items as Array<{ id: string }>;
-  it("is the same order on every call, and holds the same 109 videos", () => {
-    expect(list).toHaveLength(109);
+  it("is the same order on every call, and holds the same 115 videos", () => {
+    expect(list).toHaveLength(115);
     const a = wallOrder(list);
     expect(a.map((v) => v.id)).toEqual(wallOrder(list).map((v) => v.id));
     expect([...a.map((v) => v.id)].sort()).toEqual([...list.map((v) => v.id)].sort());

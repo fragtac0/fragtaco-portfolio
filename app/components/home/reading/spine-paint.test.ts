@@ -22,6 +22,28 @@ const books = (
   JSON.parse(readFileSync(path.join(process.cwd(), "content", "site", "books.json"), "utf8")) as { items: SiteBook[] }
 ).items;
 
+/**
+ * Books whose designs stay in the series although they are off the shelf for now (spine-series.ts): the tests of the emblem, block, rules and
+ * condensed type need a design that has them, and none of the eight on the shelf does. Only what a layout reads is real.
+ */
+const offShelf = (id: string, title: string, author: string, pages: number): SiteBook => ({
+  id,
+  title,
+  author,
+  pages,
+  isbn: "0000000000000",
+  heightIn: 9,
+  aspect: 0.66,
+  color: "#808080",
+  style: "plain",
+  note: "A fixture.",
+});
+const GRID = offShelf("grid-systems-in-graphic-design", "Grid Systems in Graphic Design", "Josef Müller-Brockmann", 176);
+const STORY = offShelf("story", "Story", "Robert McKee", 466);
+const SCULPTING = offShelf("sculpting-in-time", "Sculpting in Time", "Andrei Tarkovsky", 254);
+/** What the layout checks run over: the shelf's books, and the three off-shelf designs, so the emblem, the block and the rules are still laid out by a test. */
+const PAINTED = [...books, GRID, STORY, SCULPTING];
+
 beforeEach(() => vi.stubGlobal("Path2D", FakePath2D));
 afterEach(() => vi.unstubAllGlobals());
 
@@ -53,8 +75,8 @@ describe("drawingWidth", () => {
 
 describe("paintSpine draws inside its box", () => {
   for (const [name, scale, dpr] of SIZES) {
-    it(`for each of the fourteen books at ${name} (${scale} px a unit, dpr ${dpr})`, () => {
-      for (const b of books) {
+    it(`for each of the books on the shelf, and three designs kept off it, at ${name} (${scale} px a unit, dpr ${dpr})`, () => {
+      for (const b of PAINTED) {
         const { w, h } = spineSize(b, scale, dpr);
         const { ctx, marks } = recordingCtx();
         const out = paintSpine(ctx, w, h, b, design(b), { dpr });
@@ -73,7 +95,7 @@ describe("paintSpine draws inside its box", () => {
 
   it("keeps the title clear of the author and of the emblem, in order down the spine", () => {
     for (const [, scale, dpr] of SIZES) {
-      for (const b of books) {
+      for (const b of PAINTED) {
         const { w, h } = spineSize(b, scale, dpr);
         const p = plan(b, w, h, design(b), { dpr });
         const half = p.title.length / 2;
@@ -84,6 +106,8 @@ describe("paintSpine draws inside its box", () => {
         expect(p.author.top, b.id).toBeLessThanOrEqual(p.mark.cy);
       }
     }
+    // the emblem's half of the rule is really run: at least one of the designs has one
+    expect(PAINTED.some((b) => plan(b, ...Object.values(spineSize(b, 331, 1)) as [number, number]).emblem)).toBe(true);
   });
 
   it("covers the whole canvas with the cloth first", () => {
@@ -174,13 +198,16 @@ describe("type scales with the spine's width", () => {
   });
 });
 
-describe("the two long titles keep their two lines", () => {
+/** The books whose design sets the title on two lines (spine-series.ts). */
+const TWO_LINES = ["careless-people", "grid-systems-in-graphic-design", "madonna-in-a-fur-coat", "the-design-of-everyday-things", "the-silent-patient"];
+
+describe("the long titles keep their two lines", () => {
   it("at every size, and no other title is split", () => {
     for (const [, scale, dpr] of SIZES) {
       for (const b of books) {
         const { w, h } = spineSize(b, scale, dpr);
         const lines = plan(b, w, h, design(b), { dpr }).title.lines;
-        const long = b.id === "grid-systems-in-graphic-design" || b.id === "the-design-of-everyday-things";
+        const long = TWO_LINES.includes(b.id);
         expect(lines.length, b.id).toBe(long ? 2 : 1);
       }
     }
@@ -207,18 +234,18 @@ describe("a book with no design", () => {
 
 describe("the layout", () => {
   it("stands the block design's emblem on its block and the others' under the head", () => {
-    const g = plan(books.find((b) => b.id === "grid-systems-in-graphic-design")!, 38, 550);
+    const g = plan(GRID, 38, 550);
     expect(g.block).toEqual({ h: g.vw + 14 });
     expect(g.emblem!.y + g.emblem!.size / 2).toBeCloseTo(g.block!.h / 2, 6);
-    const s = plan(books.find((b) => b.id === "story")!, 69, 475);
+    const s = plan(STORY, 69, 475);
     expect(s.block).toBeNull();
     expect(s.emblem).toEqual({ x: (69 - 30) / 2, y: 16, size: 30 });
   });
 
   it("draws a pair of rules at each end of the designs that have them, and none otherwise", () => {
     const withRules = (p: SpinePlan) => p.rules.length;
-    expect(withRules(plan(books.find((b) => b.id === "sculpting-in-time")!, 47, 450))).toBe(4);
-    expect(withRules(plan(books.find((b) => b.id === "story")!, 69, 475))).toBe(0);
+    expect(withRules(plan(SCULPTING, 47, 450))).toBe(4);
+    expect(withRules(plan(STORY, 69, 475))).toBe(0);
   });
 
   it("puts the ring mark at the foot, centred", () => {
@@ -228,7 +255,7 @@ describe("the layout", () => {
   });
 
   it("falls back to the surname when the whole name would take too much of a short spine", () => {
-    const b = books.find((x) => x.id === "grid-systems-in-graphic-design")!;
+    const b = GRID;
     const p = plan(b, 12, 120); // a very small spine
     expect(p.author.text).toBe("MÜLLER-BROCKMANN");
   });
@@ -312,7 +339,7 @@ describe("type measured as it is drawn", () => {
         return true;
       },
     });
-    const b = books.find((k) => k.id === "sculpting-in-time")!; // extra-condensed
+    const b = SCULPTING; // extra-condensed
     paintSpine(spy, 62, 700, b, design(b));
     expect(widths).toContain("extra-condensed");
     expect(widths[widths.length - 1]).toBe("normal"); // the author's face was set last

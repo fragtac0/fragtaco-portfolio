@@ -68,7 +68,7 @@ const REST = (name) => `(()=>{
   const vis=d&&{left:d.left+cut[3]*sc2,right:d.right-cut[1]*sc2,top:d.top+cut[0]*sc2,bottom:d.bottom-cut[2]*sc2};
   const dotsCover=!!vis&&vis.left<=r.left+e&&vis.right>=r.right-e&&vis.top<=r.top+e&&vis.bottom>=r.top+Math.min(p.ledge.top,H)-e;
   const x=dots&&dots.getContext('2d').getImageData(0,0,Math.min(dots.width,300),Math.min(dots.height,300)).data;let a=0;if(x)for(let i=3;i<x.length;i+=4)a+=x[i];
-  const ok=p.books.length===14&&p.books.every(inside)&&inside(p.ledge)&&top/H>=0.06&&Math.abs(r.width-W)<=e&&Math.abs(r.height-H)<=e&&dotsCover&&a>0;
+  const ok=p.books.length===8&&p.books.every(inside)&&inside(p.ledge)&&top/H>=0.06&&Math.abs(r.width-W)<=e&&Math.abs(r.height-H)<=e&&dotsCover&&a>0;
   return JSON.stringify({ok,size:'${name}',box:[r.width,r.height].map(v=>+v.toFixed(1)),books:p.books.length,everyBookInside:p.books.every(inside),ledgeInside:inside(p.ledge),ledgeTopEdgePx:+p.ledge.top.toFixed(1),ledgeBottomPx:+p.ledge.bottom.toFixed(1),
     tallestTopShareOfBoxHeight:+(top/H).toFixed(4),tallestBookPx:+Math.max(...p.books.map(b=>b.bottom-b.top)).toFixed(1),
     marginsPx:{top:+top.toFixed(1),foot:+foot.toFixed(1),side:+side.toFixed(1)},asLargeAsFits:Math.abs(top/H-0.07)<0.002||Math.abs(foot/H-0.05)<0.002||Math.abs(side/W-0.03)<0.002,

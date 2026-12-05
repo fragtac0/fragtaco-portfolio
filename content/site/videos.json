@@ -1,6 +1,6 @@
 {
   "playlistId": "PLV4vaojDpwnw",
-  "syncedAt": "2026-11-12T20:47:13.989Z",
+  "syncedAt": "2026-12-05T05:24:13.018Z",
   "items": [
     {
       "id": "I2O7blSSzpI",
@@ -91,19 +91,19 @@
       "thumb": "sd"
     },
     {
-      "id": "GV8KGcFqeLc",
-      "title": "Is Fascism Back?",
-      "channel": "Johnny Harris",
-      "channelUrl": "https://www.youtube.com/@johnnyharris",
-      "subscribers": "8.02M",
-      "thumb": "sd"
-    },
-    {
       "id": "hK8kzWOBi-U",
       "title": "The FBI's Most Valuable Agent",
       "channel": "fern",
       "channelUrl": "https://www.youtube.com/@fern-tv",
       "subscribers": "5.68M",
+      "thumb": "sd"
+    },
+    {
+      "id": "GV8KGcFqeLc",
+      "title": "Is Fascism Back?",
+      "channel": "Johnny Harris",
+      "channelUrl": "https://www.youtube.com/@johnnyharris",
+      "subscribers": "8.02M",
       "thumb": "sd"
     },
     {
@@ -127,7 +127,7 @@
       "title": "Mad Cow Disease: Feeding Cows to Cows",
       "channel": "Scandal",
       "channelUrl": "https://www.youtube.com/@Scandal-qt7wf",
-      "subscribers": "99.5K",
+      "subscribers": "101K",
       "thumb": "sd"
     },
     {
@@ -223,7 +223,7 @@
       "title": "How I caught an Illegal Russian Spy",
       "channel": "The Christo Files",
       "channelUrl": "https://www.youtube.com/@thechristofiles",
-      "subscribers": "339K",
+      "subscribers": "343K",
       "thumb": "sd"
     },
     {
@@ -251,16 +251,16 @@
       "thumb": "sd"
     },
     {
-      "id": "dNGUiWKn6Qs",
-      "title": "The Kid Who Hacked America",
+      "id": "EkLmxmUfgBU",
+      "title": "Inside the Dark World of Poker Cheating",
       "channel": "fern",
       "channelUrl": "https://www.youtube.com/@fern-tv",
       "subscribers": "5.68M",
       "thumb": "sd"
     },
     {
-      "id": "EkLmxmUfgBU",
-      "title": "Inside the Dark World of Poker Cheating",
+      "id": "dNGUiWKn6Qs",
+      "title": "The Kid Who Hacked America",
       "channel": "fern",
       "channelUrl": "https://www.youtube.com/@fern-tv",
       "subscribers": "5.68M",
@@ -303,7 +303,7 @@
       "title": "Every Type of Mimicry Explained",
       "channel": "daninblue",
       "channelUrl": "https://www.youtube.com/@daninblue",
-      "subscribers": "158K",
+      "subscribers": "161K",
       "thumb": "sd"
     },
     {
@@ -343,7 +343,7 @@
       "title": "The Biggest Trading Loss In History Just Happened",
       "channel": "Hamish Hodder",
       "channelUrl": "https://www.youtube.com/@HamishHodder",
-      "subscribers": "393K",
+      "subscribers": "395K",
       "thumb": "sd"
     },
     {
@@ -391,7 +391,7 @@
       "title": "Veritasium - why he still gets views",
       "channel": "The Internet Stamp",
       "channelUrl": "https://www.youtube.com/@theinternetstamp",
-      "subscribers": "35.2K",
+      "subscribers": "38.8K",
       "thumb": "sd"
     },
     {
@@ -415,7 +415,7 @@
       "title": "The Lorem Ipsum Mystery",
       "channel": "Rabbit Hole",
       "channelUrl": "https://www.youtube.com/@rabbithole",
-      "subscribers": "370K",
+      "subscribers": "382K",
       "thumb": "sd"
     },
     {
@@ -424,6 +424,22 @@
       "channel": "Unpredictable",
       "channelUrl": "https://www.youtube.com/@unpred.ictable",
       "subscribers": "544K",
+      "thumb": "sd"
+    },
+    {
+      "id": "GTL5trfjrdc",
+      "title": "Israel isn’t stopping at Gaza",
+      "channel": "Max Fisher",
+      "channelUrl": "https://www.youtube.com/@maxfisher",
+      "subscribers": null,
+      "thumb": "sd"
+    },
+    {
+      "id": "eYhCRjIQzuQ",
+      "title": "Ukraine is pulling off something impossible",
+      "channel": "Max Fisher",
+      "channelUrl": "https://www.youtube.com/@maxfisher",
+      "subscribers": null,
       "thumb": "sd"
     },
     {
@@ -451,6 +467,14 @@
       "thumb": "sd"
     },
     {
+      "id": "aa3wlsvj9mc",
+      "title": "The Deadliest Mass Shooting in American History",
+      "channel": "Unpredictable",
+      "channelUrl": "https://www.youtube.com/@unpred.ictable",
+      "subscribers": "544K",
+      "thumb": "sd"
+    },
+    {
       "id": "6DSW1rN-ZV4",
       "title": "The Insane Design Of Messaging",
       "channel": "Enrico Tartarotti",
@@ -463,7 +487,7 @@
       "title": "How to rage bait Americans",
       "channel": "Christophe",
       "channelUrl": "https://www.youtube.com/@christophe",
-      "subscribers": "422K",
+      "subscribers": "427K",
       "thumb": "sd"
     },
     {
@@ -471,7 +495,23 @@
       "title": "can a video on sidewalks change your life?",
       "channel": "Rabbit Hole",
       "channelUrl": "https://www.youtube.com/@rabbithole",
-      "subscribers": "370K",
+      "subscribers": "382K",
+      "thumb": "sd"
+    },
+    {
+      "id": "StrQZqKjL5I",
+      "title": "Why Nobody Can Fix Britain",
+      "channel": "2 and 20",
+      "channelUrl": "https://www.youtube.com/@2and20",
+      "subscribers": "313K",
+      "thumb": "sd"
+    },
+    {
+      "id": "ZEWPmwccdEo",
+      "title": "Why The Hardest Bosses Always Look Like Survivors | In Games",
+      "channel": "Gorguinni",
+      "channelUrl": "https://www.youtube.com/@Gorguinni",
+      "subscribers": null,
       "thumb": "sd"
     },
     {
@@ -503,7 +543,7 @@
       "title": "The New Aesthetics of Fascism",
       "channel": "Ben Hoerman",
       "channelUrl": "https://www.youtube.com/@benhoerman",
-      "subscribers": "104K",
+      "subscribers": "105K",
       "thumb": "sd"
     },
     {
@@ -519,15 +559,7 @@
       "title": "I Investigated The $25 Billion Airline Scam",
       "channel": "More Perfect Union",
       "channelUrl": "https://www.youtube.com/@moreperfectunion",
-      "subscribers": "4.21M",
-      "thumb": "sd"
-    },
-    {
-      "id": "aa3wlsvj9mc",
-      "title": "The Deadliest Mass Shooting in American History",
-      "channel": "Unpredictable",
-      "channelUrl": "https://www.youtube.com/@unpred.ictable",
-      "subscribers": "544K",
+      "subscribers": "4.66M",
       "thumb": "sd"
     },
     {
@@ -535,7 +567,7 @@
       "title": "What the USSR Left Behind: Soviet Architecture",
       "channel": "Absurd Lore",
       "channelUrl": "https://www.youtube.com/@AbsurdLore",
-      "subscribers": "6.83K",
+      "subscribers": "7.16K",
       "thumb": "sd"
     },
     {
@@ -579,11 +611,19 @@
       "thumb": "sd"
     },
     {
+      "id": "M5kSmgMezpE",
+      "title": "Why Windows Laptops Still Can't Copy This",
+      "channel": "PawelCodeStuff",
+      "channelUrl": "https://www.youtube.com/@pawel_code_stuff",
+      "subscribers": "47.2K",
+      "thumb": "sd"
+    },
+    {
       "id": "7pA-9rinD44",
       "title": "Those Ads Lied... So I Made The Real Game.",
       "channel": "The Greatest Developer",
       "channelUrl": "https://www.youtube.com/@TheGreatestDeveloper",
-      "subscribers": "73.5K",
+      "subscribers": "74.9K",
       "thumb": "sd"
     },
     {
@@ -592,14 +632,6 @@
       "channel": "Unpredictable",
       "channelUrl": "https://www.youtube.com/@unpred.ictable",
       "subscribers": "544K",
-      "thumb": "sd"
-    },
-    {
-      "id": "M5kSmgMezpE",
-      "title": "Why Windows Laptops Still Can't Copy This",
-      "channel": "PawelCodeStuff",
-      "channelUrl": "https://www.youtube.com/@pawel_code_stuff",
-      "subscribers": "46.2K",
       "thumb": "sd"
     },
     {
@@ -615,7 +647,7 @@
       "title": "The Scariest Coincidence in Art History",
       "channel": "Inspiraggio",
       "channelUrl": "https://www.youtube.com/@inspiraggio",
-      "subscribers": "654K",
+      "subscribers": "663K",
       "thumb": "sd"
     },
     {
@@ -623,7 +655,15 @@
       "title": "How A Single Shell Company Drained $1.6 Billion From The Pentagon",
       "channel": "More Perfect Union",
       "channelUrl": "https://www.youtube.com/@moreperfectunion",
-      "subscribers": "4.21M",
+      "subscribers": "4.66M",
+      "thumb": "sd"
+    },
+    {
+      "id": "agkRDYbGXLw",
+      "title": "Why We Can’t Stop Dictators",
+      "channel": "Versed",
+      "channelUrl": "https://www.youtube.com/@Versedyoutube",
+      "subscribers": "207K",
       "thumb": "sd"
     },
     {
@@ -655,7 +695,7 @@
       "title": "How Indian Politics Revolves Around Sharad Pawar",
       "channel": "FlawD",
       "channelUrl": "https://www.youtube.com/@flaw_d",
-      "subscribers": "37.4K",
+      "subscribers": "38.8K",
       "thumb": "sd"
     },
     {
@@ -671,7 +711,7 @@
       "title": "Arthur C. Clarke's Forgotten Cosmic Horror | The Nine Billion Names of God",
       "channel": "Quinn's Ideas",
       "channelUrl": "https://www.youtube.com/@QuinnsIdeas",
-      "subscribers": "1.01M",
+      "subscribers": "1.02M",
       "thumb": "sd"
     },
     {
@@ -684,7 +724,7 @@
     },
     {
       "id": "b00sgRR_Vc0",
-      "title": "The Ridiculous Engineering Of Notion (ft. Notion Team)",
+      "title": "Behind The Scenes Of Notion's INSANE Design (w. Notion Team)",
       "channel": "Enrico Tartarotti",
       "channelUrl": "https://www.youtube.com/@enricotartarotti",
       "subscribers": "259K",
@@ -695,7 +735,7 @@
       "title": "No Wonder He Scores Everything",
       "channel": "Briefly",
       "channelUrl": "https://www.youtube.com/@briefly25",
-      "subscribers": "15.4K",
+      "subscribers": "15.5K",
       "thumb": "sd"
     },
     {
@@ -715,11 +755,19 @@
       "thumb": "sd"
     },
     {
+      "id": "sYs4NkGiIB8",
+      "title": "Inside the World's Craziest Dictatorship",
+      "channel": "2 and 20",
+      "channelUrl": "https://www.youtube.com/@2and20",
+      "subscribers": "313K",
+      "thumb": "sd"
+    },
+    {
       "id": "jkhLD4RyQWU",
       "title": "How Arthur Morgan Went From HATED To LEGENDARY Protagonist",
       "channel": "Spaces",
       "channelUrl": "https://www.youtube.com/@SpacesFPS",
-      "subscribers": "5.41K",
+      "subscribers": "6.87K",
       "thumb": "sd"
     },
     {
@@ -751,7 +799,7 @@
       "title": "Why everybody is leaving the Netherlands",
       "channel": "Hindsight",
       "channelUrl": "https://www.youtube.com/@HindsightYT",
-      "subscribers": "394K",
+      "subscribers": "395K",
       "thumb": "sd"
     },
     {
@@ -791,12 +839,12 @@
       "title": "Too Many Interests? Here's how to choose.",
       "channel": "Odysseas",
       "channelUrl": "https://www.youtube.com/@odysseas__",
-      "subscribers": "436K",
+      "subscribers": "442K",
       "thumb": "sd"
     },
     {
       "id": "c_6sw8l3mnk",
-      "title": "Why there are so many T20 cricket leagues",
+      "title": "There are too many T20 cricket leagues. This is why.",
       "channel": "Inside Edge: Cricket Stories",
       "channelUrl": "https://www.youtube.com/@inside.edgehq",
       "subscribers": "5.7K",
@@ -807,7 +855,7 @@
       "title": "Inside Scientology's Most Infamous Building",
       "channel": "Moss",
       "channelUrl": "https://www.youtube.com/@mossvid",
-      "subscribers": "47.9K",
+      "subscribers": "49.6K",
       "thumb": "hq"
     },
     {
@@ -815,7 +863,7 @@
       "title": "Typography Without Bullsh*t (Masterclass)",
       "channel": "aayusucks",
       "channelUrl": "https://www.youtube.com/@aayusucks",
-      "subscribers": "10.8K",
+      "subscribers": "10.9K",
       "thumb": "sd"
     },
     {
@@ -831,7 +879,7 @@
       "title": "How AI Poisons Creativity",
       "channel": "The Art Of Storytelling",
       "channelUrl": "https://www.youtube.com/@theartofstorytelling1",
-      "subscribers": "245K",
+      "subscribers": "251K",
       "thumb": "sd"
     },
     {
@@ -847,7 +895,7 @@
       "title": "Why You've Never Heard of Brazil's Greatest Writers",
       "channel": "A Life of Reading - Gabriela de Mendonça Gomes",
       "channelUrl": "https://www.youtube.com/@A-life-of-reading",
-      "subscribers": "16.8K",
+      "subscribers": "18.7K",
       "thumb": "sd"
     },
     {
@@ -855,7 +903,7 @@
       "title": "America Has Never Been Richer. So Why Does Everyone Feel Broke?",
       "channel": "2 and 20",
       "channelUrl": "https://www.youtube.com/@2and20",
-      "subscribers": "312K",
+      "subscribers": "313K",
       "thumb": "sd"
     },
     {
@@ -863,7 +911,7 @@
       "title": "Headquarters: The Pentagon",
       "channel": "Spaces",
       "channelUrl": "https://www.youtube.com/@SpacesExplained",
-      "subscribers": "31.2K",
+      "subscribers": "32.9K",
       "thumb": "sd"
     },
     {
@@ -871,7 +919,7 @@
       "title": "The AI Takeover Won’t Feel Like One... Until Its Too Late!",
       "channel": "IDK Show",
       "channelUrl": "https://www.youtube.com/@IDK_Show",
-      "subscribers": "26K",
+      "subscribers": "26.1K",
       "thumb": "sd"
     }
   ]

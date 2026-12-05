@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REDUCED_REVEAL_MS, revealDuration, runProgress } from "./paint-progress";
+import { REDUCED_REVEAL_MS, revealDuration, revealEase, runProgress } from "./paint-progress";
 
 describe("runProgress", () => {
   it("runs from 0 to 1 over its length and holds at the ends", () => {
@@ -27,5 +27,22 @@ describe("revealDuration", () => {
   it("turns an animated reveal into the 400 ms fade under reduced motion only", () => {
     expect(revealDuration(1500, false)).toBe(1500);
     expect(revealDuration(1500, true)).toBe(REDUCED_REVEAL_MS);
+  });
+});
+
+describe("revealEase", () => {
+  it("is the curve the first reveal has always had: 1 - (1 - k)^2.2, from 0 to 1", () => {
+    expect(revealEase(0)).toBe(0);
+    expect(revealEase(1)).toBe(1);
+    for (const k of [0.05, 0.25, 0.5, 0.75, 0.95]) expect(revealEase(k)).toBe(1 - Math.pow(1 - k, 2.2));
+  });
+  it("only ever rises, and is ahead of a straight line (it starts fast)", () => {
+    let last = -1;
+    for (let i = 0; i <= 20; i++) {
+      const v = revealEase(i / 20);
+      expect(v).toBeGreaterThanOrEqual(last);
+      if (i > 0 && i < 20) expect(v).toBeGreaterThan(i / 20);
+      last = v;
+    }
   });
 });

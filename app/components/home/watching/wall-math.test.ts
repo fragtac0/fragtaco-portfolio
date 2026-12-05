@@ -32,9 +32,9 @@ describe("tileSize", () => {
 });
 
 describe("atlasLayout", () => {
-  it("fits 53 videos into 4096x2048 with 512x288 cells", () => {
+  it("fits 53 videos into 4096x2048 with 512x256 cells", () => {
     const a = atlasLayout(53, false);
-    expect(a).toMatchObject({ cw: 512, ch: 288, aw: 4096, ah: 2048, cols: 8 });
+    expect(a).toMatchObject({ cw: 512, ch: 256, aw: 4096, ah: 2048, cols: 8 });
     expect(a.cells).toHaveLength(53);
     for (const c of a.cells) {
       expect(c.x).toBeGreaterThanOrEqual(0);
@@ -45,16 +45,17 @@ describe("atlasLayout", () => {
     expect(a.capacity).toBeGreaterThanOrEqual(53);
   });
 
-  it("uses 256x144 cells in 2048 wide when small", () => {
+  it("uses 256x128 cells in 2048 wide when small", () => {
     const a = atlasLayout(53, true);
-    expect(a).toMatchObject({ cw: 256, ch: 144, aw: 2048, ah: 1024 });
+    expect(a).toMatchObject({ cw: 256, ch: 128, aw: 2048, ah: 1024 });
     expect(a.cells).toHaveLength(53);
   });
 
-  it("grows to 4096x4096 for 57 videos", () => {
-    const a = atlasLayout(57, false);
+  it("grows to 4096x4096 for 65 videos (a ninth row)", () => {
+    expect(atlasLayout(64, false).ah).toBe(2048);
+    const a = atlasLayout(65, false);
     expect(a.ah).toBe(4096);
-    expect(a.cells).toHaveLength(57);
+    expect(a.cells).toHaveLength(65);
   });
 
   it("holds every video of videos.json at both cell sizes (a re-sync past the capacity must raise it first)", () => {
@@ -69,12 +70,12 @@ describe("atlasLayout", () => {
   it("caps the atlas at the largest texture that holds whole rows", () => {
     const large = atlasLayout(200, false);
     expect(large.ah).toBe(4096);
-    expect(large.capacity).toBe(112);
-    expect(large.cells).toHaveLength(112);
+    expect(large.capacity).toBe(128);
+    expect(large.cells).toHaveLength(128);
     const small = atlasLayout(200, true);
     expect(small.ah).toBe(2048);
-    expect(small.capacity).toBe(112);
-    expect(small.cells).toHaveLength(112);
+    expect(small.capacity).toBe(128);
+    expect(small.cells).toHaveLength(128);
     for (const a of [large, small]) {
       for (const c of a.cells) {
         expect(c.y + a.ch).toBeLessThanOrEqual(a.ah);
@@ -86,16 +87,16 @@ describe("atlasLayout", () => {
 describe("cellUv", () => {
   it("insets each cell by 3 texels", () => {
     const a = atlasLayout(53, false);
-    expect(cellUv(0, a)).toEqual([3 / 4096, 3 / 2048, 506 / 4096, 282 / 2048]);
+    expect(cellUv(0, a)).toEqual([3 / 4096, 3 / 2048, 506 / 4096, 250 / 2048]);
   });
 
   it("walks 8 cells per row", () => {
     const a = atlasLayout(53, false);
     expect(cellUv(9, a)).toEqual([
       (512 + 3) / 4096,
-      (288 + 3) / 2048,
+      (256 + 3) / 2048,
       506 / 4096,
-      282 / 2048,
+      250 / 2048,
     ]);
   });
 });

@@ -1,7 +1,7 @@
 import { spineColours, type SpineColours } from "./spine-styles";
 
 /**
- * The spine series (round 7 spec 8.2): fourteen designs, one per book, drawn as one family. Each has a
+ * The spine series (round 7 spec 8.2): one design per book, drawn as one family. The first fourteen designs belong to books that are off the shelf for now; they are kept, with their emblems, in case any comes back. Each has a
  * cloth colour, one foil ink, a small emblem for what the book is about, the way its title is set, and
  * the shared ring mark at the foot (spine-paint.ts). Pure data and parsing, no canvas. A book without
  * an entry gets the series' plain style from its cover's colours (`plainSeries`). The sizes in `font`
@@ -64,6 +64,15 @@ export const SERIES: Record<string, SeriesDesign> = {
   "thinking-with-type": { cloth: "#efe7d6", foil: "#d23a1c", emblem: "aa", font: '600 22px "Bodoni Moda"', lower: true, emSize: 30 },
   "grid-systems-in-graphic-design": { cloth: "#f1eee6", foil: "#161616", emblem: "grid", font: '500 14px "Archivo"', lines: ["Grid Systems in", "Graphic Design"], block: { fill: "#d5311b", ink: "#ffffff" } },
   "the-design-of-everyday-things": { cloth: "#1f5c5e", foil: "#f1e6cf", emblem: "handle", font: '600 18px "Space Grotesk"', lines: ["The Design of", "Everyday Things"] },
+  // the eight on the shelf carry no emblem (a spine with none starts its title at the head), and are bound in the feel of the real cover
+  "careless-people": { cloth: "#e8a1a5", foil: "#1f2f78", emblem: "none", font: '700 22px "Space Grotesk"', lines: ["Careless", "People"] },
+  "the-silent-patient": { cloth: "#e9d3ba", foil: "#8a2a20", emblem: "none", font: '400 20px "Young Serif"', upper: true, track: "0.1em", lines: ["The Silent", "Patient"], rules: true },
+  "the-outsider": { cloth: "#1d1a3b", foil: "#f0c14b", emblem: "none", font: '800 20px "Archivo"', stretch: "75%", upper: true, track: "0.14em" },
+  butter: { cloth: "#fbc70c", foil: "#1a1511", emblem: "none", font: '800 28px "Unbounded"', upper: true, track: "0.16em" },
+  range: { cloth: "#8fe3c6", foil: "#12231d", emblem: "none", font: '500 24px "Space Grotesk"', upper: true, track: "0.3em" },
+  "madonna-in-a-fur-coat": { cloth: "#15100f", foil: "#e5588f", emblem: "none", font: 'italic 600 20px "Newsreader"', lines: ["Madonna in", "a Fur Coat"] },
+  "the-black-swan": { cloth: "#f1ede4", foil: "#b3202f", emblem: "none", font: '500 21px "Bodoni Moda"', upper: true, track: "0.16em" },
+  "the-vegetarian": { cloth: "#c61f47", foil: "#f8ece4", emblem: "none", font: '300 19px "Archivo"', stretch: "125%", upper: true, track: "0.3em" },
 };
 
 /** The author's face and size, the same on every spine. */

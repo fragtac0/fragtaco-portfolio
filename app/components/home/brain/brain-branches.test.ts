@@ -51,6 +51,8 @@ describe("computeLinks", () => {
     watch: { left: 1000, top: 280, width: 300, height: 240 },
     rank: { left: 800, top: 40, width: 200, height: 60 },
     cat: { left: 300, top: 650, width: 200, height: 60 },
+    chess: { left: 200, top: 40, width: 200, height: 60 },
+    team: { left: 900, top: 650, width: 200, height: 60 },
   };
 
   it("gives one link for each branch, in the stage's own pixels", () => {
@@ -66,12 +68,32 @@ describe("computeLinks", () => {
     expect(links.map((l) => l.id)).toEqual(["read"]);
   });
 
-  it("keeps the four anchors where the mockup had them", () => {
-    expect(BRANCHES).toEqual([
+  it("keeps the first four anchors where the mockup had them, and gives the two new facts theirs", () => {
+    expect(BRANCHES.slice(0, 4)).toEqual([
       { id: "read", fx: 0.18, fy: 0.42 },
       { id: "watch", fx: 0.8, fy: 0.38 },
       { id: "rank", fx: 0.62, fy: 0.12 },
       { id: "cat", fx: 0.4, fy: 0.71 },
     ]);
+    expect(BRANCHES.map((b) => b.id).sort()).toEqual(["cat", "chess", "rank", "read", "team", "watch"]);
+  });
+
+  it("keeps every anchor inside the brain's box and no two markers nearer than a marker's width, at the smallest wide brain (380 px)", () => {
+    const w = 380;
+    const h = (w * 780) / 1000;
+    for (const { id, fx, fy } of BRANCHES) {
+      expect(fx, id).toBeGreaterThan(0);
+      expect(fx, id).toBeLessThan(1);
+      expect(fy, id).toBeGreaterThan(0);
+      expect(fy, id).toBeLessThan(1);
+    }
+    for (let i = 0; i < BRANCHES.length; i++) {
+      for (let j = i + 1; j < BRANCHES.length; j++) {
+        const a = BRANCHES[i];
+        const b = BRANCHES[j];
+        const apart = Math.hypot((a.fx - b.fx) * w, (a.fy - b.fy) * h);
+        expect(apart, `${a.id} and ${b.id}`).toBeGreaterThanOrEqual(MARKER);
+      }
+    }
   });
 });

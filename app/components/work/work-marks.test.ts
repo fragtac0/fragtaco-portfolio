@@ -32,11 +32,73 @@ describe("the cells show no year", () => {
   });
 
   it("a short has its title and nothing under it", () => {
-    const html = renderToStaticMarkup(createElement(ShortCell, { video: video({ id: "short-01", title: "Cut in 30", year: 2023 }) }));
+    const html = renderToStaticMarkup(createElement(ShortCell, { video: video({ id: "ig-abc", title: "Cut in 30", year: 2023 }) }));
     expect(html).toContain("Cut in 30");
     expect(html).not.toContain("2023");
     expect(html).not.toContain("work-sy");
-    expect(html.match(/<p /g)).toHaveLength(1);
+    expect(html.match(/class="work-st"/g)).toHaveLength(1);
+  });
+});
+
+describe("a short's cell", () => {
+  const reel = video({ id: "ig-abc", title: "The real Black Forest cake", for: "Bharat in Germany!", url: "https://www.instagram.com/reel/abc/", source: "instagram" });
+
+  it("is one link to the reel in a new tab, named by its title, who it was for and where it opens", () => {
+    const html = renderToStaticMarkup(createElement(ShortCell, { video: reel }));
+    expect(html.match(/<a /g)).toHaveLength(1);
+    expect(html).toContain('href="https://www.instagram.com/reel/abc/"');
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener noreferrer"');
+    expect(html).toContain('aria-label="The real Black Forest cake, Bharat in Germany!, Instagram reel, opens in a new tab"');
+  });
+
+  it("without a cover is a plain tile with the two letters of where it opens, the bracket tag under it, and loads no picture", () => {
+    const html = renderToStaticMarkup(createElement(ShortCell, { video: reel }));
+    expect(html).toContain('<span class="work-short-tag">[BHARAT IN GERMANY!]</span>');
+    expect(html).toContain('<span class="work-tile-src">IG</span>');
+    expect(html).not.toContain("<img");
+  });
+
+  it("a YouTube short with no cover says so, and shows YouTube's portrait thumbnail, loaded when it is viewed, with no alt text", () => {
+    const html = renderToStaticMarkup(
+      createElement(ShortCell, { video: video({ id: "yt-x", url: "https://www.youtube.com/shorts/lRohArXMeJ8", source: "youtube" }) }),
+    );
+    expect(html).toContain("YouTube short, opens in a new tab");
+    expect(html).toContain('<span class="work-tile-src">YT</span>');
+    expect(html).toContain('src="https://i.ytimg.com/vi/lRohArXMeJ8/oar2.jpg"');
+    expect(html).toContain('width="180"');
+    expect(html).toContain('height="320"');
+    expect(html).toContain('alt=""');
+    expect(html).toContain('loading="lazy"');
+    expect(html).toContain('decoding="async"');
+  });
+
+  it("a YouTube short that has a cover shows its own, not YouTube's", () => {
+    const html = renderToStaticMarkup(
+      createElement(ShortCell, { video: video({ id: "yt-x", url: "https://www.youtube.com/shorts/lRohArXMeJ8", source: "youtube", cover: "/work/shorts/yt-x.jpg" }) }),
+    );
+    expect(html).toContain('src="/work/shorts/yt-x.jpg"');
+    expect(html).not.toContain("ytimg");
+  });
+
+  it("a YouTube short whose address holds no video id has a plain tile (nothing to ask YouTube for)", () => {
+    const html = renderToStaticMarkup(createElement(ShortCell, { video: video({ id: "yt-x", url: "https://www.youtube.com/@someone", source: "youtube" }) }));
+    expect(html).not.toContain("<img");
+  });
+
+  it("with a cover shows the still in the tile, lazily, with no alt text, and keeps the tag under it", () => {
+    const html = renderToStaticMarkup(createElement(ShortCell, { video: { ...reel, cover: "/work/shorts/ig-abc.webp" } }));
+    expect(html).toContain('src="/work/shorts/ig-abc.webp"');
+    expect(html).toContain('alt=""');
+    expect(html).toContain('loading="lazy"');
+    expect(html).toContain('<span class="work-short-tag">[BHARAT IN GERMANY!]</span>');
+    expect(html).toContain('<span class="work-tile-src">IG</span>');
+  });
+
+  it("a short from somewhere else has no letters in the corner", () => {
+    const html = renderToStaticMarkup(createElement(ShortCell, { video: video({ id: "o", url: "https://example.com/v", source: "other" }) }));
+    expect(html).not.toContain("work-tile-src");
+    expect(html).toContain("short, opens in a new tab");
   });
 });
 
@@ -53,11 +115,41 @@ describe("the comment markers", () => {
     expect(text(html)).toBe("/* Concept to publish, one person */");
   });
 
-  it("start the comment row of each grid, which reads as before (without the slashes)", () => {
-    const html = renderToStaticMarkup(
-      createElement(FeaturedGrid<WorkVideo>, { kind: "short", name: "Short form", featured: [video({ id: "a" })], rest: [], renderItem: () => null }),
-    );
-    expect(html).toContain('<span class="work-mark" aria-hidden="true">// </span>Short form, 1 of 1');
+});
+
+describe("a featured grid's heading", () => {
+  const grid = (kind: "long" | "short", heading: string, rest: WorkVideo[] = []) =>
+    renderToStaticMarkup(createElement(FeaturedGrid<WorkVideo>, { kind, heading, featured: [video({ id: "a" })], rest, renderItem: () => null }));
+
+  it("is an h2 that labels the grid, written as it is read (the stylesheet makes it capitals), and there is no comment row", () => {
+    const html = grid("short", "Featured Short Form");
+    const id = /<h2 id="([^"]+)" class="work-fh">Featured Short Form<\/h2>/.exec(html)?.[1];
+    expect(id).toBeDefined();
+    expect(html).toContain(`aria-labelledby="${id}"`);
+    expect(html).not.toContain("work-cm");
+    expect(html).not.toContain("aria-live");
+    expect(html).not.toContain("1 of 1");
+    expect(html).not.toContain("work-mark");
+  });
+
+  it("has a rule under the heading and a closing rule, and one more above the button where there is one (the page's own rule is above the first heading)", () => {
+    const rules = (html: string) => html.match(/class="work-rule"/g)?.length ?? 0;
+    expect(rules(grid("long", "Featured Long Form"))).toBe(2);
+    expect(rules(grid("long", "Featured Long Form", [video({ id: "b" })]))).toBe(3);
+  });
+});
+
+describe("the headings in the stylesheet", () => {
+  const css = readFileSync(new URL("./work.css", import.meta.url), "utf8");
+
+  it("sets a heading in capitals at 28px, and on a phone lets the size follow the room so that FEATURED SHORT FORM stays on one line", () => {
+    expect(css).toMatch(/\.work-fh \{\s*font: 800 28px \/ 1 Doto, monospace;\s*text-transform: uppercase;/);
+    const phone = /@media \(max-width: 759\.98px\) \{[^@]*?\.work-fh \{\s*font-size: min\(28px, calc\(\(100vw - 68px\) \/ 11\.5\)\);/.exec(css);
+    expect(phone).not.toBeNull();
+  });
+
+  it("no longer has a comment row's rule", () => {
+    expect(css).not.toContain(".work-cm {");
   });
 });
 

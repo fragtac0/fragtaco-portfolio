@@ -18,6 +18,18 @@ describe("the brain section's rules", () => {
     for (const f of code) expect(stripComments(read(f)), f).not.toMatch(/webgl|getContext\("webgl|THREE|three/i);
   });
 
+  it("sets each fact in a tinted glass box: padding, a radius, a tint of its own on each of the four nodes, no blur behind and no movement", () => {
+    const rule = css.match(/\.home-brain \.fact \{([^}]*)\}/)![1];
+    expect(rule).toMatch(/padding:\s*\d+px \d+px \d+px \d+px;/);
+    expect(rule).toMatch(/border-radius:\s*\d+px;/);
+    expect(rule).toMatch(/--tint:\s*var\(--ink-rgb\);/);
+    expect(rule).not.toMatch(/backdrop-filter|filter:|animation|transition/);
+    for (const id of ["rank", "chess", "cat", "team"]) {
+      expect(css, id).toMatch(new RegExp(`\\.home-brain \\.n-${id} \\.fact \\{\\s*--tint:`));
+    }
+    expect(css).not.toMatch(/\.fact:hover/);
+  });
+
   it("moves only transform, opacity and colours in a transition", () => {
     const transitions = [...css.matchAll(/transition:([^;]+);/g)].map((m) => m[1]);
     expect(transitions.length).toBeGreaterThan(0);
