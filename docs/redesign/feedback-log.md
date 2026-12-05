@@ -1974,3 +1974,12 @@ Read from his list, not said in so many words: "Creator" is gone because it is n
 
 
 He then wrote: "merge directly don't preview". So it was merged to main without being looked at in a browser first. The tests, typecheck and lint pass.
+
+## A paragraph out of the About card (5 December 2026)
+
+His words, sent while the designations were being merged: "It started with gaming montages. Syncing frags to beat drops taught me the one lesson that still runs my whole practice: the edit is felt before it is seen. If the cut lands a frame late, everyone notices and nobody can tell you why. / Remove this from about as well".
+
+That paragraph is gone from the About card on the home page. The card now has three paragraphs: who he is, his recent work, and what he collects. Nothing else in the card changed.
+
+It was merged to main without a look in a browser, on his word just before ("merge directly don't preview"), read as covering this change too because he sent it "as well" while that merge was running.
+
