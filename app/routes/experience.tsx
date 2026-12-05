@@ -4,6 +4,8 @@ import ExperiencePage from "../components/experience/experience-page";
 import { PHONE_MEDIA, RELIEF_PHONE_SRC, RELIEF_SRC, ROOMY_MEDIA } from "../components/experience/experience-map";
 import SiteNav from "../components/site-nav";
 import { getExperiencePageContent } from "../content/loaders.server";
+import { pageMeta } from "../lib/page-meta";
+import { PAGES } from "../lib/site";
 
 // The toned picture is the map's first paint, so it is asked for from the HTML (and, through Remix's prefetch, when the work page's
 // "My experience" link is hovered): the smaller one on a phone, the other elsewhere (the same media query as the picture's own `<source>`). The height
@@ -13,9 +15,7 @@ export const links: LinksFunction = () => [
   { rel: "preload", as: "image", href: RELIEF_SRC, type: "image/webp", media: ROOMY_MEDIA },
 ];
 
-export const meta: MetaFunction = () => [
-  { title: "My experience - FragTaco" },
-];
+export const meta: MetaFunction = () => pageMeta(PAGES.experience);
 
 // The page's own response carries the loader's cache header too (Remix does not pass it on by itself).
 export const headers: HeadersFunction = ({ loaderHeaders }) => ({

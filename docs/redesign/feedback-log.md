@@ -1912,3 +1912,46 @@ His words: "also changed the home page subtext  to / Editor - Creative - Design 
 The line under his name on the home page now reads "Editor - Creative - Design". It was "Creative Editor - Side Quests Maxxer". Nothing else changed: the About card still says "Creative Editor, Mumbai." because he asked only for the line under the name.
 
 He gave the word to merge this branch to main after the change.
+
+## A real domain, and being found in search (5 December 2026)
+
+### The domain
+
+His words: "I want to buy domain and chage the vercel link to a dproper domain / What are the steps I shoudl follow". Then, with Namecheap's offer of a paid SSL certificate pasted in: "so i need to buy this". Then: "i am buying it from namecheap".
+
+He was given the steps: buy the name, add it to the project in Vercel, copy the two DNS records Vercel shows into Namecheap, wait for it to verify, then redirect the old address. The paid SSL certificate is not needed, because Vercel issues the certificate itself for free. Nothing was bought or changed by me. The domain is his to buy, and the name was not known when this was written.
+
+### Search
+
+His words: "we also need to improve metadata and seo of the website so that when people search fragtaco video editor my name it shows up".
+
+What was found on the live site: the title was "FragTaco - Aditya Bhoir"; no page had a description (one was written long ago, but each page's own title replaced it); a pasted link showed no picture or text; there was no robots file, no sitemap, and nothing telling a search engine which address is the real one or who the site is about.
+
+He was asked three things.
+
+- The title in search results. He picked the first option, "Aditya Bhoir (FragTaco) - Video Editor, Mumbai", and wrote: "first one but make it cretive strategistfirst one but make it". So the title is "Aditya Bhoir (FragTaco) - Creative Strategist, Mumbai".
+- The description under it. He picked "Editor and strategist": "Aditya Bhoir, known online as FragTaco, is a video editor and creative strategist from Mumbai. See his work for YouTube creators and brands, his experience, and how to reach him."
+- The picture a pasted link shows. He picked "Home page look": the logo over The School of Athens.
+
+While it was being built he added: "remove the boxes on the side in the final image (for pasting links) / just the image and the center text boxes".
+
+### What was built
+
+- Every page now has its own title and description. Home has the two above. The work page: "Work - Aditya Bhoir (FragTaco)" and "Videos, shorts and brand work by Aditya Bhoir (FragTaco), video editor and creative strategist from Mumbai." The experience page: "My experience - Aditya Bhoir (FragTaco)" and "How Aditya Bhoir (FragTaco) went from engineering student to video editor, producer and freelance creative editor, told as a climb up Olympus Mons on Mars." The words for the work and experience pages are mine, not his.
+- "Video editor" is not in the home title, by his choice. It is in all three descriptions and in the facts given to search engines, so that a search for it can still find him.
+- A pasted link now shows a picture, a title and a description on WhatsApp, X, LinkedIn and the like. The picture is the home page as it opens, 1200 by 630: only the painting, his name, the logo and the line under it. The side tabs, the dock, the "My Interests" cue and the painting's caption are left out, as he asked.
+- The home page tells search engines, in the form they read, that the site is about a person named Aditya Bhoir, also known as FragTaco, a creative strategist and video editor in Mumbai, and that the YouTube, Instagram and X accounts are his.
+- A robots file and a sitemap of the three pages (home, work, experience).
+- Each page names its one real address, so the old and new addresses are not counted as two sites.
+- A page that does not exist asks search engines not to list it.
+- The site's address is written in one place in the code. When his domain is live, that one line changes.
+
+### What was checked
+
+On the dev server: each of the three pages serves its title, description, address and share picture; the home page serves the facts about him; the robots file and the sitemap answer; a missing page asks not to be listed. The share picture was looked at.
+
+Not checked: how Google, WhatsApp or X show it, which can only be seen once it is live; Safari; a real phone.
+
+### What is his to do after it is live
+
+Google does not list a site at once. Adding the site to Google Search Console and sending it the sitemap is the quickest way, and needs his Google account. Putting the site's link in his YouTube, Instagram and X bios also helps, since those accounts already come up for "fragtaco".

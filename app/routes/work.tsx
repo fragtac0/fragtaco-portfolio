@@ -4,11 +4,11 @@ import SiteNav from "../components/site-nav";
 import WorkLoader from "../components/work/work-loader";
 import WorkPage from "../components/work/work-page";
 import { getWorkPageContent } from "../content/loaders.server";
+import { pageMeta } from "../lib/page-meta";
+import { PAGES } from "../lib/site";
 import { legacyViewTarget } from "../utils/nav";
 
-export const meta: MetaFunction = () => [
-  { title: "Work - FragTaco" },
-];
+export const meta: MetaFunction = () => pageMeta(PAGES.work);
 
 export const headers: HeadersFunction = ({ loaderHeaders }) => ({
   "Cache-Control": loaderHeaders.get("Cache-Control") ?? "private, no-cache",

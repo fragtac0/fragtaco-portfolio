@@ -5,6 +5,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  isRouteErrorResponse,
   useLocation,
   useNavigate,
   useRouteError,
@@ -18,6 +19,7 @@ import { preloadImage } from "./components/home/hero/painting-cycle";
 import { recallPainting } from "./components/home/hero/painting-memory";
 import { introScriptFor, keepIntroScript } from "./lib/intro-session";
 import { useNonce } from "./lib/nonce";
+import { FALLBACK, SITE } from "./lib/site";
 import { watchPresses } from "./lib/change-press";
 import { watchHistory } from "./lib/history-change";
 import { warmHomeInBrowser } from "./lib/home-data";
@@ -41,14 +43,12 @@ export const links: LinksFunction = () => [
   { rel: "stylesheet", href: pageTransitionHref },
 ];
 
-export const meta: MetaFunction = () => [
-  { title: "FragTaco - Aditya Bhoir" },
-  {
-    name: "description",
-    content:
-      "Portfolio of Aditya Bhoir (FragTaco), a video editor and content head from Mumbai, working remote, with 6+ years on the timeline.",
-  },
-];
+// Every page returns its own full `meta` (a Remix v2 child route's meta replaces this one: lib/page-meta.ts), so this one is what a page with none
+// gets, and what an error page gets. An error page (an unknown address, a failed request) is not for search: noindex, no canonical.
+export const meta: MetaFunction = ({ error }) =>
+  error
+    ? [{ title: `${isRouteErrorResponse(error) && error.status === 404 ? "Page not found" : "Something went wrong"} - ${SITE.name}` }, { name: "robots", content: "noindex" }]
+    : [{ title: FALLBACK.title }, { name: "description", content: FALLBACK.description }];
 
 export function Layout({ children }: PropsWithChildren) {
   // The loader lock (`intro` on <html>) is only ever removed by the page's own loader script (the hero on "/", the work loader on "/work"), so the

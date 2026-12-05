@@ -10,14 +10,19 @@ import { useEffect } from "react";
 import { getHomePageContent } from "../content/loaders.server";
 import HomePage from "../components/home/home-page";
 import { homeCache, type HomeData } from "../lib/home-data";
+import { pageMeta } from "../lib/page-meta";
 import { isHashOnlyMove } from "../lib/revalidate";
+import { PAGES } from "../lib/site";
+import { homeStructuredData } from "../lib/structured-data";
 
 // The HTML carries the server's painting pick and its preload, so a shared cache must not reuse it;
 // `no-cache` (not `no-store`) keeps the back/forward cache.
 export const headers: HeadersFunction = () => ({ "Cache-Control": "private, no-cache" });
 
-export const meta: MetaFunction = () => [
-  { title: "FragTaco - Aditya Bhoir" },
+// The home page's tags, and its structured data (a Person and the WebSite, lib/structured-data.ts). The social links come from the loader's data.
+export const meta: MetaFunction<typeof loader> = ({ data }) => [
+  ...pageMeta(PAGES.home),
+  { "script:ld+json": homeStructuredData(data?.socialLinks) },
 ];
 
 // Hash-only history moves (the reading / watching layer's /#reading and /#watching) must not
