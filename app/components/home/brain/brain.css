@@ -173,8 +173,11 @@ html.intro .home-brain {
   top: calc(86% + 12px);
 }
 
-/* the two boxes, in two columns: the title, the count and the pill as one group centred at the left, a flat picture at the right */
+/* the two boxes, in two columns: the title, the count and the pill as one group centred at the left, a flat picture at the right.
+   They are the same tinted glass as the four facts (below): a bright top edge, a hairline in the tint, the tint pooled at the left behind the words and a
+   soft shadow in the tint. The ground stays --surface-1 and the pool ends before the picture, so the wall's fades into --surface-1 still meet the box. */
 .home-brain .box {
+  --tint: var(--ink-rgb);
   display: flex;
   align-items: stretch;
   gap: 12px;
@@ -185,9 +188,14 @@ html.intro .home-brain {
   min-width: 0;
   padding: 16px;
   overflow: hidden;
-  border-radius: 14px;
-  background: var(--surface-1);
-  border: 1px solid var(--line);
+  border-radius: 18px;
+  background:
+    radial-gradient(220px 190px at 0% 50%, rgb(var(--tint) / 0.22), transparent 70%),
+    var(--surface-1);
+  border: 1px solid rgb(var(--tint) / 0.22);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--ink-rgb) / 0.24),
+    0 18px 34px -18px rgb(var(--tint) / 0.35);
   color: var(--cream);
   text-align: left;
   font: inherit;
@@ -195,6 +203,12 @@ html.intro .home-brain {
   transition:
     border-color 150ms var(--ease-panel),
     transform 150ms var(--ease-panel);
+}
+.home-brain .n-read .box {
+  --tint: 226 178 96; /* lamp light on paper */
+}
+.home-brain .n-watch .box {
+  --tint: 236 72 60; /* the play button's red */
 }
 @media (hover: hover) {
   .home-brain .box:hover {

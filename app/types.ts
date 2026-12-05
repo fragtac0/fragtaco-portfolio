@@ -49,6 +49,7 @@ export interface SiteCreditsPerson {
 export interface SiteCredits {
   people: SiteCreditsPerson[];
   facts: SiteCreditsFact[];
+  thanks?: string;
 }
 
 export interface SiteBrainFact {

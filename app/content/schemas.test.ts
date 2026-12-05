@@ -73,11 +73,14 @@ describe("home.json", () => {
     expect(() => HomeContentSchema.parse(raw)).not.toThrow();
   });
 
-  it("carries the new hero roles and three intro paragraphs, without the one about gaming montages", () => {
+  it("carries the new hero roles and two intro paragraphs: who he is, then his last role and his freelance practice", () => {
     const home = HomeContentSchema.parse(raw);
     expect(home.hero.roles).toBe("Editor - Creative - Design");
-    expect(home.about.paragraphs).toHaveLength(3);
-    expect(home.about.paragraphs.join(" ")).not.toContain("gaming montages");
+    expect(home.about.paragraphs).toHaveLength(2);
+    expect(home.about.paragraphs[1]).toBe(
+      "Most recently, I led content strategy end-to-end for Bharat in Germany (editing, packaging, and publishing cadence across YouTube and Instagram). In December 2025 I left that full-time role to start my own freelance practice, working with agencies, brands and YouTube channels on everything from long-form documentaries to short-form videos, podcasts and more.",
+    );
+    expect(home.about.paragraphs.join(" ")).not.toMatch(/gaming montages|collecting references/);
   });
 
   it("contains no em dash anywhere", () => {
@@ -91,6 +94,14 @@ describe("home.json", () => {
     expect(home.brain.cat.title).toBe("Cat dad");
     expect(home.brain.cat.image).toBeUndefined();
     expect(home.brain.team).toEqual({ title: "Team Papaya", note: "Whatever it takes", image: "/brain/mclaren-mark.webp" });
+  });
+
+  it("ends the credits on a line of thanks, which the card may also do without", () => {
+    const { credits } = HomeContentSchema.parse(raw);
+    expect(credits.thanks).toBe("Special thanks to my girlfriend, Yashashvi, for being the best and for supporting everything I do.");
+    const { thanks: _omitted, ...without } = credits;
+    expect(CreditsSchema.safeParse(without).success).toBe(true);
+    expect(CreditsSchema.safeParse({ ...without, thanks: "" }).success).toBe(false);
   });
 
   it("adds the Chess.com and McLaren notice after the Trademarks line", () => {

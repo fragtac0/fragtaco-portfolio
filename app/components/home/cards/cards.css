@@ -40,7 +40,8 @@ html.cards-open {
   z-index: var(--z-cards);
   display: flex;
   height: min(var(--card-h), calc(100dvh - 2 * var(--dock-clear) + 24px));
-  border-radius: 28px;
+  --card-radius: 28px; /* the tab's outer corners take it too (card-tab.css), so its focus ring bends with the card */
+  border-radius: var(--card-radius);
   overflow: hidden;
   background: linear-gradient(165deg, var(--surface-1) 0%, var(--ground) 72%);
   /* at rest only the tab shows: a light edge, a drop shadow and the glow (spec 6); the open card's own is below */
@@ -198,7 +199,8 @@ html.cards-open {
 /* the credits card: each person is a compact entry (photo, name, role, paragraph, links), a hairline between them, and the
    facts last in smaller, dimmer type */
 .home-hero .cr-person + .cr-person,
-.home-hero .cr-facts {
+.home-hero .cr-facts,
+.home-hero .cr-thanks {
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
@@ -289,6 +291,13 @@ html.cards-open {
 .home-hero .cr-facts dd {
   margin: 0;
   color: var(--ink-3);
+}
+/* the closing thanks: under its own hairline (above), in the people's paragraph type, since it is about a person and not a notice */
+.home-hero .cr-thanks {
+  margin-bottom: 0;
+  font-size: var(--t-meta);
+  line-height: 1.55;
+  color: var(--ink-1);
 }
 
 /* reduced motion: a card opens in place with a fade (home-fade in tokens.css) and closes with one: it holds its open pose

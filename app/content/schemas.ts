@@ -55,6 +55,8 @@ export const CreditsPersonSchema = z.object({
 export const CreditsSchema = z.object({
   people: z.array(CreditsPersonSchema).min(1).max(4),
   facts: z.array(CreditsFactSchema).min(1),
+  /** A closing line of thanks under the facts, with a hairline above it. Optional: without it the card ends on the facts. */
+  thanks: z.string().min(1).optional(),
 });
 
 /** One of the four facts on the brain (rank, chess, cat, team): a title, a note under it and, once there is one, the picture shown at its left (a stand-in is drawn without it). */

@@ -1983,3 +1983,49 @@ That paragraph is gone from the About card on the home page. The card now has th
 
 It was merged to main without a look in a browser, on his word just before ("merge directly don't preview"), read as covering this change too because he sent it "as well" while that merge was running.
 
+## A run of small changes to the home page (5 December 2026)
+
+He sent these one after another while the earlier ones were being built, and asked for one merge at the end: "do all this and then finally merge for the main website", and later "merge to main after all these changes and after that clean up vercel's backend to make sure storage is optimised".
+
+### The About text
+
+His words: "Most recently, I led content strategy end-to-end for Bharat in Germany (editing, packaging, and publishing cadence across YouTube and Instagram) while running a freelance practice on the side: brand films, music videos, and motion graphics packages built from scratch. / When I'm not on the timeline, I'm collecting references: title sequences, anime openings, Renaissance paintings with better composition than most modern posters. / this too / replace with / Most recently, I led content strategy end-to-end for Bharat in Germany (editing, packaging, and publishing cadence across YouTube and Instagram). I left the full-time role in December 2025 to start my freelance practice for agencies, brands, YouTube channels ranging from Long Form documentaries to Short Form videos, podcasts and much more / Improve the wording on this to amke sure it ssounds proper".
+
+Read as: both paragraphs go, and his new one takes their place. The About card now has two paragraphs. The second reads: "Most recently, I led content strategy end-to-end for Bharat in Germany (editing, packaging, and publishing cadence across YouTube and Instagram). In December 2025 I left that full-time role to start my own freelance practice, working with agencies, brands and YouTube channels on everything from long-form documentaries to short-form videos, podcasts and more." The wording of the second sentence is mine, from his.
+
+### The tabs' highlight
+
+His words, with a picture of a tab's corner: "the highlight on about and credits is clipping fix that as well". Then: "also the highlights on adbout it doesn't show up until you click on it and save that info. The highlights show up as soon as the mouse is hovering on it and if it has been clicked on."
+
+The cream ring on the About and Credits tabs was a square, cut off by the card's round corners. It now bends with them. It also used to appear only once a tab had been pressed. It now shows as soon as the pointer is over a tab, stays while that tab's card is open, and still shows for the keyboard.
+
+### The push-out on hover
+
+His words, with a picture: "the boxes push out with an orange boxbut the pushed out section should be dark like the actual box when it opens up", then "both boxes".
+
+When the pointer is over a tab the card comes out a little. The strip that showed beside the tab was painted orange, so the tab seemed to grow wider. That orange band is removed on both tabs: the strip is now the card's own dark body, the same as when the card opens.
+
+### A thank you in the credits
+
+His words: "also add a divider at the bottom of credits / Special thanks to my girlfriend Yashashvi for being the best girlfriend and incredibly supportive of everything that I do. / Improve the wording".
+
+The Credits card now ends with a thin line and, under it: "Special thanks to my girlfriend, Yashashvi, for being the best and for supporting everything I do." The wording is mine, from his.
+
+### The two boxes on the brain
+
+His words: "give the book shelf and youtibe wall a tint as well to match all other boxes / consistent design on that brain section".
+
+The reading box and the watching box are now the same tinted glass as the four facts: the same corners, a bright top edge, a thin line and a soft shadow in the tint, with the tint gathered at the left behind the words. The colours are my pick, not his: a warm amber for reading and red for watching.
+
+### The Creation of Adam
+
+His words, with the painting: "also fix the creation of adam with this website and adjust the pos and scale so that the hands are in the center".
+
+Read as: make this painting sit properly on the home page, with the two hands in the middle. The stored picture was trimmed so the point where the fingers almost meet is its exact centre, and it is shown centred. A quarter of the width at the right and a little at the bottom are gone from the file; on a wide screen those parts were mostly off screen once the hands are centred. The fingers now meet behind the logo, at the join between its two halves. The picture he attached was not put in: it is the same painting as the stored one, which is larger.
+
+### What was checked
+
+In a headless Chrome on the dev server: the ring on both tabs at rest, under the pointer, with the card open and after it closes; the dark strip on hover; the Credits card open and scrolled to the new line; the About card open; the brain at 1440 by 900 (still exactly one screen), 950 by 700 and 390 wide; the Creation of Adam at 1440 by 900, 1920 by 1080 and 390 wide.
+
+Not checked: Safari and a real phone.
+

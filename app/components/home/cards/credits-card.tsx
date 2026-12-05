@@ -94,6 +94,7 @@ export default function CreditsCard({ credits, cardRef, mode, hot }: CreditsCard
             </div>
           ))}
         </dl>
+        {credits.thanks ? <p className="cr-thanks">{credits.thanks}</p> : null}
       </div>
     </aside>
   );

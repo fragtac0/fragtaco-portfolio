@@ -1,5 +1,5 @@
-/* the About and Credits tabs: the rail of each card (spec 6). The hover nudge's strip, the label that undoes the card's
-   scale, and the reduced-motion close; imported after cards.css and before cards-responsive.css. */
+/* the About and Credits tabs: the rail of each card (spec 6). The tab, its highlight and the label that undoes the card's
+   scale; imported after cards.css and before cards-responsive.css. */
 .home-hero .rail {
   position: relative;
   flex: 0 0 var(--rail);
@@ -14,44 +14,35 @@
   color: inherit;
   background: var(--tab-gradient);
   border-right: 1px solid var(--tab-edge);
+  /* the tab's outer corners are the card's (the right card's tab is at its left). The card clips them anyway: this is for the focus ring, which
+     follows its element's own corners and was a square cut off by the card's round ones */
+  border-radius: var(--card-radius) 0 0 var(--card-radius);
 }
-.home-hero .rail::before {
-  /* the hover nudge pulls the card 14 px further in, which would show a strip of its dark body beside the tab: the tab's
-     gradient carries on over that strip while the card is at rest (32 px is more than 14 / 0.5). It goes the moment the card opens
-     and comes back only when the slide closing it is over, so it is never a wider tab on a moving card. */
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 100%;
-  width: 32px;
-  background: var(--tab-gradient);
-  pointer-events: none;
-  transition: opacity 0s var(--panel-ms);
-}
-.home-hero .card.left .rail::before {
-  left: auto;
-  right: 100%;
-}
-.home-hero .card.open .rail::before,
-.home-hero .card[data-dragging] .rail::before {
-  /* also gone while a finger drags the card, so no band pops beside the tab on a drag open; if the drag is let go and the
-     card springs back home, the band returns after the slide's delay above */
-  opacity: 0;
-  transition: none;
-}
+/* (The hover nudge pulls the card 14 px further in. The strip that shows beside the tab then is the card's own dark body, the same ground the card has
+   when it opens: until 5 December 2026 an orange band was drawn over it, so the tab seemed to grow wider.) */
 .home-hero .card.left .rail {
   border-right: 0;
   border-left: 1px solid var(--tab-edge);
+  border-radius: 0 var(--card-radius) var(--card-radius) 0;
 }
-.home-hero .rail:focus-visible {
-  outline: 2px solid var(--cream);
-  outline-offset: -4px; /* inset, so the card's overflow does not clip it */
-}
-/* (the pills and links keep their 1 px outline: it is their border) */
+/* a press with the mouse leaves the browser's own focus outline off (the rules below add the ring where it belongs, and come after this one so they win) */
 .home-hero .rail:focus:not(:focus-visible) {
   outline: none;
 }
+/* The tab's highlight, a cream ring: there under the pointer, while its card is open (it has been pressed), and on keyboard focus. Before, it came
+   only with focus, so with a mouse it showed up after a press and not before one. Each selector is as specific as the rule above, and later. */
+.home-hero .card .rail:focus-visible,
+.home-hero .card.open .rail {
+  outline: 2px solid var(--cream);
+  outline-offset: -4px; /* inset, so the card's overflow does not clip it; its outer corners bend with the tab's (above) */
+}
+@media (hover: hover) {
+  .home-hero .card .rail:hover {
+    outline: 2px solid var(--cream);
+    outline-offset: -4px;
+  }
+}
+/* (the pills and links keep their 1 px outline: it is their border) */
 /* the label undoes the card's scale, so it reads 13 px at rest (0.56 on desktop, 0.5 on phones) and
    at 1 when the card is open */
 .home-hero .rail span {
@@ -71,15 +62,4 @@
 }
 .home-hero .card[data-dragging] .rail span {
   transition: none;
-}
-
-/* reduced motion: a card closes by fading where it stands (cards.css), so the strip has no slide to wait for */
-@media (prefers-reduced-motion: reduce) {
-  /* no delay on the strip: nothing slides, so it need not wait for a slide to end (it stays hidden while the card is held) */
-  .home-hero .rail::before {
-    transition-delay: 0s;
-  }
-  .home-hero .card[data-slide]:not(.open) .rail::before {
-    opacity: 0;
-  }
 }
