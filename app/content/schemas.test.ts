@@ -73,10 +73,11 @@ describe("home.json", () => {
     expect(() => HomeContentSchema.parse(raw)).not.toThrow();
   });
 
-  it("carries the new hero roles and four intro paragraphs", () => {
+  it("carries the new hero roles and three intro paragraphs, without the one about gaming montages", () => {
     const home = HomeContentSchema.parse(raw);
     expect(home.hero.roles).toBe("Editor - Creative - Design");
-    expect(home.about.paragraphs).toHaveLength(4);
+    expect(home.about.paragraphs).toHaveLength(3);
+    expect(home.about.paragraphs.join(" ")).not.toContain("gaming montages");
   });
 
   it("contains no em dash anywhere", () => {
