@@ -30,6 +30,18 @@ describe("the brain section's rules", () => {
     expect(css).not.toMatch(/\.fact:hover/);
   });
 
+  it("sets the two boxes in the same tinted glass, each with a tint of its own, on the opaque ground the wall fades into", () => {
+    const rule = css.match(/\.home-brain \.box \{([^}]*)\}/)![1];
+    expect(rule).toMatch(/--tint:\s*var\(--ink-rgb\);/);
+    expect(rule).toMatch(/border-radius:\s*18px;/);
+    expect(css.match(/\.home-brain \.fact \{([^}]*)\}/)![1]).toMatch(/border-radius:\s*18px;/);
+    // the tint is pooled at the left, and the ground under it stays --surface-1: the wall's fades are in that colour
+    expect(rule).toMatch(/background:\s*radial-gradient\(220px 190px at 0% 50%, rgb\(var\(--tint\) \/ 0\.22\), transparent 70%\),\s*var\(--surface-1\);/);
+    expect(rule).toMatch(/border:\s*1px solid rgb\(var\(--tint\) \/ 0\.22\);/);
+    expect(rule).toMatch(/inset 0 1px 0 rgb\(var\(--ink-rgb\) \/ 0\.24\)/);
+    for (const id of ["read", "watch"]) expect(css, id).toMatch(new RegExp(`\\.home-brain \\.n-${id} \\.box \\{\\s*--tint:\\s*\\d+ \\d+ \\d+;`));
+  });
+
   it("moves only transform, opacity and colours in a transition", () => {
     const transitions = [...css.matchAll(/transition:([^;]+);/g)].map((m) => m[1]);
     expect(transitions.length).toBeGreaterThan(0);

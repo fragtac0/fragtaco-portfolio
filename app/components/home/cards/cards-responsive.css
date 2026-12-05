@@ -3,7 +3,7 @@
   .home-hero .card.right,
   .home-hero .card.left {
     width: min(84vw, 360px);
-    border-radius: 22px;
+    --card-radius: 22px;
   }
   .home-hero .card {
     --card-scale: 0.5;
