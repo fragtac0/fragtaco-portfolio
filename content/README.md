@@ -44,6 +44,10 @@ This portfolio uses git-backed content files so routine updates do not require R
 - `facts`: each `{ id, text, source }`. Sources are https addresses of the USGS Gazetteer of Planetary Nomenclature or NASA. Nothing is written from memory.
 - No em or en dash in any string.
 
+## Search and link previews
+
+The titles and descriptions search engines and link previews show are not in `content/`: they are in `app/lib/site.ts`, together with the site's address. That is the one place the address is written, so moving the site to a new domain means changing that one line (`origin`) and then submitting `/sitemap.xml` again in Google Search Console. The site's structured data takes its YouTube, Instagram and X links from `content/site/social-links.json` (the entries labelled `YouTube`, `Instagram` and `X`; `Mail` is never included, so no email address is published in the page's metadata). The share picture is `public/share.jpg`.
+
 ## Publishing and sorting
 
 - Navigation items render only when `visible: true`.

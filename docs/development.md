@@ -24,6 +24,7 @@ Every route is in `app/routes/`.
 | `/work?view=long`, `short`, `clients` | Permanent redirects (301) to `/work` (round 5 links). |
 | `/experience` | My experience, the Mars map. |
 | `/timeline` | A permanent redirect (301) to `/experience`. |
+| `/robots.txt`, `/sitemap.xml` | Plain files made from the one address setting (see "Search and link previews"). Cached in public for an hour. |
 | `POST /api/page-view` | Counts a page view in Upstash Redis. Refuses a request that another site's browser makes (403). Other methods answer 405. |
 | `POST /api/csp-report` | Takes content policy reports from the browser. Keeps nothing: one line per report goes to the server log with the query and fragment of every address cut off, and the answer is 204. |
 | any other path | A 404 page. |
@@ -98,6 +99,16 @@ The brain on the home page is a video made once, so the browser computes nothing
 The version is in the file names, because these files are cached for a day and may be served stale for a week. After regenerating the loop, raise `BRAIN_VERSION` in `app/components/home/brain/brain-files.ts` and delete the old files; a test checks that the three files exist. The page loads the video only when the brain begins to show on screen, and plays it only while it is on screen, the tab is visible, no layer covers the page and no page change runs (`video-rule.ts`).
 
 Riot Games' trademark notice for the badge is a row ("Trademarks") of the credits card on the home page, written in `content/site/home.json`, and is repeated in [docs/redesign/credits.md](redesign/credits.md).
+
+## Search and link previews
+
+Every page carries its own metadata: a title, a description, a canonical link, Open Graph and Twitter tags, and the share picture (`public/share.jpg`, 1200 by 630). Every page also carries structured data (a `Person` and the `WebSite`, as JSON-LD, tied by their ids). An error page is marked `noindex`, has no canonical link and no structured data. `/sitemap.xml` lists the three real pages (`/`, `/work`, `/experience`), with the redirects left out, and `/robots.txt` allows everything but `/api/` and names the sitemap.
+
+- **The one setting.** `app/lib/site.ts` holds the site's address (`origin`), its names and the words of each page. Nothing else under `app/` or `content/` writes the address, and a test (`app/lib/site.test.ts`) fails if it appears in a second file. It is a TypeScript module and not a JSON file because a route's `meta` also runs in the browser, which cannot read a file from disk.
+- **The helper.** `app/lib/page-meta.ts` builds the full set of tags from `{ title, description, path }`. A Remix v2 route's `meta` replaces its parent's, so each route (`_index.tsx`, `work.tsx`, `experience.tsx`) returns the whole set; `root.tsx` keeps a small fallback for a page with none and the `noindex` for errors. A new page needs a line in `PAGES` in `site.ts`, a `meta` that calls the helper, and (if it is a real page) a line in `SITEMAP_PATHS` in `app/lib/seo-files.ts`.
+- **The structured data** (`app/lib/structured-data.ts`) is rendered by the Layout in `root.tsx`, once, with the response's nonce, and not through a route's `meta`: React makes a `meta` script again in the browser on every return to its page, through `innerHTML` and with no nonce, which the content policy's Trusted Types rule reports and the release proof's nonce check refuses. Its profile links are read from `content/site/social-links.json`.
+- **Moving to a new domain.** In the code, change `origin` in `app/lib/site.ts` and nothing else. The docs that write the address (`README.md`, this file, `scripts/audit/README.md`) are changed by hand. Then deploy, add the new address to Google Search Console and submit `/sitemap.xml` there again. The canonical links, the Open Graph addresses, the structured data, the robots file and the sitemap all follow.
+- **The share picture** is a capture of the home page as it opens (the painting, the logo, the name and the roles line, with the dock, the side tabs and the caption hidden), made with `scripts/audit/cdp.mjs`. Make it again if the home page's opening look changes. `vercel.json` keeps it for a day like the other pictures and sets no `Cross-Origin-Resource-Policy` on it (the folders for the site's own pictures have one), so a preview that loads the picture straight into another site's page in the browser is not refused. A crawler fetches it from its own server and does not read that header.
 
 ## Release and deploy
 

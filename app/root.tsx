@@ -5,6 +5,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  isRouteErrorResponse,
   useLocation,
   useNavigate,
   useRouteError,
@@ -18,6 +19,8 @@ import { preloadImage } from "./components/home/hero/painting-cycle";
 import { recallPainting } from "./components/home/hero/painting-memory";
 import { introScriptFor, keepIntroScript } from "./lib/intro-session";
 import { useNonce } from "./lib/nonce";
+import { FALLBACK, SITE } from "./lib/site";
+import { structuredDataText } from "./lib/structured-data";
 import { watchPresses } from "./lib/change-press";
 import { watchHistory } from "./lib/history-change";
 import { warmHomeInBrowser } from "./lib/home-data";
@@ -26,6 +29,7 @@ import pageTransitionHref from "./components/page-transition.css?url";
 import { FONT_PRELOADS, INTERFACE_FONT_SHEETS } from "./styles/fonts";
 import appStylesHref from "./styles/tailwind.css?url";
 import tokensHref from "./styles/tokens.css?url";
+import socialLinks from "../content/site/social-links.json";
 import type { loader as homeLoader } from "./routes/_index";
 
 export const links: LinksFunction = () => [
@@ -41,14 +45,17 @@ export const links: LinksFunction = () => [
   { rel: "stylesheet", href: pageTransitionHref },
 ];
 
-export const meta: MetaFunction = () => [
-  { title: "FragTaco - Aditya Bhoir" },
-  {
-    name: "description",
-    content:
-      "Portfolio of Aditya Bhoir (FragTaco), a video editor and content head from Mumbai, working remote, with 6+ years on the timeline.",
-  },
-];
+// Every page returns its own full `meta` (a Remix v2 child route's meta replaces this one: lib/page-meta.ts), so this one is what a page with none
+// gets, and what an error page gets. An error page (an unknown address, a failed request) is not for search: noindex, no canonical.
+/**
+ * Who the site is about, for search engines (lib/structured-data.ts): made once, from the content file, so the server and the browser hold the same text.
+ */
+const STRUCTURED_DATA = structuredDataText(socialLinks);
+
+export const meta: MetaFunction = ({ error }) =>
+  error
+    ? [{ title: `${isRouteErrorResponse(error) && error.status === 404 ? "Page not found" : "Something went wrong"} - ${SITE.name}` }, { name: "robots", content: "noindex" }]
+    : [{ title: FALLBACK.title }, { name: "description", content: FALLBACK.description }];
 
 export function Layout({ children }: PropsWithChildren) {
   // The loader lock (`intro` on <html>) is only ever removed by the page's own loader script (the hero on "/", the work loader on "/work"), so the
@@ -86,6 +93,11 @@ export function Layout({ children }: PropsWithChildren) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
+        {/* The structured data, on every page and never on an error page. It is a data block (the browser never runs it), but it sits here and not in a
+            route's `meta` for two reasons: here it carries the response's nonce, as every script of the document must, and it is rendered once and
+            adopted at hydration, where a `meta` script is made again in the browser on every return to its page (React makes a script through innerHTML,
+            which Trusted Types reports). An error page makes the Layout again in the browser, so it gets none. */}
+        {failed ? null : <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />}
         {preload ? <link {...preload} /> : null}
         <Links />
         <SpineFonts />
