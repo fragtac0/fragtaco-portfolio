@@ -1964,3 +1964,13 @@ One Opus review. It found one thing that mattered: the facts about him were firs
 
 Not checked: the security rules are only sent by the live site, so the stamp was checked on the dev server and in the tests, not under the live rules before the merge.
 
+## The designations on the work page (5 December 2026)
+
+His words: "on the work page designations / Video Editor / Video grapher / Graphic Designer / Motion graphics designer / Social media manager / social should be last".
+
+The line "I am a ..." at the top of the work page now goes through five words in this order: Video Editor, Videographer, Graphic Designer, Motion Graphics Designer, Social Media Manager. It was six: Video Editor, Social Media Manager, Graphics Designer, Videographer, Motion Graphic Designer, Creator.
+
+Read from his list, not said in so many words: "Creator" is gone because it is not in his list; "Video grapher" is written as the one word "Videographer", as it was; the capitals follow the old list.
+
+
+He then wrote: "merge directly don't preview". So it was merged to main without being looked at in a browser first. The tests, typecheck and lint pass.
