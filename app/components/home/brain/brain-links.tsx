@@ -13,7 +13,7 @@ const rectOf = (el: Element): Rect => {
 };
 
 /**
- * The thin lines from the brain to its four items, and the small marker on the brain where each starts (hidden from assistive
+ * The thin lines from the brain to its six items, and the small marker on the brain where each starts (hidden from assistive
  * technology: the items are in the page as plain text and buttons). Measured on the client and measured again whenever the stage, an
  * item or the window changes size and when the fonts arrive; with no measure (the server, no JavaScript) it is empty. The small-screen column draws
  * none: its items carry their own short stem and plus mark (brain.css).

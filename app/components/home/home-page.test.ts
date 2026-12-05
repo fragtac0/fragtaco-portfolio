@@ -15,7 +15,7 @@ vi.mock("@remix-run/react", () => ({
 const { default: HomePage } = await import("./home-page");
 
 describe("HomePage: the brain section in the server's render (also the hydration render, and what a visitor with no JavaScript gets)", () => {
-  it("is whole without the canvas or the lines: the heading, both boxes as buttons with counts and flat pictures, and both facts", async () => {
+  it("is whole without the canvas or the lines: the heading, both boxes as buttons with counts and flat pictures, and the facts", async () => {
     expect(typeof window).toBe("undefined");
     const content = await getHomePageContent(() => 0);
     const html = renderToString(createElement(HomePage, content));
@@ -36,19 +36,23 @@ describe("HomePage: the brain section in the server's render (also the hydration
     expect(html).toContain("mqdefault.jpg");
     expect(html).toMatch(/loading="lazy"/);
     expect(html).toMatch(/referrerpolicy="no-referrer"/i);
-    // the two facts, each with its icon and its text
-    expect(html).toContain(content.home.brain.rank.title);
-    expect(html).toContain(content.home.brain.rank.note);
-    expect(html).toContain(content.home.brain.cat.title);
-    expect(html).toContain(content.home.brain.cat.note);
-    expect(html).toContain(content.home.brain.rank.image);
+    // the four facts, each with its text, and its picture where it has one (the cat's is an outline until its cut-out comes)
+    const { rank, chess, cat, team } = content.home.brain;
+    for (const fact of [rank, chess, cat, team]) {
+      expect(html).toContain(fact.title);
+      expect(html).toContain(fact.note);
+      if (fact.image) expect(html).toContain(`src="${fact.image}"`);
+    }
+    expect(chess.image).toBe("/brain/chess-pawn.webp");
+    expect(team.image).toBe("/brain/mclaren-mark.webp");
   });
 
-  it("reads in a sensible order: the heading, the picture, the two boxes, then the two facts", async () => {
+  it("reads in a sensible order: the heading, the picture, the two boxes, then the four facts (the rank, chess, the cat, the team: the phone's column too)", async () => {
     const content = await getHomePageContent(() => 0);
     const html = renderToString(createElement(HomePage, content));
     const at = (needle: string) => html.indexOf(needle);
-    const order = [at('id="brain-title"'), at('id="blkRead"'), at('id="blkWatch"'), at(content.home.brain.rank.title), at(content.home.brain.cat.title)];
+    const { rank, chess, cat, team } = content.home.brain;
+    const order = [at('id="brain-title"'), at('id="blkRead"'), at('id="blkWatch"'), at(rank.title), at(chess.title), at(cat.title), at(team.title)];
     expect(order.every((n) => n > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     // the brain is a poster and a video that has not started: the wrapper is the picture, the video is hidden from assistive technology

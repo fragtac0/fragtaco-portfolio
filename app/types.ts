@@ -60,7 +60,9 @@ export interface SiteBrainFact {
 
 export interface SiteBrain {
   rank: SiteBrainFact;
+  chess: SiteBrainFact;
   cat: SiteBrainFact;
+  team: SiteBrainFact;
 }
 
 export type BookStyle = "plain" | "band" | "block";

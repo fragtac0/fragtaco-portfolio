@@ -1,17 +1,23 @@
 /**
- * The four branches off the brain, and the thin lines that tie each one to its place on it (the mockup's `layout`). Where a
+ * The six branches off the brain, and the thin lines that tie each one to its place on it (the mockup's `layout`). Where a
  * branch sits in the section is the stylesheet's (`.n-read` and the others); where its line leaves the brain is here, as a share of
  * the brain's box. Pure: every rectangle is handed in, in the section's own pixels.
  */
 
-export type BranchId = "read" | "watch" | "rank" | "cat";
+export type BranchId = "read" | "watch" | "rank" | "chess" | "cat" | "team";
 
-/** Where each branch's line leaves the brain, as shares of the brain's width and height. */
+/**
+ * Where each branch's line leaves the brain, as shares of the brain's width and height. The first four are the mockup's. `chess` and `team` are
+ * the two facts added later: each sits on the brain's drawn shape on the side that faces its item (chess on the upper left of the dome, team on the lower
+ * right, above and clear of the stem that hangs at about 0.57 to 0.64 across). Tune them here.
+ */
 export const BRANCHES: readonly { id: BranchId; fx: number; fy: number }[] = [
   { id: "read", fx: 0.18, fy: 0.42 },
   { id: "watch", fx: 0.8, fy: 0.38 },
   { id: "rank", fx: 0.62, fy: 0.12 },
   { id: "cat", fx: 0.4, fy: 0.71 },
+  { id: "chess", fx: 0.34, fy: 0.14 },
+  { id: "team", fx: 0.68, fy: 0.65 },
 ];
 
 export type Rect = { left: number; top: number; width: number; height: number };

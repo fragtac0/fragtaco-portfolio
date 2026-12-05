@@ -17,8 +17,8 @@ import {
 } from "./box-framing";
 import { bookSize, flatFrame, headGuess, SHELF_GAP } from "./shelf-math";
 
-const HEIGHTS = [8.5, 9, 8, 9, 9.5, 9, 9.3, 7.2, 7.2, 7.8, 10, 9, 11, 8.25];
-const PAGES = [146, 254, 220, 160, 466, 195, 432, 160, 224, 176, 224, 224, 176, 368];
+const HEIGHTS = [9.2, 8.2, 9.2, 7.8, 8.3, 7.8, 8, 8];
+const PAGES = [382, 352, 288, 452, 368, 176, 444, 188];
 const BOOKS = HEIGHTS.map((heightIn, i) => ({ ...bookSize({ heightIn, aspect: 0.66, pages: PAGES[i] }) }));
 const SPAN = BOOKS.reduce((n, b) => n + b.T, 0) + SHELF_GAP * (BOOKS.length - 1);
 const TALLEST = Math.max(...BOOKS.map((b) => b.H));
@@ -227,7 +227,7 @@ describe("projecting a row", () => {
     const { row, books } = rowAt(1440, 900);
     const fr = shelfFraming({ w: 648, h: 300 }, { w: 1440, h: 900 }, row, 0);
     const p = projectRow(row, books, fr, { w: 648, h: 300 });
-    expect(p.books).toHaveLength(14);
+    expect(p.books).toHaveLength(8);
     expect(p.ledge.bottom).toBeLessThanOrEqual(300);
     expect(Math.min(...p.books.map((b) => b.top))).toBeGreaterThanOrEqual(0.06 * 300);
   });

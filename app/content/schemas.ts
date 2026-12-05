@@ -57,7 +57,7 @@ export const CreditsSchema = z.object({
   facts: z.array(CreditsFactSchema).min(1),
 });
 
-/** One of the two facts on the brain: a title, a note under it and, once there is one, the picture shown at its left (a stand-in is drawn without it). */
+/** One of the four facts on the brain (rank, chess, cat, team): a title, a note under it and, once there is one, the picture shown at its left (a stand-in is drawn without it). */
 export const BrainFactSchema = z.object({
   title: z.string().min(1),
   note: z.string().min(1),
@@ -66,7 +66,9 @@ export const BrainFactSchema = z.object({
 
 export const BrainSchema = z.object({
   rank: BrainFactSchema,
+  chess: BrainFactSchema,
   cat: BrainFactSchema,
+  team: BrainFactSchema,
 });
 
 export const HomeContentSchema = z.object({

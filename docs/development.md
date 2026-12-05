@@ -4,7 +4,7 @@ The personal site of Aditya Bhoir (FragTaco), a video editor in Mumbai. It is li
 
 The site has three pages:
 
-- **Home (`/`).** A public-domain painting that changes every 10 seconds under the FragTaco logo, with an About card and a Credits card that slide in from the edges. Under the hero is "Inside my head": a pre-made video loop of a brain drawn in particles, with four branches. Two are boxes, "What I'm reading" and "What I'm watching". Each box shows a flat picture made from his real books or videos and opens the 3D bookshelf or the wall of videos by sliding it up over the page. The other two are facts: his Valorant rank (Ascendant 1, with Riot's badge) and "Cat dad".
+- **Home (`/`).** A public-domain painting that changes every 10 seconds under the FragTaco logo, with an About card and a Credits card that slide in from the edges. Under the hero is "Inside my head": a pre-made video loop of a brain drawn in particles, with six branches. Two are boxes, "What I'm reading" and "What I'm watching". Each box shows a flat picture made from his real books or videos and opens the 3D bookshelf or the wall of videos by sliding it up over the page. The other four are facts, one in each corner: his Valorant rank (Ascendant 1, with Riot's badge, top right), his chess rating ("1000+ Elo" with the Chess.com pawn, top left), "Cat dad" (bottom left) and his McLaren team ("Team Papaya" with the McLaren mark, bottom right). Each fact sits in a tinted glass box.
 - **Work (`/work`).** One scrolling page in a framed column. At the top, the FragTaco logo drawn in cream characters, which shimmer a little while a soft band of light crosses them now and then (on a screen under 1056 px wide a faint copy of the logo with a thin outline sits under them, so the letters stay readable). Under it the line "I am a ..." whose last words decode through six designations, in the orange accent. Then the featured work: a grid of long form videos (the recent work cell first: a silent loop of the owner's work that opens his YouTube video) with each video's channel, title and YouTube view count (no year), and a grid of short form tiles. Each grid has "Show all". A "Worked with" list of fourteen names with links, and under it a "Reach out" block with two buttons, "Book a call" (filled) and "Email me" (outlined), close the page. In the top row, "My experience" is the one solid orange pill, a step larger than the other pills, with a small ">" after its label. Behind everything is an abelian sandpile on a canvas: grains fall where the pointer moves, the piles topple and scroll with the page. The orange accent appears in six small places only: the plus marks where the hairlines cross, the comment markers, the changing designation in the top line, the "My experience" pill, and a long form cell's channel tag on hover and on focus.
 - **My experience (`/experience`).** A map of Olympus Mons on Mars with a trail of nine milestones climbing it, in two states: Overview and My climb. It is reached from a link at the top of the work page, and the dock's work tab stays lit on it.
 
@@ -115,8 +115,8 @@ Everything the pages show comes from files, so most edits need no code.
 
 | What | Where |
 | --- | --- |
-| Name, roles line, the about card, the credits card (the people it thanks, with its Trademarks row) and the brain's two facts | `content/site/home.json` |
-| Books on the shelf (title, author, ISBN, size, colour, optional picture of the spine, note) | `content/site/books.json` |
+| Name, roles line, the about card, the credits card (the people it thanks, with its Trademarks and Other marks rows) and the brain's four facts | `content/site/home.json` |
+| Books on the shelf (title, author, ISBN, size, colour, optional picture of the spine, note); a new book also needs a spine design in `app/components/home/reading/spine-series.ts`, or it gets a plain one | `content/site/books.json` |
 | Videos on the home wall and channel subscriber counts | `content/site/videos.json`, written by `yarn sync:videos` (do not edit by hand) |
 | Hero paintings (title, artist, year, blurred placeholder) | `content/site/hero-paintings.json`; the pictures are in `public/paintings/` |
 | The work page (the six designations, the recent work cell, long and short form videos, the "Worked with" list) | `content/site/work.json`; the long form list and its view counts are written by `yarn sync:work` |
@@ -137,7 +137,7 @@ Invalid content fails when it is loaded and in the tests (`app/content/schemas.t
 
 ### Home facts (`home.json`, `brain`)
 
-`brain` holds two facts, `rank` and `cat`, each `{ title, note, image? }`. `image` is a path under `public/` (for example `/brain/ascendant-1.webp`, which the rank uses). With no `image`, or one that fails to load, the rank shows a two-letter chip and the cat shows an outline of its face. The cat's cut-out has not been delivered.
+`brain` holds four facts, `rank`, `chess`, `cat` and `team`, each `{ title, note, image? }`. `image` is a path under `public/` (for example `/brain/ascendant-1.webp`, which the rank uses; chess uses `/brain/chess-pawn.webp` and team uses `/brain/mclaren-mark.webp`). With no `image`, or one that fails to load, the rank, chess and team facts show a two-letter chip and the cat shows an outline of its face. The cat's cut-out has not been delivered.
 
 ### Videos: `yarn sync:videos`
 

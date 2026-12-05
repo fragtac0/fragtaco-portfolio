@@ -56,8 +56,8 @@ const validVideo = {
 describe("books.json", () => {
   const books = BooksSectionSchema.parse(readSiteJson("books.json"));
 
-  it("holds 14 books", () => {
-    expect(books.items).toHaveLength(14);
+  it("holds 8 books", () => {
+    expect(books.items).toHaveLength(8);
   });
 
   it("has unique ids", () => {
@@ -83,11 +83,21 @@ describe("home.json", () => {
     expect(collectStrings(raw).filter((s) => s.includes("—"))).toEqual([]);
   });
 
-  it("holds the two facts on the brain, the rank with its badge and the cat with none yet", () => {
+  it("holds the four facts on the brain: the rank, the chess pawn and the McLaren mark with their pictures, and the cat with none yet", () => {
     const home = HomeContentSchema.parse(raw);
     expect(home.brain.rank).toEqual({ title: "Ascendant 1", note: "Valorant rank", image: "/brain/ascendant-1.webp" });
+    expect(home.brain.chess).toEqual({ title: "1000+ Elo", note: "Still hanging my queen", image: "/brain/chess-pawn.webp" });
     expect(home.brain.cat.title).toBe("Cat dad");
     expect(home.brain.cat.image).toBeUndefined();
+    expect(home.brain.team).toEqual({ title: "Team Papaya", note: "Whatever it takes", image: "/brain/mclaren-mark.webp" });
+  });
+
+  it("adds the Chess.com and McLaren notice after the Trademarks line", () => {
+    const { facts } = HomeContentSchema.parse(raw).credits;
+    expect(facts.map((f) => f.label)).toEqual(["Paintings", "Trademarks", "Other marks"]);
+    expect(facts[2]?.value).toBe(
+      "The Chess.com pawn and the McLaren speedmark are trademarks of their owners, Chess.com, LLC and McLaren Racing Limited. This site is not affiliated with or endorsed by either.",
+    );
   });
 
   it("carries Riot's notice among the credits", () => {
@@ -120,9 +130,11 @@ describe("home.json", () => {
     }
   });
 
-  it("points the badge at a file that is in public/", () => {
+  it("points the badge, the pawn and the McLaren mark at files that are in public/", () => {
     const home = HomeContentSchema.parse(raw);
-    expect(existsSync(path.join(process.cwd(), "public", home.brain.rank.image ?? "missing"))).toBe(true);
+    for (const fact of [home.brain.rank, home.brain.chess, home.brain.team]) {
+      expect(existsSync(path.join(process.cwd(), "public", fact.image ?? "missing")), fact.title).toBe(true);
+    }
   });
 
   it("does not take a home page without its brain", () => {
@@ -152,9 +164,11 @@ describe("BrainFactSchema", () => {
     }
   });
 
-  it("needs both facts on the brain", () => {
-    expect(BrainSchema.safeParse({ rank: fact, cat: fact }).success).toBe(true);
-    expect(BrainSchema.safeParse({ rank: fact }).success).toBe(false);
+  it("needs all four facts on the brain", () => {
+    expect(BrainSchema.safeParse({ rank: fact, chess: fact, cat: fact, team: fact }).success).toBe(true);
+    expect(BrainSchema.safeParse({ rank: fact, cat: fact }).success).toBe(false);
+    expect(BrainSchema.safeParse({ rank: fact, chess: fact, cat: fact }).success).toBe(false);
+    expect(BrainSchema.safeParse({ rank: fact, cat: fact, team: fact }).success).toBe(false);
   });
 });
 

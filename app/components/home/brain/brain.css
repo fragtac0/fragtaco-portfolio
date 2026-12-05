@@ -1,12 +1,12 @@
 /* =====================================================================
-   INSIDE MY HEAD: a brain drawn in particles with four branches off it (brain-section.tsx)
-   The brain is a pre-made video loop on its poster (brain-video.tsx). The two boxes (the shelf and the wall) are real buttons with flat pictures; the two facts are an icon and text. On a plain ground with
+   INSIDE MY HEAD: a brain drawn in particles with six branches off it (brain-section.tsx)
+   The brain is a pre-made video loop on its poster (brain-video.tsx). The two boxes (the shelf and the wall) are real buttons with flat pictures; the four facts are an icon and text, each in a tinted glass box. On a plain ground with
    a hairline at the top. Transitions are on transform, opacity and colours only; nothing here blurs, blends or masks.
    ===================================================================== */
 .home-brain {
-  /* the brain's width, and the least height of the stage that keeps the cat fact clear of the heading under the brain and of the dock on a short wide
-     screen (stage-fit.ts has the same numbers and the maths: 68 px is the fact's half height, the heading's gap and height and a cushion; 0.39 is half
-     the brain's height over its width; 0.36 is the cat fact's place in the stage less a half) */
+  /* the brain's width, and the least height of the stage that keeps the bottom facts (the cat and the team) clear of the heading under the brain and of the dock on a short wide
+     screen (stage-fit.ts has the same numbers and the maths: 68 px is the fact picture's half height (26 px), the heading's gap and height and a cushion; 0.39 is half
+     the brain's height over its width; 0.36 is the bottom facts' place in the stage (86%) less a half) */
   --brain-w: clamp(380px, 38vw, 560px);
   --stage-min: calc((68px + var(--brain-w) * 0.39) / 0.36);
   position: relative;
@@ -141,7 +141,9 @@ html.intro .home-brain {
   stroke-width: 1;
 }
 
-/* where each branch stands (the lines find them: brain-branches.ts says where each one leaves the brain) */
+/* where each branch stands (the lines find them: brain-branches.ts says where each one leaves the brain). A fact's glass box adds 12 px above and below its 52 px
+   picture (half of the 24 px of vertical padding), so the top facts stand 12 px higher and the bottom facts 12 px lower: the edge facing the brain stays where
+   the bare picture's was, and the stage needs no more height (stage-fit.ts SPOTS `dy`) */
 .home-brain .node {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -156,11 +158,19 @@ html.intro .home-brain {
 }
 .home-brain .n-rank {
   left: 70%;
-  top: 14%;
+  top: calc(14% - 12px);
+}
+.home-brain .n-chess {
+  left: 30%;
+  top: calc(14% - 12px);
 }
 .home-brain .n-cat {
   left: 30%;
-  top: 86%;
+  top: calc(86% + 12px);
+}
+.home-brain .n-team {
+  left: 70%;
+  top: calc(86% + 12px);
 }
 
 /* the two boxes, in two columns: the title, the count and the pill as one group centred at the left, a flat picture at the right */
@@ -330,11 +340,38 @@ html.intro .home-brain {
   }
 }
 
-/* the two facts: an icon at the left, the words at the right */
+/* the four facts: an icon at the left, the words at the right, in a tinted glass box. The box is 12 px of padding round the 52 px picture (76 px tall in all:
+   stage-fit.ts FACT_H), so the picture's centre is 38 px from the box's left edge: the radial gradient's 38px keeps the tint behind the picture. The glass is flat:
+   a faint cream wash, a bright top edge and a hairline, with the tint pooled behind the picture. No blur behind, no movement: the facts are not touched. */
 .home-brain .fact {
+  --tint: var(--ink-rgb);
   display: flex;
   align-items: center;
   gap: 12px;
+  box-sizing: border-box;
+  position: relative;
+  padding: 12px 20px 12px 12px;
+  border-radius: 18px;
+  background:
+    radial-gradient(110px 90px at 38px 50%, rgb(var(--tint) / 0.26), transparent 72%),
+    linear-gradient(135deg, rgb(var(--ink-rgb) / 0.07), rgb(var(--ink-rgb) / 0.02));
+  box-shadow:
+    inset 0 1px 0 rgb(var(--ink-rgb) / 0.24),
+    inset 0 0 0 1px rgb(var(--tint) / 0.16),
+    0 0 0 1px rgb(var(--ink-rgb) / 0.07),
+    0 18px 34px -18px rgb(var(--tint) / 0.35);
+}
+.home-brain .n-rank .fact {
+  --tint: 64 190 140; /* the badge's green */
+}
+.home-brain .n-chess .fact {
+  --tint: 129 182 76; /* the pawn's green */
+}
+.home-brain .n-cat .fact {
+  --tint: var(--ink-rgb); /* cream: the cat is an outline for now */
+}
+.home-brain .n-team .fact {
+  --tint: 255 128 0; /* the mark's orange */
 }
 .home-brain .fact .ic {
   display: block;
@@ -400,7 +437,7 @@ html.intro .home-brain {
   }
 }
 
-/* small screens: a column, the brain on top and the four items stacked, each hanging from a short stem (no marks: nothing here is touched on a
+/* small screens: a column, the brain on top and the six items stacked, each hanging from a short stem (no marks: nothing here is touched on a
    phone but the two boxes, and the stems alone say the items belong to the brain) */
 @media (max-width: 899px) {
   .home-brain {
@@ -452,6 +489,11 @@ html.intro .home-brain {
   }
   .home-brain .box {
     width: 100%;
+  }
+  /* the four glass boxes are one width, wide enough for the longest text (about 256 px with the picture and the padding), left aligned in the box and
+     centred in the column by the node */
+  .home-brain .fact {
+    width: min(100%, 280px);
   }
   /* a long fact title wraps here instead of pushing the column wider than the screen */
   .home-brain .fact b {

@@ -4,8 +4,8 @@ This portfolio uses git-backed content files so routine updates do not require R
 
 ## Directory layout
 
-- `content/site/home.json`: hero copy, about card, credits card (with its Trademarks line) and the brain's two facts
-- `content/site/books.json`: the books on the shelf
+- `content/site/home.json`: hero copy, about card, credits card (with its Trademarks and Other marks lines) and the brain's four facts
+- `content/site/books.json`: the books on the shelf. The cover comes from Open Library by ISBN when the page loads; a book with no cover there shows a generated one. Each book's spine is drawn from its entry in `app/components/home/reading/spine-series.ts`, keyed by the book's `id` (or its `series`); a book with no entry there gets a plain spine in its own `color`
 - `content/site/videos.json`: the videos on the wall (written by `yarn sync:videos`, do not edit by hand)
 - `content/site/hero-paintings.json`: the hero paintings
 - `content/site/work.json`: the work page (long and short form videos, the designations, the recent work cell and the "Worked with" list; `intro` and `stack` are kept but no page reads them)
@@ -16,9 +16,9 @@ This portfolio uses git-backed content files so routine updates do not require R
 
 ## Home page (`home.json`)
 
-- `brain`: two facts shown on the brain, `rank` and `cat`, each `{ title, note, image? }`. `image` is a path under `public/` that starts with `/` (for example `/brain/ascendant-1.webp`, which the rank uses). With no `image`, or one that fails to load, the rank shows a two-letter chip and the cat shows an outline of its face.
+- `brain`: four facts shown on the brain, `rank`, `chess`, `cat` and `team`, each `{ title, note, image? }`. `image` is a path under `public/` that starts with `/` (for example `/brain/ascendant-1.webp`, which the rank uses; the chess fact uses `/brain/chess-pawn.webp` and the team fact `/brain/mclaren-mark.webp`). With no `image`, or one that fails to load, the rank, chess and team facts show a two-letter chip and the cat shows an outline of its face. The chess title is drawn in capitals. Each fact sits in a tinted glass box.
 - `credits.people` is the people the Credits card thanks, one to four, each `{ name, role, blurb, image?, links }`. `links` holds up to three `{ type, url }` (`type` is `website`, `github` or `x`) and may be empty. `image` is a path under `public/` that starts with `/` (for example `/portraits/ohshin.jpg`); with no `image`, or one that fails to load, the entry shows a tile with the first letter of the name, the same size as the photo.
-- `credits.facts` holds the Credits card's small lines at the end, each `{ label, value }`. The "Trademarks" line is Riot Games' notice for the Valorant rank badge; tests keep it in place.
+- `credits.facts` holds the Credits card's small lines at the end, each `{ label, value }`. The "Trademarks" line is Riot Games' notice for the Valorant rank badge; tests keep it in place. The "Other marks" line follows it: the Chess.com pawn and the McLaren speedmark are trademarks of their owners, and the site is not affiliated with either.
 
 ## Work page (`work.json`)
 

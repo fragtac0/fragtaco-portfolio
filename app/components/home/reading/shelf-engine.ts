@@ -18,7 +18,7 @@ import { homeCamera, stepCamera } from "./shelf-camera";
 import { introSeconds } from "./shelf-math";
 
 /**
- * The reading shelf: 14 books in one row on a line, seen face on and drawn with three.js (ported from the `Shelf` module of
+ * The reading shelf: the books in one row on a line, seen face on and drawn with three.js (ported from the `Shelf` module of
  * docs/redesign/mockups/home-v4.html; since R44.3 the camera is orthographic and the row unlit, so the colours are true). A lifted
  * book has a soft shadow on the ground behind it, not a shadow map. Opening a book lifts it and turns it to its cover (620 ms)
  * while the row dims to 70% and the note shows beside it (shelf-open.ts, shelf-lift.ts).

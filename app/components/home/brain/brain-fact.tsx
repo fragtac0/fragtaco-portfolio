@@ -4,7 +4,7 @@ import { factMark, imageFailed } from "./fact-mark";
 
 type BrainFactProps = {
   fact: SiteBrainFact;
-  /** What stands in for the picture until there is one, or when it does not load: the rank's two-character chip, or the cat's outline. */
+  /** What stands in for the picture until there is one, or when it does not load: a two-character chip (the rank, the chess and the team), or the cat's outline. */
   standIn: "chip" | "cat";
 };
 
@@ -21,7 +21,7 @@ function CatOutline() {
 }
 
 /**
- * A fact on the brain: a picture at the left (52 px) and the title and its note at the right. The picture is the fact's own image when
+ * A fact on the brain, in a tinted glass box (brain.css `.fact`): a picture at the left (52 px) and the title and its note at the right. The picture is the fact's own image when
  * it has one (and it loads), else a stand-in; it is decoration, so the text beside it is what is read.
  */
 export default function BrainFact({ fact, standIn }: BrainFactProps) {

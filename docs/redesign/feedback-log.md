@@ -1837,3 +1837,68 @@ Looking at the dev server, he wrote:
 Until now the recent work video was grey and a little dim at rest, and in full colour only while the pointer or the keyboard focus was on its cell, like every other picture on the page. It is now in full colour and at full brightness all the time, as is its still (the picture shown before it plays and under reduced motion). The long form thumbnails and the shorts' covers are unchanged: grey at rest, colour on hover and focus.
 
 This was one rule in the page's styles, a test for it and the notes, so it was made directly, with no separate build or review pass. Checked in Chromium on the dev server at 1440 and 375 wide: the video has no grey filter and full opacity at rest, and a long form thumbnail beside it is still grey.
+
+## The brain: more videos, more books, two new nodes (5 December 2026)
+
+He sent two pictures (the Chess.com pawn and the McLaren Formula 1 Team logo) and wrote:
+
+> on the home page for the brain
+> refresh the playlist to add the rest of the videos in the wall
+>
+> Books you have to add-
+> Careless People
+> The SIlent Patient
+> The Outsider by Vir das
+> Butter
+> Range by David Epstein
+> Madonna in a furcoat
+> The Black Swan by taleb
+> The Vegetarian
+>
+> Add new nodes - use better headings and subtexts for these when you put it
+>
+> 1000+ rating in chess - use the icon
+> Mclaren F1 - WHatever it takes (make the black part white)
+
+He was asked four things about the two new nodes before anything was built.
+
+- **Where they stand on a wide screen.** Options: the two empty corners (recommended; chess top left, McLaren bottom right, mirroring Ascendant 1 and Cat dad), under the two boxes, or all four facts further out in the corners. His answer: **"The two empty corners (Recommended)"**.
+- **How the McLaren logo shows.** Options: the whole logo beside the words (recommended), the whole logo above the words, or only the orange mark in the same 52 px square as the other icons. His answer: **"Only the orange mark"**. So the letters he asked to turn white are not shown at all, and the name is in the words.
+- **The chess node's words.** Options: "1000+ ELO / Chess rating" (recommended), "1000+ ELO / Still hanging my queen", "CHESS 1000+ / Climbing, one blunder at a time". His answer: **"1000+ ELO / Still hanging my queen"**.
+- **The McLaren node's words.** Options: "WHATEVER IT TAKES / McLaren F1 fan" (recommended), "TEAM PAPAYA / Whatever it takes", "MCLAREN F1 / Whatever it takes". His answer: **"TEAM PAPAYA / Whatever it takes"**.
+
+While the eight books were being added to the fourteen already on the shelf, he wrote:
+
+> remove the previous books
+> only keep the current ones I sent
+
+So the shelf holds only his eight. The fourteen that were there before were stand-ins chosen when the shelf was built.
+
+Then, with the two new nodes on the page, he wrote:
+
+> also add a box around the nodes of chess mclaren and valorant cat
+> It can be a differnet liquid glass box so that it doesn't feel flat
+
+He was sent one picture of three glass boxes drawn on the real page and asked which the four nodes should get. Options: B, a liquid capsule (recommended; round ends like the dock, a bright top edge and a deep shadow), A, clear glass (the corners of the reading and watching boxes, a faint fill and a thin bright rim), C, tinted glass (a rounded rectangle whose glass picks up each icon's colour), or the capsule of B with the tint of C. His answer: **"C: Tinted glass"**.
+
+### What was built for the brain
+
+**The wall.** The playlist was read again: it has 115 videos now, 6 more than before. The wall could hold only 112 (its thumbnails share one picture in the graphics card, and that picture has a largest size), so the room for each thumbnail was made a little shorter and the wall now holds up to 128. A thumbnail is stored slightly squeezed and stretched back on its tile, which does not show at the size the tiles are. Past 128 videos the wall would need a second picture.
+
+**The books.** The shelf now holds his eight books and nothing else, in his order: Careless People (Sarah Wynn-Williams), The Silent Patient (Alex Michaelides), The Outsider (Vir Das), Butter (Asako Yuzuki), Range (David Epstein), Madonna in a Fur Coat (Sabahattin Ali), The Black Swan (Nassim Nicholas Taleb) and The Vegetarian (Han Kang). Each has a spine in the family of the others (its own cloth colour, one ink and a title face the shelf already uses, with no small emblem at the top), and its real cover from Open Library, loaded when the shelf is viewed. The Outsider has no cover on Open Library yet, so it shows a cover drawn by the site, and its dark blue and gold are a choice of mine, not taken from the book. Page counts are from Open Library. The books' heights are estimates for seven of the eight. Each book carries a stand-in note until he writes his own. The spine designs of the fourteen books that were removed are kept in the code, unused, in case some of them come back.
+
+**The two nodes.** Chess stands top left with the pawn he sent: "1000+ ELO" and "Still hanging my queen". McLaren stands bottom right with the orange mark cut out of the logo he sent: "TEAM PAPAYA" and "Whatever it takes". Each has its own thin line to the brain. On a phone the order is Ascendant 1, 1000+ Elo, Cat dad, Team Papaya. Nothing that was there moved.
+
+**The glass boxes.** Each of the four facts sits in a rounded glass box: a faint cream fill with a bright top edge, a soft glow of the icon's own colour behind the icon (green for the pawn and the rank badge, orange for the McLaren mark, cream for the cat) and a shadow in the same colour under the box. The reading and watching boxes are unchanged. Nothing in the glass blurs or moves, so it costs the page nothing.
+
+**Credits.** A line was added under Riot's notice, which is unchanged: "Other marks: The Chess.com pawn and the McLaren speedmark are trademarks of their owners, Chess.com, LLC and McLaren Racing Limited. This site is not affiliated with or endorsed by either." This line was not asked for. It was added because the two marks belong to others, as the Valorant badge does.
+
+### What was checked
+
+In Chromium on the dev server: the six nodes at 1440, 950 and 375 wide with nothing overlapping and no sideways scroll; the wall opening with "115 videos" and its thumbnails undistorted; the Credits card holding the new line. The 3D shelf was checked in a headless Chrome at 1440 by 900 and 390 by 844, first with all 22 books and then with his eight: it draws, the eight fit the screen whole at 1440 by 900 and slide sideways on a phone. In the reading box the pile of books is shorter than it was, because there are fewer books in it.
+
+Not checked: Safari, a real phone, and the built site.
+
+The glass boxes were checked in a headless Chrome at 1440 by 900 and 950 by 700 and in Chromium at 375 wide: nothing overlaps, the section is still exactly one screen tall at 1440 by 900 (the boxes' extra height goes outward, away from the brain), and on a phone the four boxes are the same width.
+
+One Opus review of the wall, the books and the two nodes found nothing serious in the code. Its small points were fixed: the page's own test now checks all four facts and their order, and a test name and a comment that still described the old sizes. Left as they are: two of the audit tool's recorded step files (`scripts/audit/box-open.json` and `scripts/audit/wall.json`) still carry the old counts of books and videos. Those tools were not run in this round and are regenerated when they are next used.
