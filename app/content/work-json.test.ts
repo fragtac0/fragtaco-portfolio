@@ -165,14 +165,13 @@ describe("work.json", () => {
     expect(work.longForm.slice(0, 12).map((v) => youtubeId(v.url))).toEqual(first);
   });
 
-  it("lists the six designations in order", () => {
+  it("lists the five designations in order, the social one last", () => {
     expect(work.designations).toEqual([
       "Video Editor",
-      "Social Media Manager",
-      "Graphics Designer",
       "Videographer",
-      "Motion Graphic Designer",
-      "Creator",
+      "Graphic Designer",
+      "Motion Graphics Designer",
+      "Social Media Manager",
     ]);
   });
 
