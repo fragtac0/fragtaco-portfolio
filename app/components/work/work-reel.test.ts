@@ -1,8 +1,12 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { SiteWork } from "../../types";
 import { ShowreelCell } from "./work-cells";
+
+const css = readFileSync(fileURLToPath(new URL("./work.css", import.meta.url)), "utf8");
 
 const reel: SiteWork["showreel"] = {
   length: "35 sec",
@@ -49,8 +53,16 @@ describe("the recent work cell with its video", () => {
     expect(video).not.toMatch(/controls/i);
   });
 
-  it("gives the video the class of the other tiles' pictures, so it is grey at rest and in colour on hover and focus like them", () => {
+  it("gives the video the class of the other tiles' pictures, for its size and corners", () => {
     expect(html).toMatch(/<video[^>]*class="work-pic"/);
+  });
+
+  it("is in full colour at rest: the frame's rule takes the grey and the dimming off its picture, and comes after the rule that sets them", () => {
+    const rule = /\.work-reel-frame \.work-pic\s*\{([^}]*)\}/.exec(css);
+    expect(rule).not.toBeNull();
+    expect(rule?.[1]).toMatch(/filter:\s*none/);
+    expect(rule?.[1]).toMatch(/opacity:\s*1\b/);
+    expect(rule?.index ?? -1).toBeGreaterThan(css.search(/\.work-pic\s*\{[^}]*grayscale/));
   });
 
   it("does not use the word showreel anywhere a visitor or a screen reader can meet it", () => {

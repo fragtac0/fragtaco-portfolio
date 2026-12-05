@@ -1827,3 +1827,13 @@ The band was there because the cell covers two rows of the grid, which is taller
 Checked in Chromium on the dev server at 1440, 1280, 1100, 900 and 375 wide: the video playing muted, shown whole, no sideways scroll, six videos and no empty cells in the first view. Not checked: Safari, a real phone, and the built site with its production headers.
 
 One short Opus review of the video cell and the wider cell found nothing serious. Two small things were fixed: the technical notes still described the cropped fill, and the `video` field now takes only a file from the site itself (a video from another site would be blocked by the site's own security policy and the cell would silently show a still). Left as it is: on a wide screen the video can start loading while the first-visit loader is still up. It cannot delay the loader, and it means the video is already moving when the page appears.
+
+### The recent work video in colour (5 December 2026)
+
+Looking at the dev server, he wrote:
+
+> show the showreel in color always
+
+Until now the recent work video was grey and a little dim at rest, and in full colour only while the pointer or the keyboard focus was on its cell, like every other picture on the page. It is now in full colour and at full brightness all the time, as is its still (the picture shown before it plays and under reduced motion). The long form thumbnails and the shorts' covers are unchanged: grey at rest, colour on hover and focus.
+
+This was one rule in the page's styles, a test for it and the notes, so it was made directly, with no separate build or review pass. Checked in Chromium on the dev server at 1440 and 375 wide: the video has no grey filter and full opacity at rest, and a long form thumbnail beside it is still grey.

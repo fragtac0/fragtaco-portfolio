@@ -108,8 +108,8 @@ function ReelVideo({ src, poster }: { src: string; poster?: string }) {
 
 /**
  * The cell that leads the long form grid (the key in work.json is still `showreel`), wider than a video (3 columns by 2 rows from 1100px, the whole row below that; work-grid.ts reelSpan): a tag with the
- * label and the length, and the line under it. With a `video` it plays silently in the frame while it is on screen (grey at rest and in
- * colour on hover and focus, like every picture here: the video has the class `work-pic`), with the poster showing until it does and where it
+ * label and the length, and the line under it. With a `video` it plays silently in the frame while it is on screen (always in full colour,
+ * unlike the other pictures here, which are grey until hover or focus: work.css, `.work-reel-frame .work-pic`), with the poster showing until it does and where it
  * does not play. With a `url` the whole cell is one link that opens it in a new tab. With no video the `poster` is a picture; with neither the
  * frame holds the label and, when there is no `url`, "Coming soon" (and is not a link).
  */

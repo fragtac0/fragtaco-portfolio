@@ -537,7 +537,7 @@ a.work-vid:focus-visible .work-pic {
   font-variant-numeric: tabular-nums;
 }
 
-/* the cell that leads the long form grid: the silent loop (or its poster) in a 16 to 9 frame, a plain frame that says so when it has neither. The video and the poster are .work-pic, so they are grey at rest and in colour on hover and focus like every other picture */
+/* the cell that leads the long form grid: the silent loop (or its poster) in a 16 to 9 frame, a plain frame that says so when it has neither. The video and the poster are .work-pic for their size and corners, but always in full colour (the rule under .work-rl): the other pictures are grey until the pointer or the focus is on them */
 .work-reel-frame {
   position: relative;
   display: flex;
@@ -577,11 +577,10 @@ a.work-vid:focus-visible .work-pic {
   font: 400 14px/1.5 "IBM Plex Mono", monospace;
   color: var(--ink-2);
 }
-@media (hover: hover) {
-  a.work-reel:hover .work-reel-frame .work-pic {
-    filter: none;
-    opacity: 1;
-  }
+/* the recent work video and its poster are in full colour at rest, not only on hover and focus */
+.work-reel-frame .work-pic {
+  filter: none;
+  opacity: 1;
 }
 
 /* a short: one link holding a 9 to 16 tile, the bracket tag of who it was for and the title. The tile is the owner's cover still when the short has one, and a plain tile until then */
