@@ -1904,3 +1904,11 @@ The glass boxes were checked in a headless Chrome at 1440 by 900 and 950 by 700 
 One Opus review of the wall, the books and the two nodes found nothing serious in the code. Its small points were fixed: the page's own test now checks all four facts and their order, and a test name and a comment that still described the old sizes. Left as they are: two of the audit tool's recorded step files (`scripts/audit/box-open.json` and `scripts/audit/wall.json`) still carry the old counts of books and videos. Those tools were not run in this round and are regenerated when they are next used.
 
 A second short Opus review, of the cut to his eight books and of the glass boxes, also found nothing serious. Two small gaps in the tests were closed: the checks on how a spine is laid out now also run over three of the designs kept off the shelf (his eight have no emblem, so that part was no longer being checked), and the list of the fourteen old designs is now checked name by name. Left as it is: `docs/case-study.md` still says 14 books. The case study is rewritten once at the end.
+
+## The line under the name (5 December 2026)
+
+His words: "also changed the home page subtext  to / Editor - Creative - Design / merge after this".
+
+The line under his name on the home page now reads "Editor - Creative - Design". It was "Creative Editor - Side Quests Maxxer". Nothing else changed: the About card still says "Creative Editor, Mumbai." because he asked only for the line under the name.
+
+He gave the word to merge this branch to main after the change.

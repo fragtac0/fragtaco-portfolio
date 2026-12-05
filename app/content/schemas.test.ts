@@ -75,7 +75,7 @@ describe("home.json", () => {
 
   it("carries the new hero roles and four intro paragraphs", () => {
     const home = HomeContentSchema.parse(raw);
-    expect(home.hero.roles).toBe("Creative Editor - Side Quests Maxxer");
+    expect(home.hero.roles).toBe("Editor - Creative - Design");
     expect(home.about.paragraphs).toHaveLength(4);
   });
 
