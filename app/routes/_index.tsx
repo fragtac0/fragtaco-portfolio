@@ -13,17 +13,14 @@ import { homeCache, type HomeData } from "../lib/home-data";
 import { pageMeta } from "../lib/page-meta";
 import { isHashOnlyMove } from "../lib/revalidate";
 import { PAGES } from "../lib/site";
-import { homeStructuredData } from "../lib/structured-data";
 
 // The HTML carries the server's painting pick and its preload, so a shared cache must not reuse it;
 // `no-cache` (not `no-store`) keeps the back/forward cache.
 export const headers: HeadersFunction = () => ({ "Cache-Control": "private, no-cache" });
 
-// The home page's tags, and its structured data (a Person and the WebSite, lib/structured-data.ts). The social links come from the loader's data.
-export const meta: MetaFunction<typeof loader> = ({ data }) => [
-  ...pageMeta(PAGES.home),
-  { "script:ld+json": homeStructuredData(data?.socialLinks) },
-];
+// The home page's tags. The structured data is not here: a script element in `meta` is made again by React on every return to "/", through
+// innerHTML and with no nonce. It is in root.tsx's Layout, once, with the response's nonce.
+export const meta: MetaFunction = () => pageMeta(PAGES.home);
 
 // Hash-only history moves (the reading / watching layer's /#reading and /#watching) must not
 // re-run this loader.

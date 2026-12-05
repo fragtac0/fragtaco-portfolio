@@ -1940,7 +1940,7 @@ While it was being built he added: "remove the boxes on the side in the final im
 - Every page now has its own title and description. Home has the two above. The work page: "Work - Aditya Bhoir (FragTaco)" and "Videos, shorts and brand work by Aditya Bhoir (FragTaco), video editor and creative strategist from Mumbai." The experience page: "My experience - Aditya Bhoir (FragTaco)" and "How Aditya Bhoir (FragTaco) went from engineering student to video editor, producer and freelance creative editor, told as a climb up Olympus Mons on Mars." The words for the work and experience pages are mine, not his.
 - "Video editor" is not in the home title, by his choice. It is in all three descriptions and in the facts given to search engines, so that a search for it can still find him.
 - A pasted link now shows a picture, a title and a description on WhatsApp, X, LinkedIn and the like. The picture is the home page as it opens, 1200 by 630: only the painting, his name, the logo and the line under it. The side tabs, the dock, the "My Interests" cue and the painting's caption are left out, as he asked.
-- The home page tells search engines, in the form they read, that the site is about a person named Aditya Bhoir, also known as FragTaco, a creative strategist and video editor in Mumbai, and that the YouTube, Instagram and X accounts are his.
+- Every page tells search engines, in the form they read, that the site is about a person named Aditya Bhoir, also known as FragTaco, a creative strategist and video editor in Mumbai, and that the YouTube, Instagram and X accounts are his.
 - A robots file and a sitemap of the three pages (home, work, experience).
 - Each page names its one real address, so the old and new addresses are not counted as two sites.
 - A page that does not exist asks search engines not to list it.
@@ -1948,10 +1948,19 @@ While it was being built he added: "remove the boxes on the side in the final im
 
 ### What was checked
 
-On the dev server: each of the three pages serves its title, description, address and share picture; the home page serves the facts about him; the robots file and the sitemap answer; a missing page asks not to be listed. The share picture was looked at.
+On the dev server: each of the three pages serves its title, description, address, share picture and the facts about him; the robots file and the sitemap answer; a missing page asks not to be listed. The share picture was looked at.
 
 Not checked: how Google, WhatsApp or X show it, which can only be seen once it is live; Safari; a real phone.
 
 ### What is his to do after it is live
 
 Google does not list a site at once. Adding the site to Google Search Console and sending it the sitemap is the quickest way, and needs his Google account. Putting the site's link in his YouTube, Instagram and X bios also helps, since those accounts already come up for "fragtaco".
+
+### The review, and the merge
+
+When the picture was shown he wrote: "merge fast to public as well".
+
+One Opus review. It found one thing that mattered: the facts about him were first put in through the home page's own tags, which the site's security rules do not like (that kind of tag carries no security stamp, and the browser would have made it afresh, and reported it, on every return to the home page). They are now written once into the frame every page shares, with the stamp, and so sit on all three pages. Also fixed: a test that would have failed on the day the address changes to his domain; the facts now give the home address in the same form as everywhere else and say plainly that the site is this person's; three lines in the technical notes that were not accurate. Left as it is: wrapping the facts in a "profile page" form, which is optional.
+
+Not checked: the security rules are only sent by the live site, so the stamp was checked on the dev server and in the tests, not under the live rules before the merge.
+

@@ -34,7 +34,7 @@ describe("vercel.json (the headers of the static files; remix-serve does not app
       expect(value(`/${dir}/(.*)`, "Cache-Control"), dir).toBe("public, max-age=86400, stale-while-revalidate=604800");
   });
 
-  it("lets other sites' crawlers fetch the share picture (it has no Cross-Origin-Resource-Policy rule) and keeps it for a day, as the pictures", () => {
+  it("lets another site's page show the share picture (it has no Cross-Origin-Resource-Policy rule) and keeps it for a day, as the pictures", () => {
     expect(value("/share.jpg", "Cross-Origin-Resource-Policy")).toBeUndefined();
     expect(value("/share.jpg", "Cache-Control")).toBe("public, max-age=86400, stale-while-revalidate=604800");
   });

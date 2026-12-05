@@ -11,17 +11,23 @@ export function profileLinks(socialLinks: readonly Link[] | undefined): string[]
   return (socialLinks ?? []).filter((l) => PROFILE_LABELS.includes(l.label) && l.url.startsWith("https://")).map((l) => l.url);
 }
 
-/** The home page's JSON-LD: Aditya as a Person, and the site. One @graph, so a search engine reads them as the one site of the one person. */
-export function homeStructuredData(socialLinks: readonly Link[] | undefined) {
+/**
+ * The site's JSON-LD: Aditya as a Person, and the site. The two are tied by their ids: the WebSite names the Person as its publisher, so a
+ * search engine reads them as the one site of the one person. The addresses are the home page's canonical one, with its trailing slash.
+ */
+export function siteStructuredData(socialLinks: readonly Link[] | undefined) {
+  const home = absoluteUrl("/");
+  const personId = `${home}#person`;
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Person",
+        "@id": personId,
         name: SITE.person,
         alternateName: SITE.name,
         jobTitle: "Creative Strategist and Video Editor",
-        url: SITE.origin,
+        url: home,
         image: absoluteUrl(SITE.portraitPath),
         address: { "@type": "PostalAddress", addressLocality: "Mumbai", addressCountry: "IN" },
         knowsAbout: ["Video editing", "Content strategy", "Motion graphics"],
@@ -29,10 +35,21 @@ export function homeStructuredData(socialLinks: readonly Link[] | undefined) {
       },
       {
         "@type": "WebSite",
+        "@id": `${home}#website`,
         name: SITE.name,
         alternateName: SITE.person,
-        url: SITE.origin,
+        url: home,
+        publisher: { "@id": personId },
       },
     ],
   };
+}
+
+/**
+ * The same data as the text of a script element. `<`, `>`, `&` and the two line separators are written as escapes, so nothing in it can end
+ * the element or be read as markup. The text is the same on the server and in the browser (it is made from files, not from the request).
+ */
+export function structuredDataText(socialLinks: readonly Link[] | undefined): string {
+  const escapes: Record<string, string> = { "<": "\\u003c", ">": "\\u003e", "&": "\\u0026", "\u2028": "\\u2028", "\u2029": "\\u2029" };
+  return JSON.stringify(siteStructuredData(socialLinks)).replace(/[<>&\u2028\u2029]/g, (c) => escapes[c]);
 }

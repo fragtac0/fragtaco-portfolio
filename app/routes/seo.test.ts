@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { meta as rootMeta } from "../root";
 import { meta as experienceMeta } from "./experience";
@@ -45,25 +46,16 @@ describe.each(PAGES)("the meta of $path", ({ path, meta, args }) => {
   });
 });
 
-describe("the home page's structured data", () => {
-  const ld = run(homeMeta, { data: { socialLinks } }).filter((t) => "script:ld+json" in t);
-
-  it("is in the home page's meta, once, and in no other page's", () => {
-    expect(ld).toHaveLength(1);
-    for (const m of [workMeta, experienceMeta]) expect(run(m).some((t) => "script:ld+json" in t)).toBe(false);
+describe("the structured data", () => {
+  // It is rendered by root.tsx's Layout, once, with the response's nonce (lib/structured-data.ts has its own test). A script in a route's `meta`
+  // would be made again in the browser on every return to that page, with no nonce.
+  it("is in no page's meta", () => {
+    for (const m of [homeMeta, workMeta, experienceMeta, rootMeta]) expect(run(m).some((t) => "script:ld+json" in t)).toBe(false);
   });
 
-  it("is a graph of a Person and a WebSite with three profiles and no mail address", () => {
-    const graph = (ld[0]["script:ld+json"] as { "@graph": Array<Record<string, unknown>> })["@graph"];
-    expect(graph.map((n) => n["@type"])).toEqual(["Person", "WebSite"]);
-    expect(graph[0].name).toBe("Aditya Bhoir");
-    expect(graph[0].alternateName).toBe("FragTaco");
-    expect(graph[0].sameAs).toHaveLength(3);
-    expect(JSON.stringify(ld)).not.toMatch(/mailto|@gmail/i);
-  });
-
-  it("still answers when the loader's data is not there", () => {
-    expect(() => run(homeMeta, { data: undefined })).not.toThrow();
+  it("is rendered by the root's Layout with the nonce, and not on an error page", () => {
+    const root = readFileSync(new URL("../root.tsx", import.meta.url), "utf8");
+    expect(root).toContain('{failed ? null : <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />}');
   });
 });
 
@@ -82,6 +74,12 @@ describe("the root's meta", () => {
       expect(tags.some((t) => t.rel === "canonical")).toBe(false);
       expect(tags.some((t) => typeof t.title === "string")).toBe(true);
     }
+  });
+
+  it("names the error: a page that is not there, or something that went wrong", () => {
+    const title = (error: unknown) => run(rootMeta, { error }).find((t) => typeof t.title === "string")?.title;
+    expect(title({ status: 404, statusText: "Not Found", data: null, internal: false })).toBe("Page not found - FragTaco");
+    expect(title(new Error("boom"))).toBe("Something went wrong - FragTaco");
   });
 });
 

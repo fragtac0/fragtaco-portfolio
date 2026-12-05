@@ -33,7 +33,8 @@ describe("the site's address (lib/site.ts)", () => {
 
   it("is the only Vercel address under app/ and content/", () => {
     const others = [...textFiles("app"), ...textFiles("content")].filter((f) => new RegExp("vercel" + "\\.app").test(readFileSync(join(ROOT, f), "utf8")));
-    expect(others).toEqual([join("app", "lib", "site.ts")]);
+    // no file but the setting's own may hold one (and once the address is his own domain, none does)
+    expect(others.filter((f) => f !== join("app", "lib", "site.ts"))).toEqual([]);
   });
 });
 
