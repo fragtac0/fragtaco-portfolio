@@ -28,7 +28,22 @@ describe("the series", () => {
     expect(books).toHaveLength(8);
     for (const b of books) expect(Object.keys(SERIES), b.id).toContain(b.id);
     expect(Object.keys(SERIES)).toHaveLength(22);
-    expect(Object.keys(SERIES).slice(0, 14)).toContain("story");
+    expect(Object.keys(SERIES).slice(0, 14)).toEqual([
+      "in-the-blink-of-an-eye",
+      "sculpting-in-time",
+      "making-movies",
+      "on-film-editing",
+      "story",
+      "save-the-cat",
+      "the-creative-act",
+      "steal-like-an-artist",
+      "show-your-work",
+      "ways-of-seeing",
+      "understanding-comics",
+      "thinking-with-type",
+      "grid-systems-in-graphic-design",
+      "the-design-of-everyday-things",
+    ]);
   });
 
   it("resolves every book in books.json to its own design", () => {

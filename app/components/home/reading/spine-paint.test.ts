@@ -41,6 +41,8 @@ const offShelf = (id: string, title: string, author: string, pages: number): Sit
 const GRID = offShelf("grid-systems-in-graphic-design", "Grid Systems in Graphic Design", "Josef Müller-Brockmann", 176);
 const STORY = offShelf("story", "Story", "Robert McKee", 466);
 const SCULPTING = offShelf("sculpting-in-time", "Sculpting in Time", "Andrei Tarkovsky", 254);
+/** What the layout checks run over: the shelf's books, and the three off-shelf designs, so the emblem, the block and the rules are still laid out by a test. */
+const PAINTED = [...books, GRID, STORY, SCULPTING];
 
 beforeEach(() => vi.stubGlobal("Path2D", FakePath2D));
 afterEach(() => vi.unstubAllGlobals());
@@ -73,8 +75,8 @@ describe("drawingWidth", () => {
 
 describe("paintSpine draws inside its box", () => {
   for (const [name, scale, dpr] of SIZES) {
-    it(`for each of the books on the shelf at ${name} (${scale} px a unit, dpr ${dpr})`, () => {
-      for (const b of books) {
+    it(`for each of the books on the shelf, and three designs kept off it, at ${name} (${scale} px a unit, dpr ${dpr})`, () => {
+      for (const b of PAINTED) {
         const { w, h } = spineSize(b, scale, dpr);
         const { ctx, marks } = recordingCtx();
         const out = paintSpine(ctx, w, h, b, design(b), { dpr });
@@ -93,7 +95,7 @@ describe("paintSpine draws inside its box", () => {
 
   it("keeps the title clear of the author and of the emblem, in order down the spine", () => {
     for (const [, scale, dpr] of SIZES) {
-      for (const b of books) {
+      for (const b of PAINTED) {
         const { w, h } = spineSize(b, scale, dpr);
         const p = plan(b, w, h, design(b), { dpr });
         const half = p.title.length / 2;
@@ -104,6 +106,8 @@ describe("paintSpine draws inside its box", () => {
         expect(p.author.top, b.id).toBeLessThanOrEqual(p.mark.cy);
       }
     }
+    // the emblem's half of the rule is really run: at least one of the designs has one
+    expect(PAINTED.some((b) => plan(b, ...Object.values(spineSize(b, 331, 1)) as [number, number]).emblem)).toBe(true);
   });
 
   it("covers the whole canvas with the cloth first", () => {
